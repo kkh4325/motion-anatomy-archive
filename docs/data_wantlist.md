@@ -1,0 +1,71 @@
+# 동작 해부학 아카이브 · 자료 요청 목록 (2026-12-09 작성 · 2026-12-11 갱신)
+
+PubMed에서 서지·DOI를 확인한 목록입니다. 각 항목 뒤에 "왜 필요한지"와 "어떻게 쓸지"를 적었습니다.
+업로드 형식: 논문은 PDF(그림이 선명해야 곡선을 디지털화할 수 있음), 서적은 해당 장(章)의 스캔/PDF, 데이터셋은 원본 압축파일 그대로.
+
+## 0. 먼저 솔직한 답
+- **(2026-12-11 갱신)** 체간(허리·배) 근육 색은 이제 모델 추정으로 들어가 있습니다: Bruno 2015 요추·복부 근다발 166개를 이식한 모델에 정적 최적화를 돌린 값(보행·달리기 뷰어의 활성도 소스 "SO"). 측정 EMG로 검증하지 않은 값이므로, 아래 체간 EMG 문헌의 역할은 "색을 칠할 유일한 근거"에서 "모델 추정을 검증·보정할 근거"로 바뀌었고 여전히 필요합니다(우선 Anders 2007/2009, Saunders 2005, Cappellini 2006, Van Criekinge 2023 데이터셋).
+- 지금 뷰어의 체간·상지 근육에 활성도가 없는 이유는 "문헌이 없어서"가 아니라, 이 피험자 시행의 EMG가 하지 10채널뿐이고 모델(Rajagopal 2016)에 체간·팔 근육이 없기 때문입니다. 이전 작업에서는 문헌 검색을 하지 않았습니다.
+- 척추기립근·복근·광배근·삼각근의 보행 중 EMG 평균 곡선은 문헌에 여러 편 있습니다(아래 1절). 다만 "다른 피험자 집단의 평균 패턴"이므로 뷰어에서는 CMC/EMG와 구분되는 세 번째 소스 "문헌 EMG 패턴"으로, 색과 설명을 따로 달아 넣는 것이 맞습니다.
+- 공개 데이터셋 중에도 체간(등) 근육 EMG가 포함된 보행 데이터가 있습니다(Van Criekinge 2023, 등·하지 14근육). 이것이 들어오면 "같은 피험자의 측정값"으로 체간 색을 칠할 수 있습니다.
+
+## 1. 걷기·달리기 중 체간·상지 EMG (곡선 디지털화 대상) — 우선순위 순
+
+| 우선 | 논문 | DOI | 왜·어떻게 |
+|---|---|---|---|
+| ★★★ | Anders C, Wagner H, Puta C, Grassme R, Petrovitch A, Scholle HC. Trunk muscle activation patterns during walking at different speeds. J Electromyogr Kinesiol 2007;17(2):245-252 | 10.1016/j.jelekin.2006.01.002 | 남성 15명, 트레드밀 2–6 km/h, 체간 5근육(요추 다열근·척추기립근·복직근·외복사근·내복사근) 보행주기 정규화 grand-average 곡선. 4 km/h(≈1.1 m/s) 곡선을 디지털화해 뷰어 체간 근육의 "문헌 EMG 패턴" 소스로 사용. |
+| ★★★ | Anders C, Wagner H, Puta C, Grassme R, Scholle HC. Healthy humans use sex-specific co-ordination patterns of trunk muscles during gait. Eur J Appl Physiol 2009;105(4):585-594 | 10.1007/s00421-008-0938-9 | 106명(여 51, 남 55) 2–6 km/h, 5쌍 체간 근육. 표본이 커서 규준 곡선으로 더 적합. 2007 논문과 둘 중 하나만 있어도 됨(둘 다면 비교 가능). |
+| ★★★ | Cappellini G, Ivanenko YP, Poppele RE, Lacquaniti F. Motor patterns in human walking and running. J Neurophysiol 2006;95(6):3426-3437 | 10.1152/jn.00081.2006 | 32개 근육(하지+체간+어깨) 걷기 3–12 km/h, 달리기. 상지·체간을 한 번에 덮는 유일한 다채널 자료. 달리기 뷰어(다음 동작)에도 그대로 쓰임. |
+| ★★ | White SG, McNair PJ. Abdominal and erector spinae muscle activity during gait. Clin Biomech 2002;17(3):177-184 | 10.1016/s0268-0033(02)00007-4 | 38명, 내·외복사근·복직근·요추 기립근, 5% 구간 RMS(%MVIC). MVIC 정규화라 "얼마나 세게"의 절대 수준 참고 가능. |
+| ★★ | Kuhtz-Buschbeck JP, Jing B. Activity of upper limb muscles during human walking. J Electromyogr Kinesiol 2012;22(2):199-206 | 10.1016/j.jelekin.2011.08.014 | 20명, 팔·어깨 근육(삼각근 전·후부, 광배근, 승모근, 이두·삼두 등) 정상 팔 흔들기. 팔 근육 색의 유일한 근거. |
+| ★★ | Ceccato JC, de Sèze M, Azevedo C, Cazalets JR. Comparison of trunk activity during gait initiation and walking in humans. PLoS One 2009;4(12):e8193 | 10.1371/journal.pone.0008193 | 척추기립근 여러 높이의 EMG + 체간 운동학. 오픈액세스(직접 받을 수 있음). 기립근의 상→하 전파 패턴 설명에 사용. |
+| ★★ | Saunders SW, Schache A, Rath D, Hodges PW. Changes in three dimensional lumbo-pelvic kinematics and trunk muscle activity with speed and mode of locomotion. Clin Biomech 2005;20(8):784-793 | 10.1016/j.clinbiomech.2005.04.004 | 걷기 1–2 m/s, 달리기 2–5 m/s; 복부·척추주위근(fine-wire 포함). 달리기 체간 근육의 핵심 자료. |
+| ★ | Saunders SW, Rath D, Hodges PW. Postural and respiratory activation of the trunk muscles changes with mode and speed of locomotion. Gait Posture 2004;20(3):280-290 | 10.1016/j.gaitpost.2003.10.003 | 심부 근육(다열근·복횡근) 자세·호흡 성분. 설명 텍스트 근거. |
+| ★ | Callaghan JP, Patla AE, McGill SM. Low back three-dimensional joint forces, kinematics, and kinetics during walking. Clin Biomech 1999;14(3):203-216 | 10.1016/s0268-0033(98)00069-2 | 보행 속도·팔 흔들기와 요추 부하·체간 근활성. 요통 환자 설명("걷기는 허리에 안전한가")에 쓸 수치. |
+| ★ | Thorstensson A, Carlson H, Zomlefer MR, Nilsson J. Lumbar back muscle activity in relation to trunk movements during locomotion in man. Acta Physiol Scand 1982;116(1):13-20 | 10.1111/j.1748-1716.1982.tb10593.x | 다열근·최장근 근내 EMG, 걷기 1–2.5 m/s·달리기 2–7 m/s. "양쪽 발 닿기 직전 두 번 켜진다"는 고전 근거. |
+| ★ | Winter DA, Yack HJ. EMG profiles during normal human walking: stride-to-stride and inter-subject variability. Electroencephalogr Clin Neurophysiol 1987;67(5):402-411 | 10.1016/0013-4694(87)90003-4 | 16근육(척추기립근 포함) 프로파일과 변동성. Winter 서적 부록과 같은 데이터. |
+| 참고 | Ivanenko YP, Poppele RE, Lacquaniti F. Five basic muscle activation patterns account for muscle activity during human locomotion. J Physiol 2004;556(Pt 1):267-282 | 10.1113/jphysiol.2003.057174 | 12–16 하지·체간 근육, 속도·체중지지 변화. PMC 오픈액세스. |
+
+## 2. 새 동작용 공개 데이터셋 (마커 + 지면반력, 일부 EMG) — 애니메이션을 만들 수 있는 것
+
+| 동작 | 데이터셋 | DOI / 위치 | 비고 |
+|---|---|---|---|
+| 달리기 | Rajagopal 2016 예제 달리기 시행 — **제작 완료(Card 02, 트레드밀 약 3.8 m/s)** | opensim-models 저장소 | 마커·GRF·하지 표면 EMG 11채널 있음(이전 목록의 "EMG 없음"은 오류). 체간 EMG는 없어 체간 색은 모델 추정. |
+| 달리기 2–5 m/s | Hamner SR, Delp SL. Muscle contributions to fore-aft and vertical body mass center accelerations over a range of running speeds. J Biomech 2013;46(4):780-787 | 10.1016/j.jbiomech.2012.11.024 · simtk.org/home/nmbl_running | 10명, 마커·GRF·EMG·완성된 OpenSim 시뮬레이션 공개. 달리기 카드의 1순위. |
+| 달리기(트레드밀) | Fukuchi RK, Fukuchi CA, Duarte M. A public dataset of running biomechanics… PeerJ 2017;5:e3298 | 10.7717/peerj.3298 · figshare 10.6084/m9.figshare.4543435 | 28명 러너, 속도별. EMG 없음. |
+| 걷기 속도별·노인 | Fukuchi CA, Fukuchi RK, Duarte M. A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals. PeerJ 2018;6:e4640 | 10.7717/peerj.4640 | 42명(청년 24, 노인 18). EMG 없음. |
+| 걷기 5속도 | Schreiber C, Moissenet F. A multimodal dataset of human gait at different walking speeds… Sci Data 2019;6:111 | 10.1038/s41597-019-0124-4 | 50명, 마커·GRF·EMG. |
+| **걷기 + 등 근육 EMG** | Van Criekinge T, et al. A full-body motion capture gait dataset of 138 able-bodied adults across the life span and 50 stroke survivors. Sci Data 2023;10:852 | 10.1038/s41597-023-02767-y | 전신 운동학 + GRF + **등·하지 14근육 EMG**. 체간 색을 "측정값"으로 칠할 수 있는 유일한 공개 보행 데이터. 뇌졸중 50명 → 정상-환자 나란히 보기 자료. |
+| 계단·경사 | Camargo J, Ramanathan A, Flanagan W, Young A. A comprehensive, open-source dataset of lower limb biomechanics in multiple conditions of stairs, ramps, and level-ground ambulation and transitions. J Biomech 2021;119:110320 | 10.1016/j.jbiomech.2021.110320 | 22명, 마커·GRF·EMG 11근육(하지). 계단 오르기/내리기 카드 1순위. **사용함**(Card 03, AB25 계단 내려가기). 남은 요청: 몸통 마커(또는 체간 EMG)가 있는 계단 데이터 — 지금은 몸통·팔을 고정해 체간 수치가 참고용이고, 반력판이 없는 단의 반력을 재구성해야 했음. |
+| 계단·발끝/뒤꿈치 걷기 | Lencioni T, Carpinella I, Rabuffetti M, Marzegan A, Ferrarin M. Human kinematic, kinetic and EMG data during different walking and stair ascending and descending tasks. Sci Data 2019;6:309 | 10.1038/s41597-019-0323-z | 50명(6–72세), 마커·GRF·하지 EMG. **2026-12-13 채택**: figshare 컬렉션 10.6084/m9.figshare.c.4494755에서 받아 계단 내려가기 II 카드(Card 03b, Subject22, 몸통·팔 마커 포함)를 만들었다. |
+| 걷기·달리기·계단·앉았다 일어서기 전환 | Reznick E, et al. Lower-limb kinematics and kinetics during continuously varying human locomotion. Sci Data 2021;8:282 | 10.1038/s41597-021-01057-9 | 10명. EMG 없음. 앉기-서기 전환 포함. |
+| 보행 모드·앉았다 일어서기 + HD-EMG | Dimitrov H, Bull AMJ, Farina D. High-density EMG, IMU, kinetic, and kinematic open-source data for comprehensive locomotion activities. Sci Data 2023;10:789 | 10.1038/s41597-023-02679-x | 10명, 고밀도 EMG + 마커 + 힘. |
+| 스쿼트·앉았다 일어서기·점프 | Uhlrich SD, et al. OpenCap: Human movement dynamics from smartphone videos. PLoS Comput Biol 2023;19(10):e1011462 | 10.1371/journal.pcbi.1011462 · simtk.org/projects/opencap | 검증 데이터셋에 마커·GRF·OpenSim 결과 포함(스쿼트, 앉았다 일어서기, 드롭 점프, 걷기). EMG 없음. |
+| **야구 투구·타격** | Driveline OpenBiomechanics Project (github.com/drivelineresearch/openbiomechanics, GitHub Release `dataset-v1`) | 라이선스 CC BY-NC-SA 4.0 | 투구 411시행/100명, 타격 677스윙/98명. C3D(마커 + 반력판 3장), 관절각·모멘트 CSV. EMG 없음. 전체 1.1 GB. 제 환경에서는 GitHub 인증이 막혀 못 받습니다 → 선생님이 `pitching_c3d.zip`(또는 hitting)과 `metadata.csv`를 받아 **선수 1–2명 폴더(정적 시행 포함)**만 올려주시면 됩니다. 주의: **비영리(NonCommercial) 조건** — 유료 진료의 환자 교육 자료에 쓰려면 Driveline에 문의가 안전합니다. |
+
+## 3. 스포츠 동작 EMG 논문 (위상별 %MVIC 표 → 근육 색)
+
+| 동작 | 논문 | DOI | 비고 |
+|---|---|---|---|
+| 투구(상지 29근육) | DiGiovine NM, Jobe FW, Pink M, Perry J. An electromyographic analysis of the upper extremity in pitching. J Shoulder Elbow Surg 1992;1(1):15-25 | 10.1016/S1058-2746(09)80011-6 | fine-wire, 6위상 %MVIC 표. 투구 뷰어 상지 색의 표준. |
+| 투구·타격·골프·테니스 총정리 | Escamilla RF, Andrews JR. Shoulder muscle recruitment patterns and related biomechanics during upper extremity sports. Sports Med 2009;39(7):569-590 | 10.2165/00007256-200939070-00004 | 리뷰. 어깨 근육 위상별 %MVIC 표가 종목별로 정리되어 있어 **이 한 편으로 투구·타격·골프의 어깨 색을 다 채울 수 있음**. 1순위. |
+| 투구(하지) | Campbell BM, Stodden DF, Nixon MK. Lower extremity muscle activation during baseball pitching. J Strength Cond Res 2010;24(4):964-971 | 10.1519/JSC.0b013e3181cb241b | 양측 하지 5근육, 4위상. |
+| 투구(팔꿈치) | Werner SL, Fleisig GS, Dillman CJ, Andrews JR. Biomechanics of the elbow during baseball pitching. J Orthop Sports Phys Ther 1993;17(6):274-278 | 10.2519/jospt.1993.17.6.274 | 팔꿈치 근육 EMG + 내반 토크. |
+| 타격(12근육) | Shaffer B, Jobe FW, Pink M, Perry J. Baseball batting. An electromyographic study. Clin Orthop Relat Res 1993;(292):285-293 | (DOI 없음, PMID 8519123) | 하지·체간·상지 12근육, 위상별 %MMT. 타격 뷰어의 표준. |
+| 골프(체간) | Pink M, Perry J, Jobe FW. Electromyographic analysis of the trunk in golfers. Am J Sports Med 1993;21(3):385-388 | 10.1177/036354659302100310 | 복사근·기립근 양측. |
+| 골프(체간 8근육) | Watkins RG, Uppal GS, Perry J, Pink M, Dinsay JM. Dynamic electromyographic analysis of trunk musculature in professional golfers. Am J Sports Med 1996;24(4):535-538 | 10.1177/036354659602400420 | 프로 13명. |
+| 골프(고관절·무릎) | Bechler JR, Jobe FW, Pink M, Perry J, Ruwe PA. Electromyographic analysis of the hip and knee during the golf swing. Clin J Sport Med 1995;5(3):162-166 | 10.1097/00042752-199507000-00005 | 양측 7근육. |
+
+(투구 체간 EMG: Watkins 등 1989 Am J Sports Med "Dynamic electromyographic analysis of trunk musculature in professional baseball pitchers"는 PubMed 검색으로 서지를 확인하지 못해 목록에서 뺐습니다. 갖고 계시면 유용합니다.)
+
+## 4. 서적 (해당 장만 있어도 됨)
+1. Perry J, Burnfield JM. Gait Analysis: Normal and Pathological Function, 2nd ed. SLACK, 2010 — 체간·골반·머리 장과 상지 장의 EMG 타이밍 표/그림. 환자용 위상 설명 문구의 근거로 이미 쓰고 있어 원문이 있으면 정확히 맞출 수 있음.
+2. Winter DA. Biomechanics and Motor Control of Human Gait: Normal, Elderly and Pathological, 2nd ed. Univ. of Waterloo Press, 1991 — 부록의 16근육 EMG 프로파일(척추기립근 포함)이 **숫자 표**로 실려 있어 디지털화 오차 없이 바로 쓸 수 있음. 가장 효율적.
+3. Neumann DA. Kinesiology of the Musculoskeletal System, 3rd ed. Elsevier, 2017 — 보행 장의 근활성 요약 그림(체간 포함)과 그림 설명. 환자 설명 문구 참고.
+4. (선택) Basmajian JV, De Luca CJ. Muscles Alive, 5th ed. 1985 — 보행 중 체간·상지 EMG 고전 요약.
+5. (스포츠, 선택) Fleisig GS, Andrews JR, Dillman CJ, Escamilla RF. Kinetics of baseball pitching with implications about injury mechanisms. Am J Sports Med 1995;23(2):233-239, DOI 10.1177/036354659502300218 — 투구 6위상 정의와 관절 부하. 투구 카드의 위상 체계 기준.
+
+## 5. 받으면 이렇게 처리합니다
+1. 논문 그림의 평균 곡선을 디지털화(축 보정 포함)해 보행주기 0–100% 101점으로 재표본 → `viewer/literature_emg.json`에 근육별로 저장(출처 DOI, 피험자 수, 속도, 정규화 방식 함께).
+2. 뷰어에 네 번째 활성도 소스 "문헌 EMG 패턴(다른 집단 평균)"을 추가(지금은 CMC·EMG·SO 추정의 세 소스). 체간 근육은 SO 추정과 문헌 패턴을 나란히 비교해 타이밍이 맞는지 검증하고, 상지 근육은 이 소스로만 색이 칠해진다. 범례와 호버에 "이 피험자 측정 아님"을 명시.
+3. 데이터셋(C3D/TRC+GRF)이 오면 지금의 파이프라인(Scale→IK→RRA→CMC→ID, 메시 바인딩)으로 새 동작 카드+뷰어를 만듭니다. 투구·타격은 상지 근육이 있는 모델이 필요하므로 체간·팔 근육은 BodyParts3D 메시를 뼈에 붙여 움직이고, 색은 3절의 위상별 %MVIC 표로 칠하는 방식(측정 EMG 대체)으로 시작합니다.

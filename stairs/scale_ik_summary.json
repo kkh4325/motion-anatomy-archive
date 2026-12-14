@@ -1,0 +1,46 @@
+{
+ "ratios": {
+  "pelvis_x": 1.009081749491882,
+  "pelvis_z": 0.870693842477944,
+  "femur_r": 0.9268885699157552,
+  "femur_l": 0.9769535893764782,
+  "tibia_r": 1.0268728770625688,
+  "tibia_l": 1.0001944421034017,
+  "foot_r": 0.8837843831009305,
+  "foot_l": 0.8665485541714979,
+  "torso_arms_manual": 0.9827273696145509
+ },
+ "mass_kg": 55.440000000000005,
+ "locked": {
+  "lumbar_extension": 0,
+  "lumbar_bending": 0,
+  "lumbar_rotation": 0,
+  "arm_flex_r": 0,
+  "arm_add_r": 0,
+  "arm_rot_r": 0,
+  "elbow_flex_r": 0.3490658503988659,
+  "pro_sup_r": 0,
+  "arm_flex_l": 0,
+  "arm_add_l": 0,
+  "arm_rot_l": 0,
+  "elbow_flex_l": 0.3490658503988659,
+  "pro_sup_l": 0
+ },
+ "actuators_disabled": [
+  "lumbar_ext",
+  "lumbar_bend",
+  "lumbar_rot",
+  "shoulder_flex_r",
+  "shoulder_add_r",
+  "shoulder_rot_r",
+  "elbow_flex_r",
+  "pro_sup_r",
+  "shoulder_flex_l",
+  "shoulder_add_l",
+  "shoulder_rot_l",
+  "elbow_flex_l",
+  "pro_sup_l"
+ ],
+ "ik_rms_cm_mean": 1.3131008694719544,
+ "ik_rms_cm_max": 2.293581250307615
+}

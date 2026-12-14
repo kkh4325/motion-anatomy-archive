@@ -1,0 +1,26 @@
+# caches and build outputs (the site is built by GitHub Actions from the sources below)
+__pycache__/
+*.pyc
+dist/
+# raw downloaded datasets: not redistributed (Camargo 2021, Lencioni 2019, OpenSim example data)
+data_lencioni/
+rajagopal_sim/ExpData/
+# OpenSim results (hundreds of MB, reproducible with the run_pipeline*.py scripts); setup XML files, scaled models and small summaries stay
+rajagopal_sim/**/*.sto
+rajagopal_sim/**/*.mot
+rajagopal_sim/**/*.trc
+rajagopal_sim/**/*.log
+rajagopal_sim/**/results*/
+rajagopal_sim/**/tmp_*/
+# first-version (gait2392) viewer and card, superseded
+viewer_gait2392/
+index_gait2392.html
+# old preview screenshots/GIFs and logs at the project root (not part of the site)
+/*.png
+/*.gif
+/*.log
+# MATLAB artefacts from the OpenSim example folder
+rajagopal_sim/**/*.mat
+rajagopal_sim/**/*.m
+# superseded viewer template backups (v8 stays: mesh/patch_viewer_v9.py rebuilds from it)
+viewer/index_v[3-7]_backup.html

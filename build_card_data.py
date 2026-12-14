@@ -1,0 +1,120 @@
+"""Build card data JSON for a trial (walk|run) from the OpenSim pipeline results (IK, ID, CMC, GRF), the EMG-CMC
+validation and, when present, the trunk static-optimization summary.  usage: python3 build_card_data.py walk|run|stairs|stairs2"""
+import numpy as np, json, re, sys, os
+trial=sys.argv[1] if len(sys.argv)>1 else 'walk'
+SIM='/home/user/gait-card/rajagopal_sim'; HOME='/home/user/gait-card'
+def read(p):
+    L=open(p).read().split('\n'); i=[k for k,l in enumerate(L) if l.strip()=='endheader'][0]+1
+    while not L[i].strip(): i+=1
+    h=[x.strip() for x in L[i].strip().split('\t')]; d=np.array([[float(x) for x in l.split()] for l in L[i+1:] if l.strip()]); return h,d
+ikh,ik=read(f'{SIM}/IK/results_{trial}/ik_output_{trial}.mot')
+idh,idd=read(f'{SIM}/ID/results_{trial}/inverse_dynamics.sto')
+gh,grf=read(f'{SIM}/ExpData/grf_{trial}.mot')
+sh,st=read(f'{SIM}/CMC/{trial}/results/cmc_states_fixed.sto')
+mass=sum(float(m) for m in re.findall(r'<mass>([^<]+)</mass>',open(f'{SIM}/CMC/{trial}/subject_{trial}_adjusted.osim').read()))
+V=json.load(open(f'{HOME}/emg/emg_cmc_validation.json' if trial=='walk' else f'{HOME}/emg/emg_cmc_validation_{trial}.json')); EVT=json.load(open(f'{HOME}/emg/emg_{trial}_envelopes.json'))['events']
+HS1,HS2=V['RFS1'],V['RFS2']; cyc=HS2-HS1
+TO=[x for x in EVT['r_TO'] if HS1<x<HS2][0]; stance=round((TO-HS1)/cyc*100,1)
+lHS=[x for x in EVT['l_HS'] if HS1<x<HS2]; lTO=[x for x in EVT['l_TO'] if HS1<x<HS2]
+pct=np.arange(0,101); tg=HS1+pct/100*cyc
+def series(h,d,col,scale=1.0,stitch=True,clamp=0.025):
+    t=d[:,0]; v=d[:,h.index(col)]*scale; out=np.full(len(tg),np.nan); src=np.zeros(len(tg),int)
+    for i,tt in enumerate(tg):
+        if t[0]-1e-9<=tt<=t[-1]+1e-9: out[i]=np.interp(tt,t,v); src[i]=1
+        elif stitch and t[0]-1e-9<=tt+cyc<=t[-1]+1e-9: out[i]=np.interp(tt+cyc,t,v); src[i]=2
+        elif stitch and t[0]-1e-9<=tt-cyc<=t[-1]+1e-9: out[i]=np.interp(tt-cyc,t,v); src[i]=3
+        elif tt>t[-1] and tt-t[-1]<clamp*cyc: out[i]=v[-1]; src[i]=1
+        elif tt<t[0] and t[0]-tt<clamp*cyc: out[i]=v[0]; src[i]=1
+    return out,src
+def rnd(a,n): return [None if np.isnan(x) else round(float(x),n) for x in a]
+ang=lambda c: rnd(series(ikh,ik,c,stitch=False)[0],2)
+angles={'pelvis_tilt':ang('pelvis_tilt'),'hip_flexion':ang('hip_flexion_r'),'hip_adduction':ang('hip_adduction_r'),'knee_flexion':ang('knee_angle_r'),'ankle_dorsiflexion':ang('ankle_angle_r'),'subtalar':ang('subtalar_angle_r'),'lumbar_extension':ang('lumbar_extension'),'lumbar_bending':ang('lumbar_bending'),'lumbar_rotation':ang('lumbar_rotation')}
+BW=mass*9.81
+fy='ground_force_r_vy' if 'ground_force_r_vy' in gh else 'R_ground_force_vy'; fx=fy.replace('vy','vx')
+grfn={'vertical':rnd(series(gh,grf,fy,1/BW,stitch=False)[0],3),'anteroposterior':rnd(series(gh,grf,fx,1/BW,stitch=False)[0],3)}
+m_h,src_id=series(idh,idd,'hip_flexion_r_moment',1/mass); m_k,_=series(idh,idd,'knee_angle_r_moment',-1/mass); m_a,_=series(idh,idd,'ankle_angle_r_moment',1/mass)
+mom={'hip_flexion_moment':rnd(m_h,3),'knee_extension_moment':rnd(m_k,3),'ankle_dorsiflexion_moment':rnd(m_a,3)}
+trunk_mom={k:rnd(series(idh,idd,c,1/mass)[0],3) for k,c in (('lumbar_extension_moment','lumbar_extension_moment'),('lumbar_bending_moment','lumbar_bending_moment'),('lumbar_rotation_moment','lumbar_rotation_moment'))}
+musc={'glut_max':['glmax1','glmax2','glmax3'],'glut_med':['glmed1','glmed2','glmed3'],'iliopsoas':['iliacus','psoas'],'rect_fem':['recfem'],'vasti':['vasmed','vasint','vaslat'],
+ 'hamstrings':['semimem','semiten','bflh'],'bifemsh':['bfsh'],'gastroc':['gasmed','gaslat'],'soleus':['soleus'],'tib_ant':['tibant'],'tib_post':['tibpost'],'peroneals':['perlong','perbrev'],
+ 'add_mag':['addmagDist','addmagIsch','addmagMid','addmagProx'],'tfl':['tfl']}
+act={}; src_cmc=None
+for k,ms in musc.items():
+    arrs=[]
+    for m in ms:
+        a,s=series(sh,st,f'/forceset/{m}_r/activation'); arrs.append(a); src_cmc=s
+    act[k]=rnd(np.mean(arrs,axis=0),3)
+# ---- phases
+if trial=='walk':
+    phases=[('IC','Initial contact','초기 접지',0,2),('LR','Loading response','하중 반응',2,12),('MSt','Mid stance','중간 입각',12,31),('TSt','Terminal stance','말기 입각',31,50),('PSw','Pre-swing','전 유각',50,62),('ISw','Initial swing','초기 유각',62,75),('MSw','Mid swing','중간 유각',75,87),('TSw','Terminal swing','말기 유각',87,100)]
+    phase_note='Perry & Burnfield 8단계 (교과서 비율)'
+elif trial in ('stairs','stairs2'):
+    # McFadyen & Winter 1988 descent phases, boundaries from this subject's events and marker kinematics
+    from scipy.signal import butter, filtfilt
+    toP=int(round(stance)); wa=int(round((lTO[0]-HS1)/cyc*100)) if lTO else 10          # weight acceptance: until contralateral toe-off
+    tik=ik[:,0]; fs_ik=1/np.median(np.diff(tik)); b,a=butter(4,6/(fs_ik/2))
+    vy=np.gradient(filtfilt(b,a,ik[:,ikh.index('pelvis_ty')]),tik)                       # pelvis vertical velocity (m/s)
+    p_vy=np.interp(tg,tik,vy); imax=wa+int(np.argmax(p_vy[wa:toP])); low=next(i for i in range(imax,toP) if p_vy[i]<-0.15)   # controlled lowering: after the pelvis has levelled off (vy max in stance), it starts to descend again (< -0.15 m/s)
+    def trc(path):
+        L=open(path).read().split('\n'); names=[x for x in L[3].split('\t') if x.strip()]; names=names[2:]
+        rows=[l.split('\t') for l in L[6:] if l.strip()]; T=np.array([float(r[1]) for r in rows]); X=np.array([[float(x) if x.strip() else np.nan for x in r[2:2+3*len(names)]] for r in rows])/1000.0
+        return names,T,X
+    mk_names,mk_t,mk=trc(f'{SIM}/ExpData/motion_capture_{trial}.trc')
+    def mkx(name,col): i=mk_names.index(name); return np.interp(tg,mk_t,mk[:,3*i+col])
+    TOE={'stairs':('R_Toe_Tip','L_Toe_Tip'),'stairs2':('R_Toe1','L_Toe1')}[trial]; rtoe_x=mkx(TOE[0],0); ltoe_x=mkx(TOE[1],0)
+    lp=next(i for i in range(toP,100) if rtoe_x[i]>ltoe_x[i])                             # foot placement: swing toe has passed the stance toe
+    lhs=int(round((lHS[0]-HS1)/cyc*100)) if lHS else None
+    phases=[('WA','Weight acceptance','체중 받기',0,wa),('FCN','Forward continuance','앞으로 옮기기',wa,low),('CL','Controlled lowering','천천히 내리기',low,toP),('LP','Leg pull-through','다리 당겨 넘기기',toP,lp),('FP','Foot placement','발 놓기',lp,100)]
+    phase_note=f'계단 내려가기 위상(McFadyen & Winter 1988의 5단계)을 이 피험자의 사건으로 나눔: 체중 받기는 반대발 toe-off({wa}%)까지, 앞으로 옮기기는 골반이 수평으로 머문 뒤 다시 내려가기 시작하는 지점({low}%, 골반 수직 속도 −0.15 m/s)까지, 천천히 내리기는 toe-off({stance}%)까지(반대발은 {lhs}%에 아래 단에 닿아 {lhs}–{stance}%가 양발 지지), 다리 당겨 넘기기는 유각 발끝이 반대발 발끝을 앞질러 지나가는 지점({lp}%)까지, 그 뒤 발 놓기'
+    pelvis_vy_min=round(float(p_vy.min()),2)
+else:
+    kf=np.array([x if x is not None else -1 for x in angles['knee_flexion']]); rev=int(np.argmax(kf[:int(stance)]))   # stance reversal = max knee flexion in stance
+    toP=int(round(stance)); lhs=int(round((lHS[0]-HS1)/cyc*100)) if lHS else toP+15; lto=int(round((lTO[0]-HS1)/cyc*100)) if lTO else 85
+    phases=[('IC','Initial contact','초기 접지',0,2),('Abs','Absorption','흡수 (하중)',2,rev),('Prop','Propulsion','추진',rev,toP),('F1','Float 1 / initial swing','첫 공중기·초기 유각',toP,lhs),('MSw','Mid swing (contralateral stance)','중간 유각 (반대발 지지)',lhs,lto),('F2','Float 2 / terminal swing','둘째 공중기·말기 유각',lto,100)]
+    phase_note=f'달리기 위상: 흡수→추진 전환은 입각기 무릎 굴곡 최대({rev}%), 추진 끝은 toe-off({stance}%), 첫 공중기는 반대발 접지({lhs}%)까지, 중간 유각은 반대발 지지기({lhs}–{lto}%), 둘째 공중기는 반대발 toe-off부터 접지까지 (Novacheck 1998 구분을 이 피험자 이벤트로 계산)'
+phase_act={ab:{k:round(float(np.nanmean([x for x in v[a:b+1] if x is not None])),3) for k,v in act.items()} for ab,_,_,a,b in phases}
+old=json.load(open(f'{HOME}/gait_card_data.json'))
+# ---- quality
+def q_of(h,d,cols): return {c:{'rms':round(float(np.sqrt(np.mean(d[:,h.index(c)]**2))),2),'max':round(float(np.abs(d[:,h.index(c)]).max()),2)} for c in cols if c in h}
+ch,cd=read(f'{SIM}/CMC/{trial}/results/cmc_Actuation_force.sto'); rra_last={'walk':'results_rra_2/rra_walk_2','run':'results_rra_3/rra_run_3','stairs':'results_rra_3/rra_stairs_3','stairs2':'results_rra_3/rra_stairs2_3'}[trial]
+rh,rd=read(f'{SIM}/RRA/{trial}/{rra_last}_Actuation_force.sto')
+ph,pd_=read(f'{SIM}/CMC/{trial}/results/cmc_pErr.sto')
+track={c:round(float(np.degrees(np.sqrt(np.mean(pd_[:,ph.index(c)]**2)))),2) for c in ph[1:] if not c.startswith('pelvis_t')}
+reserves={c:round(float(np.abs(cd[:,ch.index(c)]).max()),2) for c in ch if c.endswith('_reserve')}
+log={'walk':f'{SIM}/opensim_pipeline.log','run':f'{SIM}/opensim_pipeline_run.log','stairs':f'{SIM}/opensim_pipeline_stairs.log','stairs2':f'{SIM}/opensim_pipeline_stairs2.log'}[trial]
+rms=[float(x) for x in re.findall(r'Frame \d+ \(t = [\d.]+\):\s+total squared error = [\d.e+-]+, marker error: RMS = ([\d.e+-]+)',open(log).read())]
+ik_rms_cm=round(100*float(np.mean(rms)),2) if rms else None
+if trial=='stairs2': ik_rms_cm=round(json.load(open(f'{HOME}/stairs_lencioni/scale_ik_summary_stairs2.json'))['ik_rms_cm_mean'],2)   # the log accumulates several Scale/IK runs; use the final run's summary
+tx=ik[:,ikh.index('pelvis_tx')]; speed=(np.interp(HS2,ik[:,0],tx)-np.interp(HS1,ik[:,0],tx))/cyc
+ty=ik[:,ikh.index('pelvis_ty')]; drop=float(np.interp(HS1,ik[:,0],ty)-np.interp(HS2,ik[:,0],ty)); adv=float(np.interp(HS2,ik[:,0],tx)-np.interp(HS1,ik[:,0],tx))
+emg={'channels':{c:{k:d[k] for k in ('kor','muscles','r','lag_ms','onoff_agree','emg_peak_in_window','cmc_peak','cycle_emg','cycle_cmc','cycle_src')} for c,d in V['channels'].items()},
+     'summary':V['summary'],'window_s':V['window'],'processing':{'stairs2':'band-pass 20–350 Hz(4차 Butterworth, 영위상) → 전파 정류 → low-pass 6 Hz → 기록된 한 걸음(계단 내려가기) 구간의 최대값으로 정규화 (원시 신호 800 Hz, 오른쪽 8채널: 전경골근·가자미근·내측 비복근·장비골근·대퇴직근·내측광근·대퇴이두근·대둔근; 데이터셋에 체간 EMG는 없음)','stairs':'band-pass 20–400 Hz(4차 Butterworth, 영위상) → 전파 정류 → low-pass 6 Hz → 계단 내려가기 구간 최대값으로 정규화 (원시 신호 1000 Hz, 오른쪽 11채널 중 외복사근은 다리 모델에 없어 CMC와 비교하지 않음)','walk':'band-pass 30–500 Hz(4차 Butterworth, 영위상) → 전파 정류 → low-pass 6 Hz → 시행 최대값으로 정규화 (.anc 원시 신호 2000 Hz)','run':'band-pass 30–450 Hz(4차 Butterworth, 영위상) → 전파 정류 → low-pass 6 Hz → 시행 최대값으로 정규화 (emg_raw.mat의 run_emg_raw, 1000 Hz)'}[trial]}
+force_factor={'walk':1.0643,'run':1.0386}.get(trial) or round(json.load(open(f'{SIM}/CMC/{trial}/force_scaling.json'))['force_factor'],4)
+STE=json.load(open(f'{HOME}/stairs/stairs_events.json')) if trial=='stairs' else None
+STE2=json.load(open(f'{HOME}/stairs_lencioni/stairs2_events.json')) if trial=='stairs2' else None
+sim={'tool':{'walk':'OpenSim 4.6 (Python API, 2026-12-09)','run':'OpenSim 4.6 (Python API, 2026-12-11)','stairs':'OpenSim 4.6 (Python API, 2026-12-12)','stairs2':'OpenSim 4.6 (Python API, 2026-12-13)'}[trial],
+     'pipeline':{'walk':'Scale → IK → RRA ×2 (질량 보정) → 근력 1.06배 보정 → CMC → ID','run':'Scale → IK → RRA ×3 (질량 보정) → 근력 1.04배 보정 → CMC → ID','stairs':f'Scale(정적 시행 마커) → IK → RRA ×3 (질량 보정) → 근력 {force_factor}배 보정(Handsfield 2014, 추정 키 1.67 m) → CMC → ID','stairs2':f'Scale(데이터셋 기립 시행 마커 29개, 몸통·팔 포함) → IK(요추·어깨·팔꿈치 자유, 손목만 고정) → 왼발 반력 재구성(질량중심 가속도) → RRA ×3 (질량 보정) → 근력 {force_factor}배 보정(Handsfield 2014, 실측 키 1.74 m) → CMC → ID'}[trial],
+     'subject':{'walk':'Rajagopal 2016 예제 피험자 (subject11, 자유 속도 보행 trial03)','run':'Rajagopal 2016 예제 달리기 피험자 (보행 카드와 다른 사람: 체중 73.4 kg·키 1.78 m, 트레드밀 달리기 약 3.8 m/s)','stairs':'Camargo 2021 공개 데이터셋 피험자 AB25 (걷기·달리기 카드와 다른 사람; 체중은 평지 보행 수직 반력에서 55.4 kg로 추정, 키는 정적 마커로 약 1.67 m 추정) · 계단 4번 (단 높이 18.3 cm, 디딤판 26.2 cm, 5단+상단 플랫폼) 내려가기 시행 Stair_4_R_01_05','stairs2':'Lencioni 2019 공개 데이터셋(Sci Data) 피험자 Subject22 (남, 32세, 키 174 cm, 체중 71 kg; 걷기·달리기·Camargo 계단 카드와 다른 사람) · 두 단 나무 계단(단 높이 18 cm, 첫 단 디딤판 38 cm, 반력판은 첫 단 아래 하나) 내려가기 시행 StepDown 49: 오른발이 첫 단(반력판)을 딛는 한 걸음'}[trial],
+     'mass_kg':round(mass,1),'speed_m_s':round(float(speed),2),'cycle_advance_m':round(adv,3),'cycle_descent_m':round(drop,3),'pelvis_vy_min_m_s':(pelvis_vy_min if trial in ('stairs','stairs2') else None),'ik_marker_rms_cm':ik_rms_cm,'rra_residuals':q_of(rh,rd,['FX','FY','FZ','MX','MY','MZ']),'cmc_residuals':q_of(ch,cd,['FX','FY','FZ','MX','MY','MZ']),
+     'cmc_reserve_max_Nm':dict(sorted(reserves.items(),key=lambda x:-x[1])[:6]),'cmc_tracking_max_rms_deg':round(max(track.values()),2),'cmc_window_s':[float(st[0,0]),float(st[-1,0])],
+     'id_stitch_pct':int(np.argmax(src_id==1)),'cmc_stitch_pct':int(np.argmax(src_cmc==1))}
+out={'trial':trial,'source':{'model_anatomy':'Rajagopal2016.osim (opensim-models repo, OpenSim 4.5 format)',
+  'gait_trial':{'walk':'Rajagopal 2016 example subject (subject11 free-speed walking trial03), right leg cycle; OpenSim 4.6 Scale/IK/RRA/CMC/ID run 2026-12-09','stairs':'Camargo et al. 2021 open dataset (Mendeley Data, CC BY 4.0), subject AB25, Stair_4 (7-inch risers) trial Stair_4_R_01_05, right leg cycle step 3 -> step 1; OpenSim 4.6 Scale/IK/RRA/CMC/ID run 2026-12-12','run':'Rajagopal 2016 example running subject (different person from the walking card; treadmill running ~3.8 m/s), right leg cycle; OpenSim 4.6 Scale/IK/RRA/CMC/ID run 2026-12-11','stairs2':'Lencioni et al. 2019 open dataset (Sci Data 6:309; figshare collection 10.6084/m9.figshare.c.4494755, CC BY 4.0), Subject22, StepDown trial 49 (right foot on the instrumented first step), right leg cycle step 1 -> floor with measured trunk/arm markers (LAMB); left foot GRF reconstructed from whole-body COM acceleration; OpenSim 4.6 Scale/IK/RRA/CMC/ID run 2026-12-13'}[trial],
+  'subject_mass_kg':round(mass,1),'cycle':{'HS':HS1,'TO':round(TO,4),'HS_next':HS2,'duration_s':round(cyc,4),'stance_pct':stance,'contralateral_HS':[round(x,4) for x in lHS],'contralateral_TO':[round(x,4) for x in lTO]},'id_coverage_pct':100},
+ 'pct':pct.tolist(),'angles':angles,'grf_BW':grfn,'moments_Nm_per_kg':mom,'trunk_moments_Nm_per_kg':trunk_mom,'activation':act,'phase_activation':phase_act,
+ 'phases':[{'abbr':a,'name':n,'ko':k,'start':s,'end':e} for a,n,k,s,e in phases],'phase_note':phase_note,'stairs':(None if STE is None else {'geometry':STE['stairs'],'cycle_steps':'오른발 3단 접지 → 1단 접지 (왼발은 4단·2단)','grf_used':STE['grf_used'],'donor_selfcheck':STE['donor_selfcheck'],'mass':STE['mass'],'contact_detection':STE['contact_detection'],'dataset':STE['dataset'],'license':'CC BY 4.0'}) if trial!='stairs2' else {'geometry':STE2['stairs'],'cycle_steps':'오른발 1단(반력판) 접지 → 바닥 접지 (왼발은 2단 → 바닥)','grf_used':'오른발: 1단 아래 반력판 측정값(압력중심을 단 윗면으로 보정, 20 Hz 저역통과); 왼발: 측정 없음 → 전신 질량중심 가속도에서 재구성','left_grf_reconstruction':STE2['left_grf_reconstruction'],'cop_correction':STE2['cop_correction'],'mass':STE2['mass'],'height_m':STE2['height_m'],'subject':STE2['subject'],'contact_detection':STE2['contact_detection'],'authors_spatiotemporal':STE2['authors_spatiotemporal'],'static':STE2['static'],'dataset':'Lencioni T, Carpinella I, Rabuffetti M, Marzegan A, Ferrarin M. Sci Data 2019;6:309 (figshare collection 10.6084/m9.figshare.c.4494755)','license':'CC BY 4.0 (논문·데이터 기술), figshare 파일은 CC0 표기'},'rajagopal_muscles':old['rajagopal_muscles'],'emg':emg,'simulation':sim}
+sop=f'{HOME}/trunk/so_{trial}.json'
+if os.path.exists(sop):
+    S=json.load(open(sop)); T=S['trunk']
+    out['trunk_so']={'method':S['method'],'residuals':S['residuals'],'lumbar_reserve_Nm':S['lumbar_reserve_Nm'],'groups_ko':S['groups_ko'],
+      'groups':{g:{side:{'cycle':v['cycle'],'peak':v['peak'],'peak_pct':v['peak_pct'],'n_fascicles':v['n_fascicles'],'sum_fmax':v['sum_fmax']} for side,v in sides.items()} for g,sides in T.items()},
+      'leg_so_vs_cmc':S['leg_so_vs_cmc']}
+json.dump(out,open(f'{HOME}/card_data_{trial}.json','w'),ensure_ascii=False)
+print('mass',round(mass,1),'cycle',round(cyc,4),'stance%',stance,'TO',TO,'lHS',lHS,'lTO',lTO,'speed',round(float(speed),2),'IK rms cm',ik_rms_cm,'stitch id/cmc',sim['id_stitch_pct'],sim['cmc_stitch_pct'])
+print('phases',[(a,s,e) for a,_,_,s,e in phases]); print('cmc residuals',sim['cmc_residuals']); print('reserves',sim['cmc_reserve_max_Nm'],'track max',sim['cmc_tracking_max_rms_deg'])
+A=angles; M=mom
+def pk(v,fn=max): vv=[(x,i) for i,x in enumerate(v) if x is not None]; return fn(vv)
+print('knee flex max',pk(A['knee_flexion']),'hip flex max',pk(A['hip_flexion']),'ankle DF max',pk(A['ankle_dorsiflexion']),'PF max',pk(A['ankle_dorsiflexion'],min))
+print('vGRF max',pk(grfn['vertical']),'PF moment max',pk(M['ankle_dorsiflexion_moment'],min),'knee ext moment max',pk(M['knee_extension_moment']),'hip flex mom max/min',pk(M['hip_flexion_moment']),pk(M['hip_flexion_moment'],min))
+print('lumbar ext moment max/min',pk(trunk_mom['lumbar_extension_moment']),pk(trunk_mom['lumbar_extension_moment'],min))
+print('act peaks',{k:pk(v) for k,v in act.items()})

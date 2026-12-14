@@ -1,0 +1,19 @@
+[info] Loaded model subject_scale_walk from file CMC/walk/subject_walk_adjusted.osim
+[info] Storage: read data file = CMC/walk/results/cmc_states_fixed.sto (nr=1007 nc=205)
+[warning] Coordinate.setValue:  coordinate subtalar_angle_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate mtp_angle_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate subtalar_angle_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate mtp_angle_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_flex_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_dev_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_flex_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_dev_l is locked. Unable to change its value.
+bodies 23 mesh bytes 1099284
+frame 0 / 79 t=0.480
+frame 20 / 79 t=0.813
+frame 40 / 79 t=1.147
+frame 60 / 79 t=1.480
+path points per muscle: mean 6.0 max 34
+activation columns 80
+written /home/user/gait-card/viewer [('scene.json', 1486082), ('motion.json', 1167497)]
+swig/python detected a memory leak of type 'SimTK::Vec< 3 > *', no destructor found.

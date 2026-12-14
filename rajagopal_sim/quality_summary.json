@@ -1,0 +1,180 @@
+{
+ "rra2": {
+  "FX": {
+   "rms": 4.347567992271159,
+   "max": 8.01934277
+  },
+  "FY": {
+   "rms": 3.2540980333498553,
+   "max": 7.86116573
+  },
+  "FZ": {
+   "rms": 1.4644547231228744,
+   "max": 3.08633116
+  },
+  "MX": {
+   "rms": 11.601680116693059,
+   "max": 24.06413932
+  },
+  "MY": {
+   "rms": 5.4674849008475555,
+   "max": 11.65164014
+  },
+  "MZ": {
+   "rms": 11.408942871525866,
+   "max": 25.15576155
+  }
+ },
+ "cmc": {
+  "FX": {
+   "rms": 8.47481875975205,
+   "max": 61.89537379
+  },
+  "FY": {
+   "rms": 4.06871205413675,
+   "max": 14.35971672
+  },
+  "FZ": {
+   "rms": 1.9166716487901123,
+   "max": 5.86388792
+  },
+  "MX": {
+   "rms": 11.807950657271645,
+   "max": 23.22790914
+  },
+  "MY": {
+   "rms": 5.477903140294264,
+   "max": 11.76189275
+  },
+  "MZ": {
+   "rms": 11.612422516884232,
+   "max": 24.94608774
+  }
+ },
+ "cmc_reserves_max": {
+  "hip_rotation_l_reserve": 1.72900547,
+  "hip_rotation_r_reserve": 1.50760794,
+  "hip_adduction_r_reserve": 0.60096622,
+  "hip_adduction_l_reserve": 0.47905286,
+  "ankle_angle_r_reserve": 0.477134,
+  "ankle_angle_l_reserve": 0.29363421
+ },
+ "cmc_track": {
+  "hip_rotation_r": {
+   "rms": 0.28577075571197624,
+   "unit": "deg"
+  },
+  "hip_flexion_r": {
+   "rms": 0.2602029080205199,
+   "unit": "deg"
+  },
+  "pelvis_tilt": {
+   "rms": 0.2537411315851972,
+   "unit": "cm"
+  },
+  "hip_rotation_l": {
+   "rms": 0.2175739645795619,
+   "unit": "deg"
+  },
+  "hip_flexion_l": {
+   "rms": 0.2103769111420454,
+   "unit": "deg"
+  },
+  "knee_angle_r": {
+   "rms": 0.20502291671413425,
+   "unit": "deg"
+  },
+  "hip_adduction_l": {
+   "rms": 0.16401194802271052,
+   "unit": "deg"
+  },
+  "lumbar_extension": {
+   "rms": 0.15540834804101636,
+   "unit": "deg"
+  },
+  "lumbar_bending": {
+   "rms": 0.15427479207970682,
+   "unit": "deg"
+  },
+  "hip_adduction_r": {
+   "rms": 0.15009729401340424,
+   "unit": "deg"
+  },
+  "pelvis_list": {
+   "rms": 0.14392923795059656,
+   "unit": "deg"
+  },
+  "knee_angle_l": {
+   "rms": 0.13348088958742532,
+   "unit": "deg"
+  },
+  "lumbar_rotation": {
+   "rms": 0.06128649807095226,
+   "unit": "deg"
+  },
+  "pelvis_rotation": {
+   "rms": 0.056585473914346346,
+   "unit": "deg"
+  },
+  "ankle_angle_l": {
+   "rms": 0.03617864496467392,
+   "unit": "deg"
+  },
+  "ankle_angle_r": {
+   "rms": 0.03560017984657547,
+   "unit": "deg"
+  },
+  "arm_add_l": {
+   "rms": 0.030020512413919224,
+   "unit": "deg"
+  },
+  "elbow_flex_l": {
+   "rms": 0.029893759312145232,
+   "unit": "deg"
+  },
+  "pelvis_ty": {
+   "rms": 0.028040515353464506,
+   "unit": "cm"
+  },
+  "arm_add_r": {
+   "rms": 0.026747258320889238,
+   "unit": "deg"
+  },
+  "pro_sup_l": {
+   "rms": 0.021083646372781716,
+   "unit": "deg"
+  },
+  "arm_flex_r": {
+   "rms": 0.014822135604017664,
+   "unit": "deg"
+  },
+  "elbow_flex_r": {
+   "rms": 0.013849435372617784,
+   "unit": "deg"
+  },
+  "arm_flex_l": {
+   "rms": 0.013169419398154622,
+   "unit": "deg"
+  },
+  "pro_sup_r": {
+   "rms": 0.01270315723102806,
+   "unit": "deg"
+  },
+  "arm_rot_l": {
+   "rms": 0.012225816881443042,
+   "unit": "deg"
+  },
+  "pelvis_tx": {
+   "rms": 0.012110013595380604,
+   "unit": "cm"
+  },
+  "pelvis_tz": {
+   "rms": 0.011846112334726938,
+   "unit": "cm"
+  },
+  "arm_rot_r": {
+   "rms": 0.01158190339444301,
+   "unit": "deg"
+  }
+ }
+}

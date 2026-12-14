@@ -1,0 +1,234 @@
+{
+ "trial": "Stair_4_R_01_05",
+ "dataset": "Camargo et al. 2021 (Mendeley Data, CC BY 4.0), subject AB25, Stair_4 (7-inch risers), date folder 01_20_2019",
+ "descent_segment": [
+  83.065,
+  87.635
+ ],
+ "RFS1": 84.863,
+ "RFS2": 85.973,
+ "r_TO": [
+  85.517
+ ],
+ "r_HS": [
+  84.863,
+  85.973
+ ],
+ "cycle_s": 1.1099999999999994,
+ "stance_pct": 58.9,
+ "r_stances": [
+  {
+   "side": "R",
+   "on": 82.665,
+   "off": 83.082,
+   "level": 6,
+   "src": "markers"
+  },
+  {
+   "side": "R",
+   "on": 83.738,
+   "off": 84.4,
+   "level": 5,
+   "src": "FP2",
+   "plate": 2
+  },
+  {
+   "side": "R",
+   "on": 84.863,
+   "off": 85.517,
+   "level": 3,
+   "src": "FP3",
+   "plate": 3
+  },
+  {
+   "side": "R",
+   "on": 85.973,
+   "off": 86.724,
+   "level": 1,
+   "src": "FP4",
+   "plate": 4
+  },
+  {
+   "side": "R",
+   "on": 87.135,
+   "off": 87.747,
+   "level": 0,
+   "src": "markers"
+  }
+ ],
+ "l_stances": [
+  {
+   "side": "L",
+   "on": 82.927,
+   "off": 83.825,
+   "level": 6,
+   "src": "FP1",
+   "plate": 1
+  },
+  {
+   "side": "L",
+   "on": 84.33,
+   "off": 84.962,
+   "level": 4,
+   "src": "markers"
+  },
+  {
+   "side": "L",
+   "on": 85.445,
+   "off": 86.107,
+   "level": 2,
+   "src": "markers"
+  },
+  {
+   "side": "L",
+   "on": 86.596,
+   "off": 87.301,
+   "level": 0,
+   "src": "FP5",
+   "plate": 5
+  }
+ ],
+ "l_HS": [
+  85.445
+ ],
+ "l_TO": [
+  84.962,
+  86.107
+ ],
+ "window": [
+  84.563,
+  86.223
+ ],
+ "cmc_window": [
+  84.833,
+  86.023
+ ],
+ "grf_used": [
+  {
+   "side": "R",
+   "on": 84.863,
+   "off": 85.517,
+   "level": 3,
+   "src": "FP3",
+   "plate": 3,
+   "grf": "measured"
+  },
+  {
+   "side": "R",
+   "on": 85.973,
+   "off": 86.724,
+   "level": 1,
+   "src": "FP4",
+   "plate": 4,
+   "grf": "measured"
+  },
+  {
+   "side": "L",
+   "on": 84.33,
+   "off": 84.962,
+   "level": 4,
+   "src": "markers",
+   "grf": "donor",
+   "donor": {
+    "trial": "Stair_4_L_01_01",
+    "plate": 3,
+    "on": 14.134,
+    "off": 14.772,
+    "dur": 0.638
+   }
+  },
+  {
+   "side": "L",
+   "on": 85.445,
+   "off": 86.107,
+   "level": 2,
+   "src": "markers",
+   "grf": "donor",
+   "donor": {
+    "trial": "Stair_4_L_01_02",
+    "plate": 3,
+    "on": 29.818,
+    "off": 30.478,
+    "dur": 0.66
+   }
+  }
+ ],
+ "donor_selfcheck": {
+  "donor": "Stair_4_R_01_03",
+  "target": "FP4 (step 1) right stance",
+  "marker_onset_minus_plate_onset_s": 0.007,
+  "marker_offset_minus_plate_offset_s": -0.027,
+  "rms_Fy_N": 33.3,
+  "rms_Fy_pctBW": 6.1,
+  "rms_Fx_N": 5.9,
+  "rms_Fz_N": 11.4,
+  "peak_Fy_measured_N": 759.1,
+  "peak_Fy_donor_N": 863.6,
+  "cop_rms_cm_when_loaded": 1.7,
+  "impulse_ratio_donor_over_measured": 1.051
+ },
+ "static": {
+  "PW_mm": 222.9,
+  "PD_mm": 173.9,
+  "marker_std_mm_max": 11.2,
+  "t": [
+   87.635,
+   87.735
+  ],
+  "heel_y_mm": 25.7,
+  "asis_y_mm": 904.2
+ },
+ "mass": {
+  "kg": 55.44,
+  "n_strides": 9,
+  "method": "median over level-ground strides of the stride-mean total vertical GRF / g",
+  "authors_model_kg": 53.69
+ },
+ "transform": {
+  "desc": "world = R_y(-90deg)\u00b7lab + offset: x_w = Z0 - z_lab, y_w = y_lab - Y0, z_w = x_lab - X0",
+  "X0": -5.245,
+  "Y0": 0.008,
+  "Z0": -0.68
+ },
+ "stairs": {
+  "riser_m": 0.1827,
+  "tread_m": 0.262,
+  "n_steps": 5,
+  "levels_y": [
+   0.0,
+   0.1827,
+   0.3654,
+   0.5481,
+   0.7308,
+   0.9135,
+   1.0962
+  ],
+  "nosing_x": [
+   1.572,
+   1.31,
+   1.048,
+   0.786,
+   0.524,
+   0.262,
+   0.0
+  ],
+  "platform_x": [
+   -1.6,
+   0.0
+  ],
+  "floor_x_from": 1.31,
+  "width_z": [
+   -0.6,
+   0.6
+  ],
+  "instrumented_levels": {
+   "FP1": 6,
+   "FP2": 5,
+   "FP3": 3,
+   "FP4": 1,
+   "FP5": 0
+  },
+  "note": "levels from force-plate COP heights (0.008,0.190,0.553,0.918,1.104 m lab) -> riser 0.1827 m (nominal 7 in = 0.178); tread from plate spacing 0.524 m / 2; nosing of the top step from descent toe-tip positions"
+ },
+ "contact_detection": "instrumented stances: plate Fy>20 N; others: Toe_Tip speed<0.5 m/s (offset +0.012 s), onset refined with Toe_Lat speed<0.3 m/s (calibrated on 10 instrumented stances: onset +0.001\u00b10.006 s, offset -0.012\u00b10.021 s)"
+}

@@ -1,0 +1,319 @@
+== export scene/motion 11:42:00
+[info] Loaded model subject_scale_stairs2 from file rajagopal_sim/CMC/stairs2/subject_stairs2_adjusted.osim
+[info] Storage: read data file = rajagopal_sim/CMC/stairs2/results/cmc_states_fixed.sto (nr=1774 nc=205)
+[warning] Coordinate.setValue:  coordinate subtalar_angle_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate mtp_angle_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate subtalar_angle_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate mtp_angle_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate pro_sup_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_flex_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_dev_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate pro_sup_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_flex_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_dev_l is locked. Unable to change its value.
+bodies 23 mesh bytes 1099284
+frame 0 / 83 t=2.045
+frame 20 / 83 t=2.378
+frame 40 / 83 t=2.712
+frame 60 / 83 t=3.045
+frame 80 / 83 t=3.378
+path points per muscle: mean 5.8 max 25
+activation columns 80
+written /home/user/gait-card/viewer_stairs2 [('scene.json', 1486043), ('motion.json', 1125850)]
+swig/python detected a memory leak of type 'SimTK::Vec< 3 > *', no destructor found.
+== rest pose 11:42:19
+bodies 22 muscles 80
+pelvis [0.0, 0.94, 0.0] femur_r [-0.062312807582734955, 0.8560598628458105, 0.07677860468384391] tibia_r [-0.06180788013005008, 0.45035640072883176, 0.07560141294228155] calcn_r [-0.1212593154412442, -0.018082932612487446, 0.08352459977546543]
+{'pelvis_ty': 0.94}
+glmax1_r 4 pelvis femur_r
+recfem_r 5 pelvis tibia_r
+gasmed_r 28 femur_r calcn_r
+soleus_r 2 tibia_r calcn_r
+tibant_r 4 tibia_r calcn_r
+== rest_bones 11:42:20
+pelvis       verts    436 faces    872 bbox min [-0.173  0.797 -0.131] max [0.    1.027 0.131]
+femur_r      verts    132 faces    265 bbox min [-0.101  0.425  0.035] max [-0.024  0.879  0.141]
+tibia_r      verts    308 faces    630 bbox min [-0.096  0.016  0.043] max [-0.032  0.431  0.118]
+patella_r    verts     72 faces    140 bbox min [-0.029  0.436  0.052] max [-0.002  0.489  0.104]
+talus_r      verts     99 faces    194 bbox min [-0.09   0.008  0.054] max [-0.044  0.038  0.096]
+calcn_r      verts   1000 faces   1955 bbox min [-0.131 -0.028  0.044] max [0.063 0.025 0.129]
+toes_r       verts    958 faces   1860 bbox min [ 0.022 -0.03   0.047] max [ 0.135 -0.012  0.139]
+femur_l      verts    456 faces    908 bbox min [-0.099  0.424 -0.139] max [-0.027  0.878 -0.038]
+tibia_l      verts    308 faces    630 bbox min [-0.096  0.016 -0.118] max [-0.032  0.431 -0.043]
+patella_l    verts     72 faces    140 bbox min [-0.029  0.436 -0.104] max [-0.002  0.489 -0.052]
+talus_l      verts     99 faces    194 bbox min [-0.09   0.008 -0.096] max [-0.044  0.038 -0.054]
+calcn_l      verts   1000 faces   1955 bbox min [-0.131 -0.028 -0.129] max [ 0.063  0.025 -0.044]
+toes_l       verts    958 faces   1860 bbox min [ 0.022 -0.03  -0.139] max [ 0.135 -0.012 -0.047]
+torso        verts  15089 faces  29951 bbox min [-0.21   1.012 -0.169] max [-0.005  1.685  0.169]
+humerus_r    verts    340 faces    676 bbox min [-0.123  1.094  0.138] max [-0.078  1.422  0.197]
+ulna_r       verts    198 faces    392 bbox min [-0.128  0.868  0.149] max [-0.095  1.121  0.193]
+radius_r     verts    194 faces    384 bbox min [-0.122  0.861  0.178] max [-0.093  1.097  0.223]
+hand_r       verts   4150 faces   8199 bbox min [-0.126  0.722  0.157] max [-0.056  0.868  0.251]
+humerus_l    verts    340 faces    676 bbox min [-0.123  1.094 -0.197] max [-0.078  1.422 -0.138]
+ulna_l       verts    198 faces    392 bbox min [-0.128  0.868 -0.193] max [-0.095  1.121 -0.149]
+radius_l     verts    194 faces    384 bbox min [-0.122  0.861 -0.223] max [-0.093  1.097 -0.178]
+hand_l       verts   4150 faces   8199 bbox min [-0.126  0.722 -0.251] max [-0.056  0.868 -0.157]
+== register 11:42:20
+pelvis    src verts  27052 extent [0.147 0.208 0.193]  tgt extent [0.173 0.23  0.263]
+femur_r   src verts   6497 extent [0.076 0.44  0.111]  tgt extent [0.077 0.454 0.106]
+tibia_r   src verts   5740 extent [0.066 0.366 0.088]  tgt extent [0.063 0.415 0.075]
+talus_r   src verts   2983 extent [0.057 0.035 0.041]  tgt extent [0.046 0.03  0.042]
+calcn_r   src verts  16889 extent [0.171 0.064 0.083]  tgt extent [0.194 0.053 0.085]
+patella_r src verts    669 extent [0.022 0.04  0.042]  tgt extent [0.026 0.053 0.052]
+global init cost 0.00015 scale 1.0982
+pelvis    ICP rms   6.5 mm  max  29.2 mm  scale 1.049
+femur_r   ICP rms   4.1 mm  max  13.6 mm  scale 1.045
+tibia_r   ICP rms   5.5 mm  max  16.0 mm  scale 1.114
+talus_r   ICP rms   2.4 mm  max   6.1 mm  scale 0.854
+calcn_r   ICP rms   4.1 mm  max  16.9 mm  scale 1.026
+patella_r ICP rms   2.0 mm  max   4.7 mm  scale 0.380
+== register_torso 11:42:26
+torso      src verts  748385 extent [0.218 0.724 0.336]  tgt verts  15089 extent [0.205 0.673 0.337]
+humerus_r  src verts    8136 extent [0.05  0.307 0.101]  tgt verts    340 extent [0.044 0.327 0.059]
+ulna_r     src verts    1798 extent [0.08  0.248 0.051]  tgt verts    198 extent [0.032 0.253 0.044]
+radius_r   src verts    1404 extent [0.067 0.229 0.06 ]  tgt verts    194 extent [0.029 0.236 0.045]
+hand_r     src verts   18164 extent [0.085 0.159 0.105]  tgt verts   4150 extent [0.07  0.146 0.094]
+torso      ICP rms   8.7 mm max  46.0 scale 0.930
+humerus_r  ICP rms   4.3 mm max  20.3 scale 0.946 (init rot 45 deg)
+ulna_r     ICP rms   1.9 mm max   6.9 scale 0.779 (init rot 0 deg)
+radius_r   ICP rms   1.9 mm max   6.4 scale 0.729 (init rot 45 deg)
+hand_r     ICP rms   1.0 mm max   3.0 scale 0.168 (init rot 0 deg)
+saved ['torso', 'humerus_r', 'ulna_r', 'radius_r', 'hand_r']
+== bind_muscles 11:43:23
+addbrev_r: faces 794 verts 398 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.065 a-range -0.001..0.036
+addlong_r: faces 1424 verts 712 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.036 a-range -0.005..0.030
+addmag_r: faces 3174 verts 1592 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.051 a-range -0.016..0.044
+bflh_r: faces 2766 verts 1385 bodies ['pelvis', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.043 a-range -0.019..0.023
+bfsh_r: faces 964 verts 483 bodies ['femur_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.023 a-range -0.054..0.015
+edl_r: faces 1050 verts 539 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.00-0.98 |u,w| max 0.037 a-range -0.076..0.003
+ehl_r: faces 500 verts 252 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.01-0.89 |u,w| max 0.022 a-range -0.002..0.002
+fdl_r: faces 1152 verts 599 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.00-0.98 |u,w| max 0.037 a-range -0.077..0.006
+fhl_r: faces 1002 verts 503 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.00-0.93 |u,w| max 0.020 a-range -0.084..0.002
+gaslat_r: faces 1854 verts 933 bodies ['femur_r', 'tibia_r', 'calcn_r'] s-range 0.00-0.63 |u,w| max 0.040 a-range -0.008..0.002
+gasmed_r: faces 2310 verts 1163 bodies ['femur_r', 'tibia_r', 'calcn_r'] s-range 0.00-0.67 |u,w| max 0.071 a-range -0.017..0.004
+glmax_r: faces 3200 verts 1599 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.052 a-range -0.018..0.012
+glmed_r: faces 1854 verts 929 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.049 a-range -0.035..0.018
+glmin_r: faces 1018 verts 513 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.039 a-range -0.053..0.017
+grac_r: faces 1838 verts 920 bodies ['pelvis', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.038 a-range -0.048..0.041
+iliacus_r: faces 1580 verts 804 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.041 a-range -0.048..0.011
+perbrev_r: faces 556 verts 316 bodies ['tibia_r', 'calcn_r'] s-range 0.00-1.00 |u,w| max 0.020 a-range -0.092..0.010
+perlong_r: faces 1008 verts 530 bodies ['tibia_r', 'calcn_r'] s-range 0.00-0.97 |u,w| max 0.024 a-range -0.089..0.002
+piri_r: faces 518 verts 271 bodies ['pelvis', 'femur_r'] s-range 0.05-1.00 |u,w| max 0.027 a-range -0.001..0.002
+psoas_r: faces 2032 verts 1067 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.052 a-range -0.158..0.013
+recfem_r: faces 3158 verts 1579 bodies ['pelvis', 'patella_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.066 a-range -0.031..0.028
+sart_r: faces 1952 verts 978 bodies ['pelvis', 'femur_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.046 a-range -0.041..0.017
+semimem_r: faces 2768 verts 1392 bodies ['pelvis', 'tibia_r'] s-range 0.01-1.00 |u,w| max 0.044 a-range -0.002..0.045
+semiten_r: faces 1624 verts 817 bodies ['pelvis', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.027 a-range -0.016..0.025
+soleus_r: faces 2530 verts 1264 bodies ['tibia_r', 'calcn_r'] s-range 0.00-0.75 |u,w| max 0.051 a-range -0.039..0.000
+tfl_r: faces 708 verts 357 bodies ['pelvis', 'femur_r', 'tibia_r'] s-range 0.00-0.28 |u,w| max 0.023 a-range -0.016..0.000
+tibant_r: faces 1352 verts 691 bodies ['tibia_r', 'calcn_r'] s-range 0.00-1.00 |u,w| max 0.032 a-range -0.089..0.001
+tibpost_r: faces 1014 verts 525 bodies ['tibia_r', 'calcn_r'] s-range 0.00-1.00 |u,w| max 0.035 a-range -0.056..0.029
+vasint_r: faces 2390 verts 1198 bodies ['femur_r', 'patella_r', 'tibia_r'] s-range 0.00-0.99 |u,w| max 0.038 a-range -0.143..0.001
+vaslat_r: faces 3200 verts 1625 bodies ['femur_r', 'patella_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.053 a-range -0.162..0.013
+vasmed_r: faces 2452 verts 1230 bodies ['femur_r', 'patella_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.059 a-range -0.137..0.012
+achilles_r: faces 770 verts 394 bodies ['tibia_r', 'calcn_r', 'femur_r'] s-range 0.46-1.00 |u,w| max 0.040 a-range -0.000..0.029
+addbrev_l: faces 794 verts 398 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.065 a-range -0.001..0.036
+addlong_l: faces 1424 verts 712 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.036 a-range -0.005..0.030
+addmag_l: faces 3174 verts 1592 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.051 a-range -0.016..0.044
+bflh_l: faces 2766 verts 1385 bodies ['pelvis', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.043 a-range -0.019..0.023
+bfsh_l: faces 964 verts 483 bodies ['femur_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.023 a-range -0.054..0.015
+edl_l: faces 1050 verts 539 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.00-0.98 |u,w| max 0.037 a-range -0.076..0.003
+ehl_l: faces 500 verts 252 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.01-0.89 |u,w| max 0.022 a-range -0.002..0.002
+fdl_l: faces 1152 verts 599 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.00-0.98 |u,w| max 0.037 a-range -0.077..0.006
+fhl_l: faces 1002 verts 503 bodies ['tibia_r', 'calcn_r', 'toes_r'] s-range 0.00-0.93 |u,w| max 0.020 a-range -0.084..0.002
+gaslat_l: faces 1854 verts 933 bodies ['femur_r', 'tibia_r', 'calcn_r'] s-range 0.00-0.63 |u,w| max 0.040 a-range -0.008..0.002
+gasmed_l: faces 2310 verts 1163 bodies ['femur_r', 'tibia_r', 'calcn_r'] s-range 0.00-0.67 |u,w| max 0.071 a-range -0.017..0.004
+glmax_l: faces 3200 verts 1599 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.052 a-range -0.018..0.012
+glmed_l: faces 1854 verts 929 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.049 a-range -0.035..0.018
+glmin_l: faces 1018 verts 513 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.039 a-range -0.053..0.017
+grac_l: faces 1838 verts 920 bodies ['pelvis', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.038 a-range -0.048..0.041
+iliacus_l: faces 1580 verts 804 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.041 a-range -0.048..0.011
+perbrev_l: faces 556 verts 316 bodies ['tibia_r', 'calcn_r'] s-range 0.00-1.00 |u,w| max 0.020 a-range -0.092..0.010
+perlong_l: faces 1008 verts 530 bodies ['tibia_r', 'calcn_r'] s-range 0.00-0.97 |u,w| max 0.024 a-range -0.089..0.002
+piri_l: faces 518 verts 271 bodies ['pelvis', 'femur_r'] s-range 0.05-1.00 |u,w| max 0.027 a-range -0.001..0.002
+psoas_l: faces 2032 verts 1067 bodies ['pelvis', 'femur_r'] s-range 0.00-1.00 |u,w| max 0.052 a-range -0.158..0.013
+recfem_l: faces 3158 verts 1579 bodies ['pelvis', 'patella_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.066 a-range -0.031..0.028
+sart_l: faces 1952 verts 978 bodies ['pelvis', 'femur_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.046 a-range -0.041..0.017
+semimem_l: faces 2768 verts 1392 bodies ['pelvis', 'tibia_r'] s-range 0.01-1.00 |u,w| max 0.044 a-range -0.002..0.045
+semiten_l: faces 1624 verts 817 bodies ['pelvis', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.027 a-range -0.016..0.025
+soleus_l: faces 2530 verts 1264 bodies ['tibia_r', 'calcn_r'] s-range 0.00-0.75 |u,w| max 0.051 a-range -0.039..0.000
+tfl_l: faces 708 verts 357 bodies ['pelvis', 'femur_r', 'tibia_r'] s-range 0.00-0.28 |u,w| max 0.023 a-range -0.016..0.000
+tibant_l: faces 1352 verts 691 bodies ['tibia_r', 'calcn_r'] s-range 0.00-1.00 |u,w| max 0.032 a-range -0.089..0.001
+tibpost_l: faces 1014 verts 525 bodies ['tibia_r', 'calcn_r'] s-range 0.00-1.00 |u,w| max 0.035 a-range -0.056..0.029
+vasint_l: faces 2390 verts 1198 bodies ['femur_r', 'patella_r', 'tibia_r'] s-range 0.00-0.99 |u,w| max 0.038 a-range -0.143..0.001
+vaslat_l: faces 3200 verts 1625 bodies ['femur_r', 'patella_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.053 a-range -0.162..0.013
+vasmed_l: faces 2452 verts 1230 bodies ['femur_r', 'patella_r', 'tibia_r'] s-range 0.00-1.00 |u,w| max 0.059 a-range -0.137..0.012
+achilles_l: faces 770 verts 394 bodies ['tibia_r', 'calcn_r', 'femur_r'] s-range 0.46-1.00 |u,w| max 0.040 a-range -0.000..0.029
+total verts 55116 faces 109024 bin MB 4.064088
+== sdf 11:43:39
+femur_r    watertight=False faces=265 dims=[ 36 130  43] cells=201240 inside=6365 t=4.3s
+tibia_r    watertight=False faces=630 dims=[ 32 120  35] cells=134400 inside=4884 t=4.0s
+patella_r  watertight=True faces=140 dims=[23 30 29] cells=20010 inside=436 t=0.4s
+femur_l    watertight=True faces=908 dims=[ 35 130  42] cells=191100 inside=5528 t=7.6s
+tibia_l    watertight=False faces=630 dims=[ 32 120  35] cells=134400 inside=4847 t=4.0s
+patella_l  watertight=True faces=140 dims=[23 30 29] cells=20010 inside=441 t=0.5s
+saved
+== bind_collision 11:44:01
+flagged vertices 33187 with 2 bones 4853 | rest-inside (<-1mm): 297
+femur_r candidates 11789
+tibia_r candidates 5849
+patella_r candidates 1437
+femur_l candidates 11678
+tibia_l candidates 5849
+patella_l candidates 1438
+  addbrev_r        247/398
+  addlong_r        451/712
+  addmag_r        1191/1592
+  bflh_r          1029/1385
+  bfsh_r           373/483
+  edl_r            218/539
+  ehl_r            201/252
+  fdl_r            323/599
+  fhl_r            288/503
+  gaslat_r         587/933
+  gasmed_r         826/1163
+  glmax_r          389/1599
+  glmed_r          243/929
+  glmin_r          171/513
+  grac_r           364/920
+  iliacus_r        350/804
+  perbrev_r        205/316
+  perlong_r        370/530
+  piri_r           128/271
+  psoas_r          132/1067
+  recfem_r        1378/1579
+  sart_r           744/978
+  semimem_r        813/1392
+  semiten_r        421/817
+  soleus_r         896/1264
+  tfl_r            199/357
+  tibant_r         434/691
+  tibpost_r        443/525
+  vasint_r         808/1198
+  vaslat_r        1195/1625
+  vasmed_r         839/1230
+  achilles_r       393/394
+  addbrev_l        245/398
+  addlong_l        499/712
+  addmag_l        1187/1592
+  bflh_l           988/1385
+  bfsh_l           374/483
+  edl_l            219/539
+  ehl_l            201/252
+  fdl_l            323/599
+  fhl_l            288/503
+  gaslat_l         587/933
+  gasmed_l         826/1163
+  glmax_l          374/1599
+  glmed_l          239/929
+  glmin_l          166/513
+  grac_l           368/920
+  iliacus_l        347/804
+  perbrev_l        205/316
+  perlong_l        370/530
+  piri_l           125/271
+  psoas_l          129/1067
+  recfem_l        1331/1579
+  sart_l           743/978
+  semimem_l        802/1392
+  semiten_l        429/817
+  soleus_l         897/1264
+  tfl_l            197/357
+  tibant_l         435/691
+  tibpost_l        443/525
+  vasint_l         810/1198
+  vaslat_l        1195/1625
+  vasmed_l         803/1230
+  achilles_l       393/394
+collision.json bin MB 1.95
+== bind_skin 11:44:01
+bone trees built 2.8 s
+iliocost_lum     faces   614 verts   317 bodies ['pelvis', 'torso'] wA mean 0.89  bbox y 0.90-1.30
+longissimus      faces   964 verts   487 bodies ['pelvis', 'torso'] wA mean 0.96  bbox y 0.92-1.46
+spinalis         faces   600 verts   303 bodies ['torso'] wA mean 1.00  bbox y 1.08-1.42
+semispinalis_th  faces   600 verts   299 bodies ['torso'] wA mean 1.00  bbox y 1.19-1.44
+multifidus       faces   684 verts   365 bodies ['pelvis', 'torso'] wA mean 0.98  bbox y 0.90-1.52
+quad_lumb        faces   600 verts   306 bodies ['pelvis', 'torso'] wA mean 0.86  bbox y 0.96-1.18
+rect_abd         faces  1208 verts   611 bodies ['pelvis', 'torso'] wA mean 0.85  bbox y 0.86-1.28
+ext_obl          faces  3200 verts  1610 bodies ['pelvis', 'torso'] wA mean 0.84  bbox y 0.86-1.31
+int_obl          faces  2544 verts  1274 bodies ['pelvis', 'torso'] wA mean 0.82  bbox y 0.86-1.27
+trans_abd        faces  2952 verts  1477 bodies ['pelvis', 'torso'] wA mean 0.87  bbox y 0.85-1.29
+lat_dorsi        faces  3054 verts  1509 bodies ['pelvis', 'torso', 'humerus_r'] wA mean 0.87  bbox y 0.95-1.36
+serr_ant         faces  1460 verts   732 bodies ['torso'] wA mean 1.00  bbox y 1.19-1.43
+serr_post_inf    faces   600 verts   309 bodies ['torso'] wA mean 1.00  bbox y 1.07-1.23
+serr_post_sup    faces   600 verts   303 bodies ['torso'] wA mean 1.00  bbox y 1.36-1.47
+rhomb_maj        faces   600 verts   302 bodies ['torso'] wA mean 1.00  bbox y 1.29-1.45
+rhomb_min        faces   600 verts   306 bodies ['torso'] wA mean 1.00  bbox y 1.38-1.47
+lev_scap         faces   600 verts   316 bodies ['torso'] wA mean 1.00  bbox y 1.40-1.54
+scm              faces   600 verts   303 bodies ['torso'] wA mean 1.00  bbox y 1.40-1.57
+splen_cap        faces   600 verts   326 bodies ['torso'] wA mean 1.00  bbox y 1.38-1.57
+splen_cerv       faces   600 verts   302 bodies ['torso'] wA mean 1.00  bbox y 1.31-1.54
+trap_up          faces   598 verts   300 bodies ['torso'] wA mean 1.00  bbox y 1.43-1.57
+trap_mid         faces   600 verts   315 bodies ['torso'] wA mean 1.00  bbox y 1.39-1.46
+trap_low         faces   960 verts   504 bodies ['torso'] wA mean 1.00  bbox y 1.16-1.43
+delt_ant         faces   600 verts   303 bodies ['torso', 'humerus_r'] wA mean 0.84  bbox y 1.29-1.43
+delt_mid         faces   600 verts   304 bodies ['torso', 'humerus_r'] wA mean 0.80  bbox y 1.29-1.43
+delt_post        faces   600 verts   311 bodies ['torso', 'humerus_r'] wA mean 0.82  bbox y 1.28-1.42
+pec_maj_clav     faces   600 verts   324 bodies ['torso', 'humerus_r'] wA mean 0.86  bbox y 1.33-1.42
+pec_maj_stern    faces  1292 verts   650 bodies ['torso', 'humerus_r'] wA mean 0.92  bbox y 1.24-1.41
+pec_maj_abd      faces   600 verts   302 bodies ['torso', 'humerus_r'] wA mean 0.93  bbox y 1.21-1.37
+pec_min          faces   600 verts   309 bodies ['torso'] wA mean 1.00  bbox y 1.29-1.41
+supraspin        faces   600 verts   302 bodies ['torso', 'humerus_r'] wA mean 0.85  bbox y 1.39-1.42
+infraspin        faces   600 verts   302 bodies ['torso', 'humerus_r'] wA mean 0.86  bbox y 1.31-1.41
+teres_maj        faces   600 verts   302 bodies ['torso', 'humerus_r'] wA mean 0.84  bbox y 1.29-1.37
+teres_min        faces   600 verts   302 bodies ['torso', 'humerus_r'] wA mean 0.84  bbox y 1.32-1.40
+subscap          faces   600 verts   302 bodies ['torso', 'humerus_r'] wA mean 0.86  bbox y 1.30-1.41
+intercost_ext    faces  2370 verts  1208 bodies ['torso'] wA mean 1.00  bbox y 1.12-1.45
+biceps_long      faces   600 verts   302 bodies ['torso', 'humerus_r', 'radius_r'] wA mean 0.86  bbox y 1.07-1.42
+biceps_short     faces   600 verts   306 bodies ['torso', 'humerus_r', 'radius_r'] wA mean 0.78  bbox y 1.15-1.41
+triceps_long     faces   600 verts   302 bodies ['torso', 'humerus_r', 'ulna_r'] wA mean 0.72  bbox y 1.12-1.38
+triceps_lat      faces   600 verts   306 bodies ['humerus_r', 'ulna_r'] wA mean 0.92  bbox y 1.12-1.37
+triceps_med      faces   600 verts   304 bodies ['humerus_r', 'ulna_r'] wA mean 0.86  bbox y 1.11-1.34
+brachialis       faces   600 verts   302 bodies ['humerus_r', 'ulna_r'] wA mean 0.89  bbox y 1.08-1.31
+coracobr         faces   600 verts   304 bodies ['torso', 'humerus_r'] wA mean 0.73  bbox y 1.26-1.41
+brachiorad       faces   600 verts   302 bodies ['humerus_r', 'radius_r'] wA mean 0.86  bbox y 0.93-1.24
+anconeus         faces   600 verts   302 bodies ['humerus_r', 'ulna_r'] wA mean 0.81  bbox y 1.05-1.15
+supinator        faces   600 verts   306 bodies ['humerus_r', 'ulna_r', 'radius_r'] wA mean 0.78  bbox y 1.02-1.14
+fcr              faces   600 verts   308 bodies ['humerus_r', 'radius_r', 'hand_r'] wA mean 0.81  bbox y 0.86-1.15
+palm_long        faces   600 verts   298 bodies ['humerus_r', 'radius_r', 'hand_r'] wA mean 0.83  bbox y 0.85-1.15
+fdp              faces   600 verts   304 bodies ['ulna_r', 'radius_r', 'hand_r'] wA mean 0.84  bbox y 0.84-1.09
+fpl              faces   600 verts   307 bodies ['ulna_r', 'radius_r', 'hand_r'] wA mean 0.83  bbox y 0.85-1.05
+ecrl             faces   600 verts   310 bodies ['humerus_r', 'radius_r', 'hand_r'] wA mean 0.85  bbox y 0.86-1.19
+ecrb             faces   600 verts   306 bodies ['humerus_r', 'radius_r', 'hand_r'] wA mean 0.90  bbox y 0.86-1.17
+ed               faces   600 verts   302 bodies ['humerus_r', 'ulna_r', 'radius_r', 'hand_r'] wA mean 0.82  bbox y 0.84-1.14
+edm              faces   600 verts   306 bodies ['humerus_r', 'ulna_r', 'radius_r', 'hand_r'] wA mean 0.65  bbox y 0.85-1.14
+ei               faces   600 verts   307 bodies ['ulna_r', 'radius_r', 'hand_r'] wA mean 0.77  bbox y 0.84-0.97
+apl              faces   600 verts   302 bodies ['ulna_r', 'radius_r', 'hand_r'] wA mean 0.75  bbox y 0.87-1.06
+epb              faces   600 verts   302 bodies ['ulna_r', 'radius_r', 'hand_r'] wA mean 0.76  bbox y 0.85-0.99
+epl              faces   600 verts   300 bodies ['ulna_r', 'radius_r', 'hand_r'] wA mean 0.77  bbox y 0.85-1.03
+pron_quad        faces   600 verts   332 bodies ['ulna_r', 'radius_r'] wA mean 0.80  bbox y 0.94-0.98
+pectineus        faces   600 verts   307 bodies ['pelvis', 'femur_r'] wA mean 0.85  bbox y 0.73-0.87
+quad_fem         faces   600 verts   299 bodies ['pelvis', 'femur_r'] wA mean 0.82  bbox y 0.79-0.84
+popliteus        faces   600 verts   312 bodies ['femur_r', 'tibia_r'] wA mean 0.89  bbox y 0.32-0.46
+plantaris        faces   600 verts   306 bodies ['femur_r', 'tibia_r', 'calcn_r'] wA mean 0.86  bbox y -0.01-0.50
+it_band          faces  1550 verts   779 bodies ['pelvis', 'femur_r', 'tibia_r'] wA mean 0.87  bbox y 0.38-1.01
+ing_lig          faces   600 verts   335 bodies ['pelvis'] wA mean 1.00  bbox y 0.85-0.97
+linea_alba       faces   600 verts   302 bodies ['pelvis', 'torso'] wA mean 0.85  bbox y 0.85-1.27
+abd_hal          faces   600 verts   305 bodies ['calcn_r', 'toes_r'] wA mean 0.86  bbox y -0.03--0.00
+fdb              faces   600 verts   304 bodies ['calcn_r', 'toes_r'] wA mean 0.81  bbox y -0.03--0.01
+abd_dm_foot      faces   600 verts   304 bodies ['calcn_r', 'toes_r'] wA mean 0.93  bbox y -0.03--0.01
+edb              faces   600 verts   307 bodies ['calcn_r', 'toes_r'] wA mean 0.92  bbox y -0.02-0.03
+ehb              faces   600 verts   302 bodies ['calcn_r', 'toes_r'] wA mean 0.91  bbox y -0.02-0.03
+fdmb_foot        faces   600 verts   307 bodies ['calcn_r', 'toes_r'] wA mean 0.86  bbox y -0.03--0.01
+dors_int_foot    faces   600 verts   311 bodies ['calcn_r', 'toes_r'] wA mean 0.86  bbox y -0.02-0.01
+bones torso      faces 23738 verts 11936
+bones humerus_r  faces 852 verts 428
+bones ulna_r     faces 372 verts 188
+bones radius_r   faces 370 verts 187
+bones hand_r     faces 4050 verts 2081
+muscle verts 59492 faces 117100 | bone verts 17704 faces 35026 | bin MB 4.05 | total 24.4 s
+== DONE 11:44:26
+total 16644
+drwxr-xr-x  2 root root    4096 Dec 13 11:44 .
+drwxr-xr-x 22 root root    4096 Dec 13 11:42 ..
+-rw-r--r--  1 root root 2605575 Dec 13 11:44 collision.json
+-rw-r--r--  1 root root 1125850 Dec 13 11:42 motion.json
+-rw-r--r--  1 root root 5761963 Dec 13 11:43 muscles_mesh.json
+-rw-r--r--  1 root root 5442647 Dec 13 11:44 muscles_skin.json
+-rw-r--r--  1 root root 1486043 Dec 13 11:42 scene.json
+-rw-r--r--  1 root root  603445 Dec 13 11:44 three.min.js

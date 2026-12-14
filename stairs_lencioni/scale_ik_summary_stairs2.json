@@ -1,0 +1,181 @@
+{
+ "ratios": {
+  "pelvis_x": 1.10727144044948,
+  "pelvis_z": 0.9937691520041921,
+  "femur_r": 1.000360665697226,
+  "femur_l": 1.0070528022375198,
+  "tibia_r": 1.0850354119965608,
+  "tibia_l": 1.0473268559397941,
+  "foot_r": 1.0013937082343796,
+  "foot_l": 0.9994110476201353,
+  "torso": 1.010927354001075,
+  "shoulder_width": 1.0021701417430675,
+  "humerus_r": 1.1740419976651595,
+  "humerus_l": 1.238606182216779,
+  "forearm_r": 1.0112543695907195,
+  "forearm_l": 0.9489903432203189,
+  "femur_mean": 1.0037067339673729,
+  "tibia_mean": 1.0661811339681775,
+  "foot_mean": 1.0004023779272575,
+  "humerus_mean": 1.2063240899409693,
+  "forearm_mean": 0.9801223564055193,
+  "humerus_manual": 1.03
+ },
+ "mass_kg": 71.0,
+ "locked": {
+  "pro_sup_r": 0,
+  "pro_sup_l": 0,
+  "wrist_flex_r": 0,
+  "wrist_flex_l": 0,
+  "wrist_dev_r": 0,
+  "wrist_dev_l": 0
+ },
+ "actuators_disabled": [
+  "pro_sup_r",
+  "wrist_flex_r",
+  "wrist_dev_r",
+  "pro_sup_l",
+  "wrist_flex_l",
+  "wrist_dev_l"
+ ],
+ "ik_rms_cm_mean": 1.2542461369302378,
+ "ik_rms_cm_max": 1.8502991486504177,
+ "angle_ranges_deg": {
+  "pelvis_tilt": [
+   0.5,
+   6.4
+  ],
+  "pelvis_list": [
+   -4.7,
+   7.1
+  ],
+  "pelvis_rotation": [
+   -6.2,
+   1.5
+  ],
+  "lumbar_extension": [
+   -12.9,
+   -6.6
+  ],
+  "lumbar_bending": [
+   -6.8,
+   5.3
+  ],
+  "lumbar_rotation": [
+   -3.8,
+   3.2
+  ],
+  "arm_flex_r": [
+   -12.7,
+   -1.6
+  ],
+  "arm_add_r": [
+   -18.4,
+   -13.6
+  ],
+  "arm_rot_r": [
+   -0.7,
+   -0.3
+  ],
+  "elbow_flex_r": [
+   20.0,
+   34.1
+  ],
+  "arm_flex_l": [
+   -6.5,
+   2.0
+  ],
+  "arm_add_l": [
+   -16.1,
+   -12.5
+  ],
+  "arm_rot_l": [
+   -0.5,
+   -0.1
+  ],
+  "elbow_flex_l": [
+   20.0,
+   26.7
+  ],
+  "hip_flexion_r": [
+   2.7,
+   26.4
+  ],
+  "knee_angle_r": [
+   19.9,
+   97.0
+  ],
+  "ankle_angle_r": [
+   -4.1,
+   29.9
+  ],
+  "hip_flexion_l": [
+   -1.6,
+   35.9
+  ],
+  "knee_angle_l": [
+   4.9,
+   102.6
+  ],
+  "ankle_angle_l": [
+   -14.3,
+   29.8
+  ]
+ },
+ "marker_weights": {
+  "ASIS": 10,
+  "PSIS_MX": 10,
+  "Knee_Lat": 10,
+  "Ankle_Lat": 10,
+  "Heel": 10,
+  "Toe1": 10,
+  "Meta5": 5,
+  "FH": 3,
+  "Thigh": 2,
+  "Shank": 2,
+  "C7": 10,
+  "Shoulder": 8,
+  "Elbow": 8,
+  "Wrist": 8,
+  "Cheek": 0.2,
+  "T_Kyph": 3,
+  "HJC": 0
+ },
+ "placer_weights": {
+  "ASIS": 10,
+  "PSIS_MX": 10,
+  "Knee_Lat": 10,
+  "Ankle_Lat": 10,
+  "Heel": 10,
+  "Toe1": 10,
+  "Meta5": 5,
+  "FH": 0.2,
+  "Thigh": 0.2,
+  "Shank": 0.2,
+  "C7": 10,
+  "Shoulder": 8,
+  "Elbow": 2,
+  "Wrist": 2,
+  "Cheek": 0.1,
+  "T_Kyph": 1,
+  "HJC": 0
+ },
+ "standing_pose_deg": {
+  "pelvis_tilt": 0.94,
+  "pelvis_list": 1.24,
+  "pelvis_rotation": 3.9,
+  "lumbar_extension": -7.19,
+  "hip_flexion_r": -0.99,
+  "hip_adduction_r": 0.69,
+  "hip_rotation_r": -1.06,
+  "knee_angle_r": 12.2,
+  "ankle_angle_r": 16.13,
+  "hip_flexion_l": -5.59,
+  "knee_angle_l": 4.24,
+  "ankle_angle_l": 11.99,
+  "arm_flex_r": 0.73,
+  "arm_add_r": -12.39,
+  "elbow_flex_r": 17.97
+ },
+ "humerus_manual_scale": 1.03
+}

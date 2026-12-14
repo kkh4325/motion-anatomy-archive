@@ -1,0 +1,97 @@
+[warning] Couldn't find file 'l_pat.vtp'.
+[warning] Couldn't find file 'lumbar5.vtp'.
+[warning] Couldn't find file 'lumbar4.vtp'.
+[warning] Couldn't find file 'lumbar3.vtp'.
+[warning] Couldn't find file 'lumbar2.vtp'.
+[warning] Couldn't find file 'lumbar1.vtp'.
+[warning] Couldn't find file 'thoracic12_s.vtp'.
+[warning] Couldn't find file 'thoracic11_s.vtp'.
+[warning] Couldn't find file 'thoracic10_s.vtp'.
+[warning] Couldn't find file 'thoracic9_s.vtp'.
+[warning] Couldn't find file 'thoracic8_s.vtp'.
+[warning] Couldn't find file 'thoracic7_s.vtp'.
+[warning] Couldn't find file 'thoracic6_s.vtp'.
+[warning] Couldn't find file 'thoracic5_s.vtp'.
+[warning] Couldn't find file 'thoracic4_s.vtp'.
+[warning] Couldn't find file 'thoracic3_s.vtp'.
+[warning] Couldn't find file 'thoracic2_s.vtp'.
+[warning] Couldn't find file 'thoracic1_s.vtp'.
+[warning] Couldn't find file 'cerv6.vtp'.
+[warning] Couldn't find file 'cerv5.vtp'.
+[warning] Couldn't find file 'cerv4.vtp'.
+[warning] Couldn't find file 'cerv3.vtp'.
+[warning] Couldn't find file 'cerv2.vtp'.
+[warning] Couldn't find file 'cerv1.vtp'.
+[warning] Couldn't find file 'jaw.vtp'.
+[warning] Couldn't find file 'skull.vtp'.
+[warning] Couldn't find file 'rotatedcerv7.vtp'.
+[warning] Couldn't find file 'Rib12R.vtp'.
+[warning] Couldn't find file 'Rib11R.vtp'.
+[warning] Couldn't find file 'Rib10R.vtp'.
+[warning] Couldn't find file 'Rib9R.vtp'.
+[warning] Couldn't find file 'Rib8R.vtp'.
+[warning] Couldn't find file 'Rib7R.vtp'.
+[warning] Couldn't find file 'Rib6R.vtp'.
+[warning] Couldn't find file 'Rib5R.vtp'.
+[warning] Couldn't find file 'Rib4R.vtp'.
+[warning] Couldn't find file 'Rib3R.vtp'.
+[warning] Couldn't find file 'Rib2R.vtp'.
+[warning] Couldn't find file 'Rib1R.vtp'.
+[warning] Couldn't find file 'Rib12L.vtp'.
+[warning] Couldn't find file 'Rib11L.vtp'.
+[warning] Couldn't find file 'Rib10L.vtp'.
+[warning] Couldn't find file 'Rib9L.vtp'.
+[warning] Couldn't find file 'Rib8L.vtp'.
+[warning] Couldn't find file 'Rib7L.vtp'.
+[warning] Couldn't find file 'Rib6L.vtp'.
+[warning] Couldn't find file 'Rib5L.vtp'.
+[warning] Couldn't find file 'Rib4L.vtp'.
+[warning] Couldn't find file 'Rib3L.vtp'.
+[warning] Couldn't find file 'Rib2L.vtp'.
+[warning] Couldn't find file 'Rib1L.vtp'.
+[warning] Couldn't find file 'Sternum.vtp'.
+[warning] Couldn't find file 'clavicle.vtp'.
+[warning] Couldn't find file 'scapula.vtp'.
+[warning] Couldn't find file 'clavicle_l.vtp'.
+[warning] Couldn't find file 'scapula_l.vtp'.
+[stairs] lumbar coordinates unlocked for SO; lumbar_ext/bend/rot reserve actuators (10 N·m) added
+[stairs] mass 53.15 kg, force factor 0.9869, scales pelvis [1.009 0.963 0.871] torso [0.983 0.983 0.983]
+added 166 skipped {'no_cross': 58}
+  erector_il     l n= 12 sumFmax=   4766 N  moment arm (Fmax-weighted, m): ext +0.0521 bend -0.0504 rot -0.0041
+  erector_il     r n= 12 sumFmax=   4766 N  moment arm (Fmax-weighted, m): ext +0.0521 bend +0.0504 rot +0.0041
+  erector_lt     l n= 17 sumFmax=   3502 N  moment arm (Fmax-weighted, m): ext +0.0641 bend -0.0304 rot +0.0135
+  erector_lt     r n= 17 sumFmax=   3502 N  moment arm (Fmax-weighted, m): ext +0.0641 bend +0.0334 rot -0.0150
+  ext_obl        l n=  3 sumFmax=    272 N  moment arm (Fmax-weighted, m): ext -0.0258 bend -0.0885 rot -0.0521
+  ext_obl        r n=  3 sumFmax=    272 N  moment arm (Fmax-weighted, m): ext -0.0258 bend +0.0885 rot +0.0521
+  int_obl        l n=  6 sumFmax=   2085 N  moment arm (Fmax-weighted, m): ext -0.0618 bend -0.0906 rot +0.0216
+  int_obl        r n=  6 sumFmax=   2085 N  moment arm (Fmax-weighted, m): ext -0.0618 bend +0.0906 rot -0.0216
+  multifidus     l n= 19 sumFmax=   1407 N  moment arm (Fmax-weighted, m): ext +0.0637 bend -0.0212 rot -0.0068
+  multifidus     r n= 19 sumFmax=   1407 N  moment arm (Fmax-weighted, m): ext +0.0637 bend +0.0211 rot +0.0069
+  psoas_lumbar   l n= 11 sumFmax=   2206 N  moment arm (Fmax-weighted, m): ext -0.0088 bend -0.0410 rot -0.0173
+  psoas_lumbar   r n= 11 sumFmax=   2206 N  moment arm (Fmax-weighted, m): ext -0.0088 bend +0.0410 rot +0.0173
+  quad_lumb      l n= 13 sumFmax=    796 N  moment arm (Fmax-weighted, m): ext +0.0190 bend -0.0640 rot -0.0156
+  quad_lumb      r n= 13 sumFmax=    796 N  moment arm (Fmax-weighted, m): ext +0.0190 bend +0.0640 rot +0.0156
+  rect_abd       l n=  1 sumFmax=    697 N  moment arm (Fmax-weighted, m): ext -0.1005 bend -0.0429 rot -0.0102
+  rect_abd       r n=  1 sumFmax=    697 N  moment arm (Fmax-weighted, m): ext -0.1005 bend +0.0429 rot +0.0102
+  trans_abd      l n=  1 sumFmax=    188 N  moment arm (Fmax-weighted, m): ext -0.0392 bend -0.0323 rot +0.0892
+  trans_abd      r n=  1 sumFmax=    188 N  moment arm (Fmax-weighted, m): ext -0.0392 bend +0.0323 rot -0.0892
+model -> /home/user/gait-card/rajagopal_sim/CMC/stairs/subject_stairs_trunk.osim
+SO window 84.823-86.013 s, kinematics dt 0.0010 s -> step_interval 10
+[warning] Coordinate.setValue:  coordinate subtalar_angle_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate mtp_angle_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate subtalar_angle_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate mtp_angle_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate arm_flex_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate arm_add_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate arm_rot_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate pro_sup_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_flex_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_dev_r is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate arm_flex_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate arm_add_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate arm_rot_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate pro_sup_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_flex_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate wrist_dev_l is locked. Unable to change its value.
+[warning] Coordinate.setValue:  coordinate elbow_flex_l is locked. Unable to change its value.
+SO done in 3.3 min -> ['so_stairs_StaticOptimization_controls.xml', 'so_stairs_StaticOptimization_activation.sto', 'so_stairs_StaticOptimization_force.sto']

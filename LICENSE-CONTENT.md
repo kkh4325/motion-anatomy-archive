@@ -1,0 +1,14 @@
+# 콘텐츠 라이선스 (글·그림·카드·뷰어 화면)
+
+이 저장소의 **설명 글, 카드, 뷰어 화면, EMG 아카이브 페이지, 가공한 데이터 json**은
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ko) (저작자표시-동일조건변경허락)으로 배포합니다.
+코드(`*.py`, `*.sh`, 워크플로)는 MIT(`LICENSE`)입니다.
+
+동일조건변경허락을 고른 이유: 뷰어의 근육·뼈 모양 파일(`viewer*/muscles_mesh.json`, `muscles_skin.json`, `collision.json`)은
+BodyParts3D(DBCLS, **CC BY-SA 2.1 JP**)의 해부 메시를 변형한 파생물이라 같은 조건으로만 재배포할 수 있습니다.
+
+재배포·수정할 때 지킬 것(자세한 표는 사이트의 "자료·출처 → 출처와 라이선스"):
+- BodyParts3D © DBCLS (CC BY-SA 2.1 JP), OpenSim·Rajagopal et al. 2016, Bruno et al. 2015·Allaire et al. 2020 체간 모델(ross-wilkinson 저장소, MIT),
+  Camargo et al. 2021 (Mendeley Data, CC BY 4.0), Lencioni et al. 2019 (Sci Data·figshare, CC BY 4.0), three.js (MIT)의 출처 문구를 지우지 말 것.
+- 원시 측정 데이터는 포함되어 있지 않으며(가공 결과만), 모든 자료는 공개 예제 피험자의 것입니다. 환자 자료를 이 저장소나 사이트에 올리지 마세요.
+- 교육용 자료이며 진단·치료 결정을 대신하지 않는다는 안내를 남겨 두세요.

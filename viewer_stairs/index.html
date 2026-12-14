@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계단 내려가기 3D 뷰어 · Rajagopal 2016 + EMG</title>
+<meta name="claude:search" content="OpenSim Rajagopal 2016 전신 근골격 모델이 실제 측정 데이터로 걷는 모습을 브라우저에서 3D로 재생하는 뷰어. 뼈 메시와 하지 근육 80개를 BodyParts3D 실제 해부 메시로 보여주고(OpenSim 경로 감싸기를 따라 변형, 무릎 뼈 관통 방지), 체간·어깨·팔·발 근육 140여 개와 몸통·팔 뼈도 BodyParts3D 메시로 함께 표시하며, 근육 색은 EMG로 검증된 CMC 활성도 또는 같은 피험자의 EMG 측정값으로 바꿀 수 있다. 재생·속도·구간 반복·시점 전환·카메라 따라가기가 되고, 근육군 강조(엉덩이 펴기·골반 옆 잡기·무릎 펴기·종아리 등 13군), 근육 하나하나 고르기와 겉층·중간층 벗기기(가자미근·후경골근·소둔근·다열근 같은 깊은 근육 보기, 반투명 점묘 모드), 보행의 핵심 순간 버튼 6개, 쉬운 말과 큰 글씨로 설명하는 환자 설명 모드, 지금 장면을 그대로 여는 링크 복사(#으로 시작하는 주소)가 있다. 보행 카드의 동반 페이지. OpenSim visualizer, gait animation, EMG validation, musculoskeletal 3D viewer.">
+<style>
+:root{--bg1:#e4e9ef;--bg2:#b4bfcb;--panel:rgba(255,255,255,.88);--text:#1b1f24;--text2:#5b646e;--line:#d6dde4;--accent:#1f6fd0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:13px/1.45 -apple-system,"Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--text)}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,var(--bg1) 0%,var(--bg2) 100%)}
+canvas{display:block;width:100%;height:100%}
+.panel{position:fixed;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+#info{top:12px;left:12px;width:310px}
+#info h1{font-size:16px;margin:0 0 2px}
+#info .sub{color:var(--text2);font-size:12px;margin:0}
+#info a{color:var(--accent);text-decoration:none}
+#side{top:12px;right:12px;width:250px;max-height:calc(100% - 130px);overflow:auto}
+#side h3{font-size:12px;margin:8px 0 4px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.mrow{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0}
+.mrow .n{width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .bar{flex:1;height:7px;background:#e8edf2;border-radius:4px;overflow:hidden}
+.mrow .bar i{display:block;height:100%;background:linear-gradient(90deg,#6e1a1a,#ff9f2e)}
+.mrow .bar.emg i{background:#19a7b8}
+.mrow .v{width:34px;text-align:right;font-variant-numeric:tabular-nums}
+body.opensim .legendbar i,body.opensim .mrow .bar:not(.emg) i{background:linear-gradient(90deg,#2f6fde,#ff2a1a)}
+.cmp{display:grid;grid-template-columns:52px 1fr 1fr;gap:3px 6px;font-size:11px;align-items:center}
+.cmp .h{color:var(--text2)}
+.cmp .b{height:7px;background:#e8edf2;border-radius:4px;overflow:hidden}
+.cmp .b i{display:block;height:100%}
+.cmp .b.e i{background:#19a7b8}.cmp .b.c i{background:linear-gradient(90deg,#6e1a1a,#ff9f2e)}
+table.ang{border-collapse:collapse;width:100%;font-size:12px}
+table.ang td{padding:2px 4px;border-bottom:1px solid var(--line)}
+table.ang td.num{text-align:right;font-variant-numeric:tabular-nums}
+#bar{left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,select{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--text)}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#play{width:44px;font-size:15px}
+#tl{position:relative;height:30px;flex:1;min-width:200px}
+#phases{position:absolute;left:0;right:0;top:0;height:10px;border-radius:4px;overflow:hidden;background:#fbe6d6}
+#phases div{position:absolute;top:0;bottom:0;background:#cfe0f7}
+#phases span{position:absolute;top:-1px;font-size:9px;color:#444;padding-left:3px}
+#slider{position:absolute;left:0;right:0;top:10px;width:100%;margin:0}
+#readout{font-variant-numeric:tabular-nums;color:var(--text2);white-space:nowrap}
+label.ck{display:inline-flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;user-select:none}
+input[type=range].mini{width:70px;vertical-align:middle}
+#tip{position:fixed;pointer-events:none;background:#1b1f24;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;display:none;z-index:9;white-space:nowrap;line-height:1.4}
+#status{font-size:11px;color:var(--text2);margin-top:6px}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--text2);background:rgba(255,255,255,.6);z-index:20}
+.legendbar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-top:6px;flex-wrap:wrap;white-space:nowrap}
+.legendbar i{display:inline-block;width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#6e1a1a,#ff9f2e)}
+details{font-size:12px;color:var(--text2);margin-top:6px}
+details summary{cursor:pointer;color:var(--accent)}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:#eef3f8;border:1px solid var(--line);color:var(--text2);margin-left:4px;vertical-align:middle}
+@media (max-width:760px){#info{width:auto;right:12px}#side{display:none}#bar{bottom:8px}}
+/* v6: patient mode, groups, key moments, links */
+#teach{top:12px;left:12px;width:390px;display:none;font-size:15px;line-height:1.5}
+#teach h2{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+#teach .ph{font-size:13px;color:var(--text2);margin:0 0 6px}
+#teach p{margin:6px 0}
+#teach .mus{font-size:14px;margin-top:6px}
+#teach .mus b{color:#a63a1e}
+#teach .kmrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#teach .kmrow button{font-size:14px;padding:7px 10px}
+#teach .foot{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.45}
+#teach .foot a,#teach .foot span.lnk{color:var(--accent);cursor:pointer;text-decoration:none}
+body.simple #info,body.simple #side,body.simple .tech{display:none!important}
+body.simple #teach{display:block}
+body.simple #bar button,body.simple #bar select{font-size:14px;padding:7px 12px}
+body.simple #readout{font-size:14px}
+#kmbar{display:inline-flex;flex-wrap:wrap;gap:6px}
+[data-km].on{background:#a63a1e!important;border-color:#a63a1e!important;color:#fff}
+#grp{max-width:240px}
+#toast{position:fixed;left:50%;bottom:128px;transform:translateX(-50%);background:#1b1f24;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:30;max-width:90vw}
+#linkbox{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:31;width:min(600px,92vw);font-size:13px}
+#linkbox input{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin:8px 0}
+/* v9: muscle picker / layer peeling */
+#pick{left:12px;bottom:150px;width:350px;max-height:min(56vh,calc(100% - 320px));overflow:auto;display:none;font-size:12px;z-index:6}
+#pick .pkhead{display:flex;align-items:center;gap:6px;margin-bottom:4px}#pick .pkhead b{flex:1;font-size:13px}
+#pick .pkrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0;color:var(--text2)}
+#pick .pkrow button,#pick select{font-size:11px;padding:3px 8px;border-radius:999px}
+#pick .chips{display:flex;flex-wrap:wrap;gap:3px}#pick h4{font-size:11px;margin:8px 0 3px;color:var(--text2);text-transform:none;letter-spacing:0}
+#pick .chip{font-size:11px;padding:3px 8px;border-radius:999px;background:#f4f6f9}#pick .chip.on{background:#a63a1e;color:#fff;border-color:#a63a1e}
+#pick .chip i{font-style:normal;opacity:.65;margin-left:4px;font-size:10px}#pick .chip.d2 i{color:#1f6fd0}#pick .chip.d3 i{color:#7a2fb0}#pick .chip.on i{color:#fff}
+#pick input[type=text]{width:100%;font:inherit;padding:4px 7px;border:1px solid var(--line);border-radius:6px;margin:4px 0}
+#pick .pksum{font-size:11px;color:var(--text2);margin:4px 0;line-height:1.4}#pick .pkfoot{font-size:10.5px;color:var(--text2);margin-top:8px;line-height:1.4}
+[data-peel].on,[data-pmode].on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.simple #pick{font-size:14px}body.simple #pick .chip{font-size:13px;padding:5px 10px}body.simple #pick .pkrow button{font-size:13px;padding:5px 10px}
+@media (max-width:760px){#pick{right:12px;width:auto;max-height:44vh;bottom:120px}}
+@media (max-width:760px){#teach{width:auto;right:12px;font-size:14px;max-height:46vh;overflow:auto}#teach h2{font-size:19px}body.simple #kmbar{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="loading">모델과 동작 데이터를 불러오는 중…</div>
+<div id="info" class="panel">
+ <h1><span id="h1t">계단 내려가기 3D 뷰어</span> <span style="font-weight:400;color:var(--text2)">· Rajagopal 2016</span></h1>
+ <p class="sub" id="subline">지상 보행 · 근육 80개 · <a href="https://claude.ai/artifact/Wivv31sHkRrzmZKoKXwM7v">보행 카드로</a></p>
+ <div class="legendbar" id="attrib" style="display:none">근육·몸통/팔 뼈 메시: BodyParts3D © DBCLS (CC BY-SA 2.1 JP) · 하지 근육은 OpenSim 경로를 따라 변형, 체간·상지 근육은 뼈 움직임을 따름</div>
+ <div class="legendbar">근육 색 = <span id="srcName">CMC 활성도</span> <span>0</span><i></i><span>1</span> <span id="legendNote">· 힘줄은 상아색</span> <span id="trunkNote" style="display:none">· 체간·상지·발 근육은 회갈색(활성도 데이터 없음)</span></div>
+ <details><summary>이 화면은 어떻게 만들었나</summary>
+  OpenSim 4.6으로 Rajagopal 2016 모델의 공개 파이프라인(Scale → IK → RRA → CMC → ID)을 그대로 돌린 결과입니다. 뼈 위치와 근육 경로(뼈를 감싸는 wrap 경로 포함)는 OpenSim이 매 프레임 계산한 값을 그대로 재생합니다. 근육 표면은 BodyParts3D(DBCLS, CC BY-SA 2.1 JP)의 실제 해부 메시를 뼈별 상사변환(ICP)으로 이 모델의 뼈대에 맞춘 뒤, 각 정점을 OpenSim 근육 경로의 국소 좌표(경로 위치·반경 방향 오프셋)로 묶어 매 프레임 경로를 따라 휘고, 양끝은 기시·정지 뼈에 고정되도록 변형합니다. 근육이 짧아지면 부피 일정 가정으로 굵어집니다. 무릎 주변에서는 대퇴골·경골·슬개골의 부호 거리장(SDF)으로 매 프레임 뼈 안으로 들어간 정점을 뼈 표면까지 밀어내어 관통을 막습니다(휴식 자세에서 이미 뼈에 묻힌 깊이까지는 허용). 체간·어깨·팔·발의 근육과 모델에 없는 하지 구조(치골근·슬와근·족척근·장경인대·서혜인대·백선 등), 몸통·팔 뼈도 BodyParts3D 메시이며, 이 모델에는 해당 근육 경로가 없어 활성도 없이(회갈색, 인대·건은 상아색) 가장 가까운 두 뼈의 움직임을 거리 가중으로 따라갑니다. 흰 끈은 OpenSim 경로(힘줄 구간 포함). '입체 근육 (절차적)' 모드는 그 경로를 따라 만든 방추형 튜브로, 부피는 모델의 최대 등척성 힘 × 최적 근섬유 길이(생리학적 단면적)에 비례하고, 힘줄 길이는 건 이완 길이를 따르며, 단면은 뼈에 붙는 쪽이 납작한 타원입니다. 부피 일정 가정으로 짧아지면 굵어지고 활성도가 높으면 조금 더 불룩해집니다. 활성도 소스는 둘입니다: CMC(이 피험자·이 시행의 시뮬레이션, 같은 시행의 EMG와 대조해 검증)와 EMG(같은 시행에서 측정한 10개 근육의 표면근전도 포락선, 시행 최대값으로 정규화, 오른쪽만 측정되어 왼쪽은 반주기 이동). 초록 화살표는 반력판 지면반력. 마우스 드래그 회전, 휠 확대, 우클릭 드래그 이동.
+ </details>
+ <div id="status"></div>
+</div>
+<div id="teach" class="panel">
+ <h2 id="tTitle">계단 내려가기 한 주기</h2>
+ <div class="ph" id="tPhase"></div>
+ <p id="tDesc"></p>
+ <div class="mus" id="tMus"></div>
+ <div class="kmrow" id="tKm"></div>
+ <div class="foot">색이 밝을수록(주황) 그 근육이 더 세게 일하는 순간입니다. 회색은 지금 쉬고 있거나 강조에서 뺀 근육이고, <span id="footTrunk">회갈색 몸통·팔 근육은 이 뷰어에 측정 자료가 없어 모양만 따라 움직입니다.</span> 마우스를 올리면 근육 이름이 나옵니다.<br><span id="footData">자료: Rajagopal 2016 모델 + 피험자 1명의 측정 보행 · 근육 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP)</span> · <a id="footCard" href="https://claude.ai/artifact/Wivv31sHkRrzmZKoKXwM7v">보행 카드</a> · <span class="lnk" id="tBack">분석 모드로</span></div>
+</div>
+<div id="side" class="panel">
+ <h3>EMG 측정 vs CMC 추정 <span class="tag" id="emgN">오른쪽 10근육</span></h3>
+ <div class="cmp" id="cmp"></div>
+ <h3 id="topTitle">활성도 상위 근육</h3><div id="top"></div>
+ <h3>관절각 (도)</h3><table class="ang" id="ang"></table>
+</div>
+<div id="bar" class="panel">
+ <div class="row">
+  <button id="play" title="재생/정지">❚❚</button>
+  <select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+  <select id="loop" class="tech"><option value="cycle" selected>오른발 1주기 반복</option><option value="all">전체 구간 반복</option></select>
+  <div id="tl"><div id="phases"></div><input id="slider" type="range" min="0" max="1" step="0.001" value="0"></div>
+  <span id="readout">0.000 s</span>
+ </div>
+ <div class="row">
+  <select id="grp" title="고른 근육군만 색을 남기고 나머지 근육은 회색으로 보입니다"></select>
+  <span id="kmbar" title="보행의 핵심 순간으로 이동 (일시정지, 해당 근육군 강조)"></span>
+  <span style="flex:1"></span>
+  <button data-view="side">측면</button><button data-view="front">정면</button><button data-view="back">후면</button><button data-view="iso" class="on">사선</button>
+  <button id="modeBtn" title="쉬운 말 설명과 큰 글씨, 느린 재생으로 바꿉니다">환자 설명 모드</button>
+  <button id="linkBtn" title="지금 보고 있는 순간·근육군·시점으로 바로 열리는 링크를 복사">링크 복사</button>
+  <button id="pickBtn" title="특정 근육만 보거나 겉 근육을 벗겨 깊은 근육을 봅니다">근육 고르기·벗기기</button>
+ </div>
+ <div class="row tech">
+  <select id="src" title="활성도 소스"><option value="cmc" selected>활성도: CMC (EMG 검증 시뮬레이션)</option><option value="so">활성도: 정적 최적화 SO (다리+체간, 모델 추정)</option><option value="emg">활성도: EMG 측정값 (10근육)</option><option value="none">활성도: 표시 안 함</option></select>
+  <select id="colorMode" title="배색"><option value="anat" selected>해부학 배색</option><option value="osim">OpenSim 배색</option></select>
+  <select id="musStyle" title="근육 표시"><option value="mesh">실제 근육 메시 (BodyParts3D)</option><option value="vol">입체 근육 (절차적)</option><option value="line">선(경로)</option><option value="off">근육 숨김</option></select>
+  <label class="ck" title="근육 두께 배율">두께 <input type="range" class="mini" id="thick" min="0.5" max="2" step="0.05" value="1"></label>
+  <label class="ck" title="BodyParts3D 체간·어깨·팔 근육"><input type="checkbox" id="ckTrunk" checked>체간·상지·발 근육</label>
+  <label class="ck" title="무릎 뼈(대퇴골·경골·슬개골) 안으로 들어간 근육 정점을 뼈 표면 밖으로 밀어냄"><input type="checkbox" id="ckCol" checked>뼈 관통 방지</label>
+  <label class="ck"><input type="checkbox" id="ckBone" checked>뼈</label>
+  <label class="ck"><input type="checkbox" id="ckMk">모델 마커</label>
+  <label class="ck"><input type="checkbox" id="ckExp">실험 마커</label>
+  <label class="ck"><input type="checkbox" id="ckGrf" checked>지면반력</label>
+  <label class="ck" id="lblUpper" style="display:none" title="이 시행에는 몸통·팔 마커가 없어 화면의 몸통·팔 움직임은 보기 위해 만든 합성 동작입니다(측정 아님, 어떤 계산에도 쓰이지 않음). 끄면 계산에 쓴 고정 자세로 돌아갑니다."><input type="checkbox" id="ckUpper" checked>팔·몸통 합성 동작</label>
+  <label class="ck"><input type="checkbox" id="ckFollow" checked>카메라 따라가기</label>
+ </div>
+</div>
+<div id="pick" class="panel">
+ <div class="pkhead"><b>근육 고르기 · 겉층 벗기기</b><button id="pickClose">닫기</button></div>
+ <div class="pkrow">벗기기: <button data-peel="0" class="on">모두 표시</button><button data-peel="1">겉층 벗김</button><button data-peel="2">중간층까지 벗김</button> <label class="ck" title="벗기거나 숨긴 근육을 지우지 않고 점묘 반투명으로 남깁니다"><input type="checkbox" id="ckGhost">벗긴 근육 반투명</label></div>
+ <div class="pkrow">고른 근육: <button data-pmode="iso">고른 것만 보기</button><button data-pmode="hide">고른 것 숨기기</button><button id="pickClear">선택 지우기</button><select id="pickSide" title="목록에서 근육을 누를 때 적용할 쪽"><option value="both">양쪽</option><option value="r">오른쪽만</option><option value="l">왼쪽만</option></select></div>
+ <div class="pksum" id="pickSum"></div>
+ <input type="text" id="pickSearch" placeholder="근육 이름 검색 (한글·영문·OpenSim 이름)">
+ <div id="pickList"></div>
+ <div class="pkfoot">3D 화면에서 근육을 클릭해도 고를 수 있습니다(드래그는 회전). 층 표시 겉·중·깊은 해부학 교과서의 일반적인 층 구분을 따른 근사치이며, 벗기기는 근육을 지우는 것이지 절개 단면을 보여 주는 것은 아닙니다. 체간·팔·발 근육은 활성도 자료가 없어 모양만 따라 움직입니다.</div>
+</div>
+<div id="toast"></div>
+<div id="linkbox"><b>이 장면을 여는 링크</b> <span style="color:var(--text2)">· 자동 복사가 막혀 있어 아래 주소를 직접 선택해 복사하세요</span><input id="linkInput" readonly><div style="text-align:right"><button id="linkClose">닫기</button></div></div>
+<div id="tip"></div>
+<script src="three.min.js"></script>
+<script>
+(async function(){
+const optJ=f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null);
+const inl=id=>{const e=document.getElementById(id);if(!e)return null;try{return JSON.parse(e.textContent);}catch(err){console.error('inline data '+id,err);return null;}};
+const ld=(f,id,req)=>{const d=inl(id);if(d)return Promise.resolve(d);return req?fetch(f).then(r=>r.json()):optJ(f);};
+const [scene,motion,MM,MS,CO]=await Promise.all([ld('scene.json','d_scene',true),ld('motion.json','d_motion',true),ld('muscles_mesh.json','d_mm'),ld('muscles_skin.json','d_ms'),ld('collision.json','d_co')]);
+const bin=Uint8Array.from(atob(scene.bin_base64),c=>c.charCodeAt(0)).buffer;delete scene.bin_base64;
+const T=motion.time,N=T.length,dt=T[1]-T[0],T0=T[0],T1=T[N-1];
+const EV=motion.events||{};const RFS1=EV.RFS1??(motion.emg&&motion.emg.events.RFS1)??T0;const RFS2=EV.RFS2??(motion.emg&&motion.emg.events.RFS2)??(T0+1.1);const period=RFS2-RFS1;
+const bodyNames=Object.keys(motion.bodies);const musNames=Object.keys(motion.muscles);
+const KO={addbrev:'단내전근',addlong:'장내전근',addmagDist:'대내전근(원위)',addmagIsch:'대내전근(좌골)',addmagMid:'대내전근(중간)',addmagProx:'대내전근(근위)',bflh:'대퇴이두근(장두)',bfsh:'대퇴이두근(단두)',edl:'장지신근',ehl:'장무지신근',fdl:'장지굴근',fhl:'장무지굴근',gaslat:'외측 비복근',gasmed:'내측 비복근',glmax1:'대둔근(상부)',glmax2:'대둔근(중부)',glmax3:'대둔근(하부)',glmed1:'중둔근(전부)',glmed2:'중둔근(중부)',glmed3:'중둔근(후부)',glmin1:'소둔근(전부)',glmin2:'소둔근(중부)',glmin3:'소둔근(후부)',grac:'박근',iliacus:'장골근',perbrev:'단비골근',perlong:'장비골근',piri:'이상근',psoas:'대요근',recfem:'대퇴직근',sart:'봉공근',semimem:'반막양근',semiten:'반건양근',soleus:'가자미근',tfl:'대퇴근막장근',tibant:'전경골근',tibpost:'후경골근',vasint:'중간광근',vaslat:'외측광근',vasmed:'내측광근'};
+function koName(n){const b=n.replace(/_[rl]$/,'');const s=n.endsWith('_l')?'왼쪽 ':n.endsWith('_r')?'오른쪽 ':'';return KO[b]?s+KO[b]:n;}
+Object.assign(KO,{addmag:'대내전근',glmax:'대둔근',glmed:'중둔근',glmin:'소둔근',achilles:'아킬레스건'});
+// ---------- renderer / scene ----------
+const canvas=document.getElementById('c');const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.physicallyCorrectLights=false;
+const sc=new THREE.Scene();const cam=new THREE.PerspectiveCamera(35,1,0.05,80);
+// environment (soft studio) via PMREM
+{const env=new THREE.Scene();env.background=new THREE.Color(0x9aa6b3);
+ const mk=(w,h,c,i,pos,rot)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.material.color.multiplyScalar(i);m.position.copy(pos);m.lookAt(0,0,0);env.add(m);};
+ mk(6,4,0xffffff,2.2,new THREE.Vector3(3,6,4));mk(5,5,0xfff4e6,1.0,new THREE.Vector3(-6,3,-3));mk(4,3,0xdfe8ff,0.8,new THREE.Vector3(2,2,-7));
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({color:0x3a4048,side:THREE.DoubleSide}));ground.rotation.x=-Math.PI/2;ground.position.y=-3;env.add(ground);
+ const pm=new THREE.PMREMGenerator(renderer);sc.environment=pm.fromScene(env,0.04).texture;pm.dispose();}
+sc.add(new THREE.HemisphereLight(0xffffff,0x707880,0.35));
+const dl=new THREE.DirectionalLight(0xfff6ea,1.15);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.camera.near=0.5;dl.shadow.camera.far=20;dl.shadow.camera.left=dl.shadow.camera.bottom=-2.2;dl.shadow.camera.right=dl.shadow.camera.top=2.2;dl.shadow.bias=-0.0006;dl.shadow.normalBias=0.01;sc.add(dl);sc.add(dl.target);
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.35);fill.position.set(-4,2,-3);sc.add(fill);
+// floor: shadow catcher + grid with period matching the stride
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:0.28}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+const pelvisX=f=>motion.bodies.pelvis[f][4];
+const META=motion.meta||{},SKA=motion.skin_act||null,SOA=motion.activation_so||null,SKN=motion.skin_act_note||{};
+let stride=0;{const f0=0,f1=Math.min(N-1,Math.round(period/dt));stride=Math.abs(pelvisX(f1)-pelvisX(f0));}if(META.stride_m)stride=META.stride_m;
+const cell=stride>0.5?stride/4:0.3;const gridSize=Math.round(60/cell)*cell;const grid=new THREE.GridHelper(gridSize,Math.round(gridSize/cell),0x8a97a5,0xb6c0ca);grid.position.y=0.001;grid.material.opacity=0.55;grid.material.transparent=true;sc.add(grid);
+// ---------- v8: staircase from meta (world x = progression, y up; nosing_x[k] = front edge of step k, levels_y[k] = its top; k=n+1 is the upper platform, k=0 the floor)
+const STAIRS=META.stairs||null;
+if(STAIRS){grid.visible=false;const L=STAIRS.levels_y,X=STAIRS.nosing_x,n=STAIRS.n_steps,z0=STAIRS.width_z[0],z1=STAIRS.width_z[1],zc=(z0+z1)/2,w=z1-z0;
+ const treadMat=new THREE.MeshStandardMaterial({color:0xd6dce2,roughness:0.95,metalness:0}),noseMat=new THREE.MeshStandardMaterial({color:0x6f7a86,roughness:0.9,metalness:0});const stairG=new THREE.Group();
+ const box=(x0,x1,y0,y1,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,w),mat);m.position.set((x0+x1)/2,(y0+y1)/2,zc);m.receiveShadow=true;m.castShadow=true;stairG.add(m);return m;};
+ box(STAIRS.platform_x[0],X[n+1],-0.02,L[n+1],treadMat);box(X[n+1]-0.03,X[n+1],L[n+1]-0.025,L[n+1]+0.003,noseMat);
+ for(let k=n;k>=1;k--){box(X[k+1],X[k],-0.02,L[k],treadMat);box(X[k]-0.03,X[k],L[k]-0.025,L[k]+0.003,noseMat);}
+ box(X[1],X[1]+4,-0.02,-0.001,treadMat);sc.add(stairG);}
+// ---------- bones ----------
+const boneMat=new THREE.MeshStandardMaterial({color:0xe7dfcc,roughness:0.55,metalness:0.0,envMapIntensity:0.5});
+const bodyGroups={};const boneGroup=new THREE.Group();sc.add(boneGroup);
+for(const B of scene.bodies){const g=new THREE.Group();bodyGroups[B.name]=g;boneGroup.add(g);
+ for(const me of B.meshes){const pos=new Float32Array(bin,me.pos[0],me.pos[1]/4);const idx=new Uint32Array(bin,me.idx[0],me.idx[1]/4);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,boneMat);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);}}
+// BodyParts3D torso / arm bones (registered to this model) replace the coarse hat/arm geometry when available
+let bp3dBones=false;const modelUpper=[];
+if(MS&&MS.bones){try{const sb=Uint8Array.from(atob(MS.bin_base64),c=>c.charCodeAt(0)).buffer;MS._buf=sb;const O=MS.offsets;
+ const bP=new Float32Array(sb,O.bP,MS.bonesNV*3),bN=new Int8Array(sb,O.bN,MS.bonesNV*3),bI=new Uint32Array(sb,O.bI,MS.bonesNIdx);
+ for(const bn of MS.bones){const g=bodyGroups[bn.body];if(!g)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(bP.subarray(bn.vOff*3,(bn.vOff+bn.nV)*3),3));
+  const nn=new Float32Array(bn.nV*3);for(let i=0;i<bn.nV*3;i++)nn[i]=bN[bn.vOff*3+i]/127;geo.setAttribute('normal',new THREE.BufferAttribute(nn,3));
+  const idx=new Uint32Array(bn.nI);for(let i=0;i<bn.nI;i++)idx[i]=bI[bn.iOff+i]-bn.vOff;geo.setIndex(new THREE.BufferAttribute(idx,1));
+  g.children.forEach(c=>{if(!c.userData.bp3d){c.visible=false;modelUpper.push(c);}});const mesh=new THREE.Mesh(geo,boneMat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.bp3d=true;g.add(mesh);}
+ bp3dBones=true;}catch(e){console.error('bp3d bones failed',e);}}
+// ---------- markers ----------
+const mkGeo=new THREE.SphereGeometry(0.011,10,8);const mkMat=new THREE.MeshStandardMaterial({color:0xf26ab0,roughness:0.4});const expMat=new THREE.MeshStandardMaterial({color:0x19b6c8,roughness:0.4});
+const mkGroup=new THREE.Group();mkGroup.visible=false;sc.add(mkGroup);const mkMeshes=scene.markers.map(()=>{const s=new THREE.Mesh(mkGeo,mkMat);mkGroup.add(s);return s;});
+const expGroup=new THREE.Group();expGroup.visible=false;sc.add(expGroup);const expNames=Object.keys(motion.exp_markers);const expMeshes=expNames.map(()=>{const s=new THREE.Mesh(mkGeo,expMat);expGroup.add(s);return s;});
+// ---------- GRF ----------
+const grfR=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),0.3,0x18a84a,0.05,0.03),grfL=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),0.3,0x18a84a,0.05,0.03);sc.add(grfR,grfL);
+const BW=motion.mass_kg*9.81;
+// ---------- muscles: resample paths to fixed sample count ----------
+const NA=32,NR=12,VPM=(NA+1)*(NR+1),nM=musNames.length,SIGMA=610000,VIS=1.0,PW=0.8,ASPECT=0.21,ELL=1.7;
+let bellyC=0;{const K=400;for(let i=0;i<K;i++)bellyC+=Math.pow(Math.sin(Math.PI*(i+0.5)/K),2*PW)/K;}
+function resample(flat,out,o){const n=flat.length/3;if(n<2){for(let i=0;i<=NA;i++){out[o+i*3]=flat[0]||0;out[o+i*3+1]=flat[1]||0;out[o+i*3+2]=flat[2]||0;}return;}
+ const cum=new Float64Array(n);for(let i=1;i<n;i++){const dx=flat[i*3]-flat[i*3-3],dy=flat[i*3+1]-flat[i*3-2],dz=flat[i*3+2]-flat[i*3-1];cum[i]=cum[i-1]+Math.hypot(dx,dy,dz);}
+ const L=cum[n-1];let k=0;for(let i=0;i<=NA;i++){const s=L*i/NA;while(k<n-2&&cum[k+1]<s)k++;const seg=cum[k+1]-cum[k];const u=seg>1e-9?(s-cum[k])/seg:0;
+  out[o+i*3]=flat[k*3]+(flat[k*3+3]-flat[k*3])*u;out[o+i*3+1]=flat[k*3+1]+(flat[k*3+4]-flat[k*3+1])*u;out[o+i*3+2]=flat[k*3+2]+(flat[k*3+5]-flat[k*3+2])*u;}}
+const musObjs=musNames.map((name,m)=>{const frames=motion.muscles[name];const res=new Float32Array(N*(NA+1)*3);for(let f=0;f<N;f++)resample(frames[f],res,f*(NA+1)*3);
+ const M=scene.muscles.find(x=>x.name===name)||{};const V=(M.Fmax||500)*(M.Lopt||0.1)/SIGMA*VIS;
+ return {name,idx:m,res,V,Lts:M.Lts||0.1,fd:distalFrac(name),act:null,emg:null,P:Array.from({length:NA+1},()=>new THREE.Vector3()),Tn:Array.from({length:NA+1},()=>new THREE.Vector3()),
+  Mn:Array.from({length:NA+1},()=>new THREE.Vector3()),Bn:Array.from({length:NA+1},()=>new THREE.Vector3()),S:new Float64Array(NA+1),R:new Float64Array(NA+1),W:new Float64Array(NA+1),side:name.endsWith('_l')?'l':'r'};});
+function distalFrac(n){if(/gas|soleus|tib|per|fdl|fhl|edl|ehl/.test(n))return 0.9;if(/recfem|vas/.test(n))return 0.85;if(/iliacus|psoas|tfl/.test(n))return 0.9;if(/bflh|bfsh|semi/.test(n))return 0.55;if(/sart|grac/.test(n))return 0.6;return 0.5;}
+// merged tube geometry
+const vPos=new Float32Array(nM*VPM*3),vNor=new Float32Array(nM*VPM*3),vUv=new Float32Array(nM*VPM*2),vBelly=new Float32Array(nM*VPM),vAct=new Float32Array(nM*VPM),vIdx=new Uint32Array(nM*NA*NR*6);
+for(let m=0;m<nM;m++){const base=m*VPM;for(let i=0;i<=NA;i++)for(let j=0;j<=NR;j++){const k=base+i*(NR+1)+j;vUv[k*2]=j/NR;vUv[k*2+1]=i/NA;}
+ let o=m*NA*NR*6;for(let i=0;i<NA;i++)for(let j=0;j<NR;j++){const a=base+i*(NR+1)+j,b=a+NR+1;vIdx[o++]=a;vIdx[o++]=a+1;vIdx[o++]=b;vIdx[o++]=a+1;vIdx[o++]=b+1;vIdx[o++]=b;}}
+const volGeo=new THREE.BufferGeometry();volGeo.setAttribute('position',new THREE.BufferAttribute(vPos,3));volGeo.setAttribute('normal',new THREE.BufferAttribute(vNor,3));volGeo.setAttribute('uv',new THREE.BufferAttribute(vUv,2));
+volGeo.setAttribute('aBelly',new THREE.BufferAttribute(vBelly,1));volGeo.setAttribute('aAct',new THREE.BufferAttribute(vAct,1));volGeo.setIndex(new THREE.BufferAttribute(vIdx,1));
+const vHi=new Float32Array(nM*VPM).fill(1);volGeo.setAttribute('aHi',new THREE.BufferAttribute(vHi,1));const vGh=new Float32Array(nM*VPM);volGeo.setAttribute('aGh',new THREE.BufferAttribute(vGh,1));
+['position','normal','aBelly','aAct'].forEach(n=>volGeo.attributes[n].setUsage(THREE.DynamicDrawUsage));
+// procedural fiber texture (map + bump)
+function fiberTexture(){const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.fillStyle='#f2f2f2';g.fillRect(0,0,512,512);
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ for(let i=0;i<900;i++){const x=rnd()*512,w=0.6+rnd()*2.2,a=0.05+rnd()*0.22,dark=rnd()<0.65;g.strokeStyle=dark?`rgba(90,40,40,${a})`:`rgba(255,255,255,${a*0.9})`;g.lineWidth=w;g.beginPath();let xx=x;g.moveTo(xx,-10);
+  for(let y=0;y<=520;y+=40){xx+=(rnd()-0.5)*6;g.lineTo(xx,y);}g.stroke();}
+ for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${rnd()*0.06})`;g.fillRect(rnd()*512,rnd()*512,1.5,6+rnd()*20);}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1.5);t.anisotropy=4;return t;}
+const fibTex=fiberTexture();
+const volMat=new THREE.MeshStandardMaterial({roughness:0.5,metalness:0.0,map:fibTex,bumpMap:fibTex,bumpScale:0.0012,envMapIntensity:0.55});volMat.userData.uMode={value:0};
+volMat.onBeforeCompile=sh=>{sh.uniforms.uMode=volMat.userData.uMode;
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','attribute float aAct;attribute float aBelly;attribute float aHi;attribute float aGh;varying float vAct;varying float vBelly;varying float vHi;varying float vGh;\n#include <common>').replace('#include <begin_vertex>','#include <begin_vertex>\nvAct=aAct;vBelly=aBelly;vHi=aHi;vGh=aGh;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','uniform float uMode;varying float vAct;varying float vBelly;varying float vHi;varying float vGh;\nfloat bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(0.5,a.y*0.75)));}\nfloat bayer4(vec2 a){return bayer2(0.5*a)*0.25+bayer2(a);}\n#include <common>')
+ .replace('vec4 diffuseColor = vec4( diffuse, opacity );',`if(vGh>0.5&&bayer4(gl_FragCoord.xy)>0.30)discard;float a=clamp(vAct,0.0,1.0);float ae=pow(a,0.7);
+  vec3 rest=vec3(0.46,0.10,0.10),hot=vec3(1.0,0.58,0.16),tend=vec3(0.94,0.91,0.84),none=vec3(0.55,0.33,0.31);
+  vec3 mus=(vAct<-0.5)?none:mix(rest,hot,ae);
+  if(uMode>0.5&&uMode<1.5)mus=(vAct<-0.5)?vec3(0.6,0.6,0.62):mix(vec3(0.16,0.42,0.88),vec3(1.0,0.15,0.10),a);
+  vec3 col=mix(tend,mus,vBelly);
+  col=mix(vec3(0.70,0.64,0.62),col,clamp(vHi,0.0,1.0));if(vGh>0.5)col=mix(col,vec3(0.80,0.76,0.74),0.45);
+  vec4 diffuseColor = vec4( col, opacity );`)
+ .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uMode<0.5&&vAct>-0.5)totalEmissiveRadiance+=vec3(1.0,0.32,0.04)*ae*ae*0.35*vBelly*clamp(vHi,0.0,1.0);');};
+volMat.customProgramCacheKey=()=>'muscleVol4';
+const volMesh=new THREE.Mesh(volGeo,volMat);volMesh.frustumCulled=false;volMesh.castShadow=true;volMesh.receiveShadow=true;sc.add(volMesh);
+const ghDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});ghDepth.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','attribute float aGh;varying float vGh;\n#include <common>').replace('#include <begin_vertex>','#include <begin_vertex>\nvGh=aGh;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','varying float vGh;\nfloat bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(0.5,a.y*0.75)));}\nfloat bayer4(vec2 a){return bayer2(0.5*a)*0.25+bayer2(a);}\n#include <common>').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vGh>0.5&&bayer4(gl_FragCoord.xy)>0.30)discard;');};ghDepth.customProgramCacheKey=()=>'ghDepth1';volMesh.customDepthMaterial=ghDepth;
+// ---------- real muscle meshes (BodyParts3D) bound to the OpenSim paths ----------
+const NS=NA+1;let meshMesh=null,MMd=null;
+function lerp3(arr,i,f){const g=1-f,o=i*3,q=o+3;return [arr[o]*g+arr[q]*f,arr[o+1]*g+arr[q+1]*f,arr[o+2]*g+arr[q+2]*f];}
+function quatToR(q,r){const x=q.x,y=q.y,z=q.z,w=q.w;r[0]=1-2*(y*y+z*z);r[1]=2*(x*y-z*w);r[2]=2*(x*z+y*w);r[3]=2*(x*y+z*w);r[4]=1-2*(x*x+z*z);r[5]=2*(y*z-x*w);r[6]=2*(x*z-y*w);r[7]=2*(y*z+x*w);r[8]=1-2*(x*x+y*y);}
+if(MM){try{const mb=Uint8Array.from(atob(MM.bin_base64),c=>c.charCodeAt(0)).buffer;delete MM.bin_base64;
+ const nV=MM.nV,VD=new Float32Array(mb,0,nV*12),LID=new Uint16Array(mb,MM.lineIdxOff,nV),IDX=new Uint32Array(mb,MM.idxOff,MM.nIdx);
+ const LN=MM.lineNames.map(n=>{const L=MM.lines[n];const Ro=new THREE.Matrix3().set(...MM.restBodies[L.origin].R.flat()),Ri=new THREE.Matrix3().set(...MM.restBodies[L.insertion].R.flat());
+  return {name:n,restL:L.restL,restT:L.restT.flat(),restN:L.restN.flat(),restB:L.restB.flat(),n0:L.n0_local,origin:L.origin,insertion:L.insertion,mo:musObjs.find(m=>m.name===n)||null,frames:new Float32Array(NS*12),ratio:1,Ro,Ri,po:MM.restBodies[L.origin].p,pi:MM.restBodies[L.insertion].p};});
+ const PI_=new Float32Array(nV*3),NI_=new Float32Array(nV*3),NL_=new Float32Array(nV*3),mUv=new Float32Array(nV*2);
+ const _v=new THREE.Vector3(),_n=new THREE.Vector3(),_t=new THREE.Vector3(),_RiT=new THREE.Matrix3();
+ for(let k=0;k<nV;k++){const o=k*12,L=LN[LID[k]];const s=VD[o+3],uu=VD[o+4],ww=VD[o+5];
+  _v.set(VD[o],VD[o+1],VD[o+2]).applyMatrix3(L.Ro).add(_t.set(L.po[0],L.po[1],L.po[2]));_n.set(VD[o+9],VD[o+10],VD[o+11]).applyMatrix3(L.Ro);
+  _RiT.copy(L.Ri).transpose();_v.sub(_t.set(L.pi[0],L.pi[1],L.pi[2])).applyMatrix3(_RiT);PI_[k*3]=_v.x;PI_[k*3+1]=_v.y;PI_[k*3+2]=_v.z;
+  _t.copy(_n).applyMatrix3(_RiT);NI_[k*3]=_t.x;NI_[k*3+1]=_t.y;NI_[k*3+2]=_t.z;
+  const i=Math.min(NS-2,Math.floor(s*(NS-1))),f=s*(NS-1)-i;const T=lerp3(L.restT,i,f),N=lerp3(L.restN,i,f),B=lerp3(L.restB,i,f);
+  NL_[k*3]=_n.x*N[0]+_n.y*N[1]+_n.z*N[2];NL_[k*3+1]=_n.x*B[0]+_n.y*B[1]+_n.z*B[2];NL_[k*3+2]=_n.x*T[0]+_n.y*T[1]+_n.z*T[2];
+  mUv[k*2]=(Math.atan2(ww,uu)/(2*Math.PI)+0.5)*3;mUv[k*2+1]=s*2;}
+ const mPos=new Float32Array(nV*3),mNor=new Float32Array(nV*3),mAct=new Float32Array(nV),mBelly=new Float32Array(nV),mHi=new Float32Array(nV).fill(1);const mGh=new Float32Array(nV),mVis=new Uint8Array(nV).fill(1);
+ MM.meshes.forEach(me=>{for(let k=me.vOff;k<me.vOff+me.nV;k++)mBelly[k]=me.tendon?0:1;});
+ const mGeo=new THREE.BufferGeometry();mGeo.setAttribute('position',new THREE.BufferAttribute(mPos,3));mGeo.setAttribute('normal',new THREE.BufferAttribute(mNor,3));mGeo.setAttribute('uv',new THREE.BufferAttribute(mUv,2));mGeo.setAttribute('aAct',new THREE.BufferAttribute(mAct,1));mGeo.setAttribute('aBelly',new THREE.BufferAttribute(mBelly,1));mGeo.setAttribute('aHi',new THREE.BufferAttribute(mHi,1));mGeo.setAttribute('aGh',new THREE.BufferAttribute(mGh,1));mGeo.setIndex(new THREE.BufferAttribute(IDX,1));
+ ['position','normal','aAct'].forEach(n=>mGeo.attributes[n].setUsage(THREE.DynamicDrawUsage));
+ meshMesh=new THREE.Mesh(mGeo,volMat);meshMesh.frustumCulled=false;meshMesh.castShadow=true;meshMesh.receiveShadow=true;meshMesh.customDepthMaterial=ghDepth;sc.add(meshMesh);
+ MMd={nV,VD,LID,LN,PI_,NI_,NL_,mPos,mNor,mAct,mGeo,mHi,mGh,mVis,meshes:MM.meshes};}catch(e){console.error('muscle mesh load failed',e);meshMesh=null;MMd=null;}}
+const _bR={},_bP={};
+function updateBodyRP(){for(const b of bodyNames){const g=bodyGroups[b];if(!g)continue;_bR[b]=_bR[b]||new Float32Array(9);quatToR(g.quaternion,_bR[b]);_bP[b]=[g.position.x,g.position.y,g.position.z];}}
+function updateMeshMuscles(){if(!MMd)return;const {nV,VD,LID,LN,PI_,NI_,NL_,mPos,mNor,mAct,mGeo}=MMd;const col=COd&&COd.on;
+ for(const L of LN){const mo=L.mo;if(!mo)continue;const P=mo.P,F=L.frames,Ro=_bR[L.origin];let Lt=0;for(let i=1;i<NS;i++)Lt+=P[i].distanceTo(P[i-1]);L.ratio=Math.max(0.85,Math.min(1.2,Math.sqrt(L.restL/Math.max(1e-6,Lt))));
+  for(let i=0;i<NS;i++){const a=i===0?P[0]:P[i-1],b=i===NS-1?P[NS-1]:P[i+1];let tx=b.x-a.x,ty=b.y-a.y,tz=b.z-a.z;const n=Math.hypot(tx,ty,tz)||1;F[i*12]=P[i].x;F[i*12+1]=P[i].y;F[i*12+2]=P[i].z;F[i*12+3]=tx/n;F[i*12+4]=ty/n;F[i*12+5]=tz/n;}
+  let nx=Ro[0]*L.n0[0]+Ro[1]*L.n0[1]+Ro[2]*L.n0[2],ny=Ro[3]*L.n0[0]+Ro[4]*L.n0[1]+Ro[5]*L.n0[2],nz=Ro[6]*L.n0[0]+Ro[7]*L.n0[1]+Ro[8]*L.n0[2];
+  for(let i=0;i<NS;i++){const tx=F[i*12+3],ty=F[i*12+4],tz=F[i*12+5];const d=tx*nx+ty*ny+tz*nz;nx-=tx*d;ny-=ty*d;nz-=tz*d;let n=Math.hypot(nx,ny,nz);if(n<1e-6){nx=-tz;ny=0;nz=tx;n=Math.hypot(nx,ny,nz)||1;}nx/=n;ny/=n;nz/=n;
+   F[i*12+6]=nx;F[i*12+7]=ny;F[i*12+8]=nz;F[i*12+9]=ty*nz-tz*ny;F[i*12+10]=tz*nx-tx*nz;F[i*12+11]=tx*ny-ty*nx;}}
+ for(let k=0;k<nV;k++){if(MMd.mVis[k]===0){mPos[k*3]=0;mPos[k*3+1]=-9;mPos[k*3+2]=0;continue;}const o=k*12,L=LN[LID[k]];const F=L.frames;const s=VD[o+3],u=VD[o+4]*L.ratio,w=VD[o+5]*L.ratio,ax=VD[o+6],wo=VD[o+7],wi=VD[o+8],wp=1-wo-wi;
+  const i=Math.min(NS-2,Math.floor(s*(NS-1))),f=s*(NS-1)-i,g=1-f,o0=i*12,o1=o0+12;let x=0,y=0,z=0,nX=0,nY=0,nZ=0;
+  if(wp>0){const cx=F[o0]*g+F[o1]*f,cy=F[o0+1]*g+F[o1+1]*f,cz=F[o0+2]*g+F[o1+2]*f,tx=F[o0+3]*g+F[o1+3]*f,ty=F[o0+4]*g+F[o1+4]*f,tz=F[o0+5]*g+F[o1+5]*f,Nx=F[o0+6]*g+F[o1+6]*f,Ny=F[o0+7]*g+F[o1+7]*f,Nz=F[o0+8]*g+F[o1+8]*f,Bx=F[o0+9]*g+F[o1+9]*f,By=F[o0+10]*g+F[o1+10]*f,Bz=F[o0+11]*g+F[o1+11]*f;
+   x+=wp*(cx+u*Nx+w*Bx+ax*tx);y+=wp*(cy+u*Ny+w*By+ax*ty);z+=wp*(cz+u*Nz+w*Bz+ax*tz);const nu=NL_[k*3],nw=NL_[k*3+1],nt=NL_[k*3+2];nX+=wp*(nu*Nx+nw*Bx+nt*tx);nY+=wp*(nu*Ny+nw*By+nt*ty);nZ+=wp*(nu*Nz+nw*Bz+nt*tz);}
+  if(wo>0){const R=_bR[L.origin],p=_bP[L.origin],px=VD[o],py=VD[o+1],pz=VD[o+2],qx=VD[o+9],qy=VD[o+10],qz=VD[o+11];x+=wo*(R[0]*px+R[1]*py+R[2]*pz+p[0]);y+=wo*(R[3]*px+R[4]*py+R[5]*pz+p[1]);z+=wo*(R[6]*px+R[7]*py+R[8]*pz+p[2]);nX+=wo*(R[0]*qx+R[1]*qy+R[2]*qz);nY+=wo*(R[3]*qx+R[4]*qy+R[5]*qz);nZ+=wo*(R[6]*qx+R[7]*qy+R[8]*qz);}
+  if(wi>0){const R=_bR[L.insertion],p=_bP[L.insertion],px=PI_[k*3],py=PI_[k*3+1],pz=PI_[k*3+2],qx=NI_[k*3],qy=NI_[k*3+1],qz=NI_[k*3+2];x+=wi*(R[0]*px+R[1]*py+R[2]*pz+p[0]);y+=wi*(R[3]*px+R[4]*py+R[5]*pz+p[1]);z+=wi*(R[6]*px+R[7]*py+R[8]*pz+p[2]);nX+=wi*(R[0]*qx+R[1]*qy+R[2]*qz);nY+=wi*(R[3]*qx+R[4]*qy+R[5]*qz);nZ+=wi*(R[6]*qx+R[7]*qy+R[8]*qz);}
+  if(col&&COd.CAND[k*2]!==255){for(let it=0;it<3;it++){let moved=false;for(let s=0;s<2;s++){const c=COd.CAND[k*2+s];if(c===255)continue;const dep=COd.DEP[k*2+s];if(!sampleSDF(COd.bones[c],x,y,z,false)||_sd[0]>=dep-1e-4)continue;sampleSDF(COd.bones[c],x,y,z,true);const amt=dep-_sd[0];x+=amt*_sd[1];y+=amt*_sd[2];z+=amt*_sd[3];const bw=Math.min(1,amt*120);nX+=bw*_sd[1];nY+=bw*_sd[2];nZ+=bw*_sd[3];moved=true;if(it===0)COd.pushed++;}if(!moved)break;}}
+  mPos[k*3]=x;mPos[k*3+1]=y;mPos[k*3+2]=z;const nn=Math.hypot(nX,nY,nZ)||1;mNor[k*3]=nX/nn;mNor[k*3+1]=nY/nn;mNor[k*3+2]=nZ/nn;
+  const av=L.mo?L.mo.disp:null;mAct[k]=av==null?-1:av;}
+ mGeo.attributes.position.needsUpdate=true;mGeo.attributes.normal.needsUpdate=true;mGeo.attributes.aAct.needsUpdate=true;}
+// ---------- knee collision: signed-distance grids of femur / tibia / patella (body frames) ----------
+let COd=null;if(CO&&MMd&&CO.nV===MMd.nV){try{const cb=Uint8Array.from(atob(CO.bin_base64),c=>c.charCodeAt(0)).buffer;delete CO.bin_base64;
+ COd={bones:CO.bones.map(b=>({name:b.name,lo:b.lo,h:b.h,dims:b.dims,g:new Int16Array(cb,b.off,b.dims[0]*b.dims[1]*b.dims[2])})),CAND:new Uint8Array(cb,CO.candOff,CO.nV*2),DEP:new Float32Array(cb,CO.depOff,CO.nV*2),on:true,pushed:0};}catch(e){console.error('collision load failed',e);}}
+const _sd=new Float64Array(4);
+function sampleSDF(bn,x,y,z,grad){const R=_bR[bn.name],p=_bP[bn.name];if(!R)return false;const dx=x-p[0],dy=y-p[1],dz=z-p[2];
+ const lx=R[0]*dx+R[3]*dy+R[6]*dz,ly=R[1]*dx+R[4]*dy+R[7]*dz,lz=R[2]*dx+R[5]*dy+R[8]*dz;const h=bn.h,D=bn.dims,gx=(lx-bn.lo[0])/h,gy=(ly-bn.lo[1])/h,gz=(lz-bn.lo[2])/h;
+ if(gx<0||gy<0||gz<0||gx>=D[0]-1||gy>=D[1]-1||gz>=D[2]-1)return false;
+ const i=Math.floor(gx),j=Math.floor(gy),k=Math.floor(gz),fx=gx-i,fy=gy-j,fz=gz-k,G=bn.g,sx=D[1]*D[2],sy=D[2],b=i*sx+j*sy+k;
+ const c000=G[b],c001=G[b+1],c010=G[b+sy],c011=G[b+sy+1],c100=G[b+sx],c101=G[b+sx+1],c110=G[b+sx+sy],c111=G[b+sx+sy+1];
+ const c00=c000+(c001-c000)*fz,c01=c010+(c011-c010)*fz,c10=c100+(c101-c100)*fz,c11=c110+(c111-c110)*fz,c0=c00+(c01-c00)*fy,c1=c10+(c11-c10)*fy;_sd[0]=(c0+(c1-c0)*fx)*1e-4;
+ if(grad){let ddx=c1-c0,ddy=(c01-c00)*(1-fx)+(c11-c10)*fx,ddz=((c001-c000)*(1-fy)+(c011-c010)*fy)*(1-fx)+((c101-c100)*(1-fy)+(c111-c110)*fy)*fx;const gn=Math.hypot(ddx,ddy,ddz)||1;ddx/=gn;ddy/=gn;ddz/=gn;
+  _sd[1]=R[0]*ddx+R[1]*ddy+R[2]*ddz;_sd[2]=R[3]*ddx+R[4]*ddy+R[5]*ddz;_sd[3]=R[6]*ddx+R[7]*ddy+R[8]*ddz;}return true;}
+function measurePen(){if(!COd||!MMd)return null;let n=0,worst=0;const per={},mP=MMd.mPos;for(let k=0;k<MMd.nV;k++)for(let s=0;s<2;s++){const c=COd.CAND[k*2+s];if(c===255)continue;if(!sampleSDF(COd.bones[c],mP[k*3],mP[k*3+1],mP[k*3+2],false))continue;const pen=COd.DEP[k*2+s]-_sd[0];if(pen>0.001){n++;if(pen>worst)worst=pen;const L=MMd.LN[MMd.LID[k]].name+'>'+COd.bones[c].name;per[L]=(per[L]||0)+1;}}return {n,worst,per};}
+// ---------- trunk / shoulder / arm muscles (BodyParts3D): two-body linear blend skinning ----------
+let skinMesh=null,MSd=null;
+if(MS&&MS.meshes&&MS.nV){try{const sb=MS._buf||Uint8Array.from(atob(MS.bin_base64),c=>c.charCodeAt(0)).buffer;const O=MS.offsets,nV=MS.nV;
+ const PA=new Float32Array(sb,O.PA,nV*3),PB=new Float32Array(sb,O.PB,nV*3),NA8=new Int8Array(sb,O.NA,nV*3),NB8=new Int8Array(sb,O.NB,nV*3),WA=new Uint8Array(sb,O.WA,nV),BA=new Uint8Array(sb,O.BA,nV),BB=new Uint8Array(sb,O.BB,nV),IDX=new Uint32Array(sb,O.IDX,MS.nIdx);
+ const sPos=new Float32Array(nV*3),sNor=new Float32Array(nV*3),sAct=new Float32Array(nV).fill(-1),sBelly=new Float32Array(nV).fill(1),sUv=new Float32Array(nV*2),sHi=new Float32Array(nV).fill(1);const sGh=new Float32Array(nV),sVis=new Uint8Array(nV).fill(1);
+ for(let k=0;k<nV;k++){sUv[k*2]=(PA[k*3]+PA[k*3+2])*5;sUv[k*2+1]=PA[k*3+1]*5;}
+ MS.meshes.forEach(me=>{if(me.tendon)for(let k=me.vOff;k<me.vOff+me.nV;k++)sBelly[k]=0;});
+ const sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));sGeo.setAttribute('normal',new THREE.BufferAttribute(sNor,3));sGeo.setAttribute('uv',new THREE.BufferAttribute(sUv,2));sGeo.setAttribute('aAct',new THREE.BufferAttribute(sAct,1));sGeo.setAttribute('aBelly',new THREE.BufferAttribute(sBelly,1));sGeo.setAttribute('aHi',new THREE.BufferAttribute(sHi,1));sGeo.setAttribute('aGh',new THREE.BufferAttribute(sGh,1));sGeo.setIndex(new THREE.BufferAttribute(IDX,1));
+ ['position','normal'].forEach(n=>sGeo.attributes[n].setUsage(THREE.DynamicDrawUsage));
+ skinMesh=new THREE.Mesh(sGeo,volMat);skinMesh.frustumCulled=false;skinMesh.castShadow=true;skinMesh.receiveShadow=true;skinMesh.customDepthMaterial=ghDepth;sc.add(skinMesh);
+ MSd={nV,PA,PB,NA8,NB8,WA,BA,BB,sPos,sNor,sGeo,sHi,sAct,sGh,sVis,bodies:MS.bodyNames,meshes:MS.meshes};delete MS.bin_base64;delete MS._buf;}catch(e){console.error('skin muscles failed',e);skinMesh=null;MSd=null;}}
+function updateSkinMuscles(){if(!MSd||!skinMesh.visible)return;const {nV,PA,PB,NA8,NB8,WA,BA,BB,sPos,sNor,sGeo,bodies}=MSd;const RS=bodies.map(b=>_bR[b]),PS=bodies.map(b=>_bP[b]);
+ for(let k=0;k<nV;k++){if(MSd.sVis[k]===0){sPos[k*3]=0;sPos[k*3+1]=-9;sPos[k*3+2]=0;continue;}const o=k*3,wa=WA[k]/255,wb=1-wa,Ra=RS[BA[k]],pa=PS[BA[k]],Rb=RS[BB[k]],pb=PS[BB[k]];if(!Ra||!Rb)continue;
+  const ax=PA[o],ay=PA[o+1],az=PA[o+2],bx=PB[o],by=PB[o+1],bz=PB[o+2];
+  let x=wa*(Ra[0]*ax+Ra[1]*ay+Ra[2]*az+pa[0]),y=wa*(Ra[3]*ax+Ra[4]*ay+Ra[5]*az+pa[1]),z=wa*(Ra[6]*ax+Ra[7]*ay+Ra[8]*az+pa[2]);
+  if(wb>0){x+=wb*(Rb[0]*bx+Rb[1]*by+Rb[2]*bz+pb[0]);y+=wb*(Rb[3]*bx+Rb[4]*by+Rb[5]*bz+pb[1]);z+=wb*(Rb[6]*bx+Rb[7]*by+Rb[8]*bz+pb[2]);}
+  sPos[o]=x;sPos[o+1]=y<0.002?0.002:y;sPos[o+2]=z;const nax=NA8[o],nay=NA8[o+1],naz=NA8[o+2],nbx=NB8[o],nby=NB8[o+1],nbz=NB8[o+2];
+  const nx=wa*(Ra[0]*nax+Ra[1]*nay+Ra[2]*naz)+wb*(Rb[0]*nbx+Rb[1]*nby+Rb[2]*nbz),ny=wa*(Ra[3]*nax+Ra[4]*nay+Ra[5]*naz)+wb*(Rb[3]*nbx+Rb[4]*nby+Rb[5]*nbz),nz=wa*(Ra[6]*nax+Ra[7]*nay+Ra[8]*naz)+wb*(Rb[6]*nbx+Rb[7]*nby+Rb[8]*nbz);
+  const nn=Math.hypot(nx,ny,nz)||1;sNor[o]=nx/nn;sNor[o+1]=ny/nn;sNor[o+2]=nz/nn;}
+ sGeo.attributes.position.needsUpdate=true;sGeo.attributes.normal.needsUpdate=true;}
+// ---------- v7: trunk activation from static optimization (per skin mesh) ----------
+function skinActOf(me){if(!SKA||!(src==='cmc'||src==='so'))return null;const a=SKA[me.name];return a?sample(a,tcur):null;}
+function updateSkinAct(t){if(!MSd||!SKA)return;const show=(src==='cmc'||src==='so');let ch=false;for(const me of MSd.meshes){const arr=show?SKA[me.name]:null;const v=arr?sample(arr,t):-1;if(me._a!==undefined&&Math.abs(me._a-v)<0.002)continue;me._a=v;MSd.sAct.fill(v,me.vOff,me.vOff+me.nV);ch=true;}if(ch)MSd.sGeo.attributes.aAct.needsUpdate=true;}
+// ---------- v6: muscle-group highlight, key moments, patient mode, link state ----------
+const ART_URL=META.self_url||'https://claude.ai/artifact/7dYTJuGimxFX9G12V25d79';
+const ARM_SKIN=['delt_ant','delt_mid','delt_post','pec_maj_clav','pec_maj_stern','pec_maj_abd','pec_min','biceps_long','biceps_short','triceps_long','triceps_lat','triceps_med','brachialis','coracobr','brachiorad','anconeus','supinator','fcr','palm_long','fdp','fpl','ecrl','ecrb','ed','edm','ei','apl','epb','epl','pron_quad','trap_up','trap_mid','trap_low','rhomb_maj','rhomb_min','lev_scap','supraspin','infraspin','teres_maj','teres_min','subscap','serr_ant','lat_dorsi'];
+const GROUPS={
+ hipext:{ko:'엉덩이 펴기 (대둔근·햄스트링)',short:'엉덩이 펴기',leg:['glmax1','glmax2','glmax3','bflh','semimem','semiten','addmagIsch'],skin:[],desc:'발이 닿은 뒤 몸을 앞으로 밀고, 상체가 앞으로 꺾이지 않게 엉덩이를 펴는 근육입니다.'},
+ hipflex:{ko:'다리 앞으로 당기기 (장요근·대퇴직근)',short:'다리 앞으로 당기기',leg:['iliacus','psoas','recfem','sart','tfl','addlong','addbrev'],skin:['pectineus'],desc:'다리를 들어 앞으로 보내 다음 걸음을 내는 엉덩이 앞쪽 근육입니다.'},
+ hipabd:{ko:'골반 옆 잡기 (중둔근·소둔근)',short:'골반 옆 잡기',leg:['glmed1','glmed2','glmed3','glmin1','glmin2','glmin3','tfl','piri'],skin:[],desc:'한 다리로 설 때 골반이 반대쪽으로 처지지 않게 옆에서 잡아 주는 근육입니다. 약하면 걸을 때 몸이 옆으로 기웁니다.'},
+ hipadd:{ko:'다리 모으기 (내전근)',short:'다리 모으기',leg:['addbrev','addlong','addmagDist','addmagIsch','addmagMid','addmagProx','grac'],skin:['pectineus'],desc:'다리를 몸 가운데로 모으고 골반을 안정시키는 허벅지 안쪽 근육입니다.'},
+ kneeext:{ko:'무릎 펴기 (대퇴사두근)',short:'무릎 펴기',leg:['recfem','vasint','vaslat','vasmed'],skin:[],desc:'체중이 실릴 때 무릎이 꺾이지 않게 버티고 무릎을 펴는 허벅지 앞 근육입니다.'},
+ kneeflex:{ko:'무릎 굽히기·다리 감속 (햄스트링)',short:'무릎 굽히기·감속',leg:['bflh','bfsh','semimem','semiten','grac','sart','gasmed','gaslat'],skin:['popliteus'],desc:'무릎을 굽히고, 앞으로 뻗는 다리의 속도를 줄여 부드럽게 내려놓게 하는 허벅지 뒤 근육입니다.'},
+ pf:{ko:'발끝으로 밀기 (종아리)',short:'발끝 밀기',leg:['gasmed','gaslat','soleus','tibpost','perlong','perbrev','fdl','fhl'],skin:['plantaris'],desc:'발뒤꿈치를 들고 몸을 앞으로 밀어내는 종아리 근육입니다. 걷는 속도의 대부분이 여기서 나옵니다.'},
+ df:{ko:'발 들기 (전경골근)',short:'발 들기',leg:['tibant','edl','ehl'],skin:[],desc:'발끝이 바닥에 걸리지 않게 들어 올리고, 발뒤꿈치가 닿은 뒤 발이 탁 떨어지지 않게 잡아 주는 정강이 앞 근육입니다.'},
+ shock:{ko:'충격 흡수 (대퇴사두근·전경골근·엉덩이)',short:'충격 흡수',leg:['recfem','vasint','vaslat','vasmed','tibant','glmax1','glmax2','glmax3','bflh','semimem','semiten'],skin:[],desc:'발뒤꿈치가 닿을 때 몸무게를 받아 내는 근육들입니다. 정강이 앞 근육은 발을, 허벅지 앞 근육은 무릎을, 엉덩이 근육은 상체를 붙잡습니다.'},
+ swing:{ko:'다리 앞으로 보내기 (장요근·대퇴직근·전경골근)',short:'다리 보내기',leg:['iliacus','psoas','recfem','sart','tfl','tibant','edl','ehl'],skin:[],desc:'발이 땅에서 떠난 뒤 다리를 앞으로 당기고 발끝을 들어 다음 걸음을 준비하는 근육들입니다.'},
+ trunk:{ko:'몸통 세우기 (척추기립근·복근) — 측정 자료 없음',short:'몸통 세우기',leg:[],skin:['iliocost_lum','longissimus','spinalis','semispinalis_th','multifidus','quad_lumb','rect_abd','ext_obl','int_obl','trans_abd','lat_dorsi','serr_post_inf','serr_post_sup','linea_alba'],desc:'걷는 동안 몸통이 흔들리지 않게 세워 주는 근육입니다. 이 뷰어에는 몸통 근육의 측정 자료가 없어 색은 변하지 않고 모양만 뼈를 따라 움직입니다.',noact:true},
+ arm:{ko:'팔·어깨 (삼각근·승모근 등) — 측정 자료 없음',short:'팔·어깨',leg:[],skin:ARM_SKIN,desc:'걷는 리듬에 맞춰 팔을 흔들고 어깨를 잡아 주는 근육입니다. 이 뷰어에는 측정 자료가 없어 모양만 뼈를 따라 움직입니다.',noact:true},
+ foot:{ko:'발 안쪽 작은 근육 — 측정 자료 없음',short:'발 안쪽 근육',leg:[],skin:['abd_hal','fdb','abd_dm_foot','edb','ehb','fdmb_foot','dors_int_foot'],desc:'발바닥 아치를 받치는 작은 근육들입니다. 측정 자료가 없어 모양만 따라 움직입니다.',noact:true}};
+const GORDER=['hipext','hipflex','hipabd','hipadd','kneeext','kneeflex','pf','df','shock','swing','trunk','arm','foot'];
+if(META.groups)for(const [g,o] of Object.entries(META.groups)){if(GROUPS[g])Object.assign(GROUPS[g],o);}
+if(SKA){GROUPS.trunk.noact=false;if(!(META.groups&&META.groups.trunk)){GROUPS.trunk.ko='몸통 세우기 (척추기립근·복근) — 모델 추정(SO)';GROUPS.trunk.desc='걷는 동안 몸통이 흔들리지 않게 세워 주는 허리·배 근육입니다. 이 뷰어의 몸통 근육 색은 측정값이 아니라 정적 최적화(SO)로 추정한 값입니다.';}}
+const KM=(META.km&&META.km.length)?META.km:[
+ {id:'heel',pct:3,ko:'발뒤꿈치 닿기',group:'shock',view:'side',desc:'발뒤꿈치가 땅에 닿고 체중이 이 다리로 옮겨오기 시작합니다. 정강이 앞 근육이 발이 탁 떨어지지 않게 잡고, 허벅지 앞 근육이 무릎이 꺾이지 않게 버티며, 엉덩이 근육이 상체를 붙잡습니다.'},
+ {id:'stand',pct:25,ko:'한 다리로 서기',group:'hipabd',view:'front',desc:'반대 다리가 공중에 있는 동안 이 다리 하나로 섭니다. 엉덩이 옆 근육(중둔근)이 골반이 반대쪽으로 처지지 않게 잡아 줍니다. 이 근육이 약하면 걸을 때 몸이 옆으로 기웁니다.'},
+ {id:'push',pct:52,ko:'발끝으로 땅 밀기',group:'pf',view:'side',desc:'발뒤꿈치가 들리고 종아리 근육이 가장 세게 일하며 몸을 앞으로 밀어냅니다. 이 피험자도 발목을 미는 힘(모멘트)과 가자미근 근전도가 이 지점에서 최대였습니다.'},
+ {id:'lift',pct:74,ko:'발 들어 앞으로 보내기',group:'swing',view:'side',desc:'발이 땅에서 떠나 앞으로 나갑니다. 엉덩이 앞 근육이 다리를 당기고, 정강이 앞 근육이 발끝을 들어 바닥에 걸리지 않게 합니다. 무릎은 이때 가장 많이 굽혀집니다.'},
+ {id:'brake',pct:90,ko:'내려놓기 전 속도 줄이기',group:'kneeflex',view:'side',desc:'앞으로 뻗은 다리가 다음 걸음을 준비합니다. 허벅지 뒤 근육(햄스트링)이 브레이크처럼 다리의 속도를 줄여 발을 부드럽게 내려놓게 합니다.'},
+ {id:'trunk',pct:50,ko:'몸통 세우기',group:'trunk',view:'back',desc:'반대쪽 발뒤꿈치가 닿는 순간입니다. 근전도 문헌에서 척추기립근은 양쪽 발이 닿을 때마다 짧게 켜져 몸통의 흔들림을 잡습니다. 이 뷰어의 몸통 근육은 측정 자료가 없어 색이 변하지 않고 모양만 따라 움직입니다.'}];
+const PHD=Object.assign({IC:'발뒤꿈치가 땅에 닿습니다. 체중을 받을 준비를 하는 순간입니다.',LR:'체중이 이 다리로 옮겨옵니다. 무릎이 살짝 굽혀지며 충격을 흡수하고, 허벅지 앞·정강이 앞 근육이 버팁니다.',MSt:'한 다리로 서서 몸이 발 위를 지나갑니다. 골반을 옆에서 잡아 주는 엉덩이 근육이 일합니다.',TSt:'발뒤꿈치가 들리고 종아리 근육이 몸을 앞으로 밀어냅니다.',PSw:'반대 발이 땅에 닿고, 이 다리는 체중을 넘겨 주고 떠날 준비를 합니다.',ISw:'발이 땅에서 떨어져 앞으로 나갑니다. 엉덩이 앞 근육이 다리를 당기고 정강이 근육이 발끝을 듭니다.',MSw:'다리가 몸 앞으로 지나갑니다. 발끝은 바닥에 걸리지 않게 들려 있습니다.',TSw:'다음 걸음을 위해 다리를 뻗고 속도를 줄입니다. 허벅지 뒤 근육이 브레이크 역할을 합니다.'},META.phd||{});
+if(SKA&&!(META.km&&META.km.length)){const k=KM.find(x=>x.id==='trunk');if(k)k.desc='반대쪽 발뒤꿈치가 닿는 순간입니다. 근전도 문헌에서 척추기립근은 양쪽 발이 닿을 때마다 짧게 켜져 몸통의 흔들림을 잡습니다. 이 뷰어의 몸통 근육 색은 측정값이 아니라 모델 계산(정적 최적화)으로 추정한 값입니다.';}
+let curGroup='',curKm=null,simple=false,_teachKey='',_ourHash=null,_applying=false;
+const ck=id=>{const e=document.getElementById(id);return !!(e&&e.checked);};
+const baseName=n=>n.replace(/_[rl]$/,'');
+function setGroup(gid){curGroup=GROUPS[gid]?gid:'';const G=GROUPS[curGroup]||null;const legSet=G?new Set(G.leg):null,skinSet=G?new Set(G.skin):null;
+ for(const mo of musObjs){mo.hi=!G||legSet.has(baseName(mo.name));vHi.fill(mo.hi?1:0,mo.idx*VPM,(mo.idx+1)*VPM);}volGeo.attributes.aHi.needsUpdate=true;
+ if(MMd){const {nV,LID,LN,mHi,mGeo}=MMd;for(let k=0;k<nV;k++){const mo=LN[LID[k]].mo;mHi[k]=(!mo||mo.hi)?1:0;}mGeo.attributes.aHi.needsUpdate=true;}
+ if(MSd){const {sHi,sGeo,meshes}=MSd;for(const me of meshes){sHi.fill((!G||skinSet.has(baseName(me.name)))?1:0,me.vOff,me.vOff+me.nV);}sGeo.attributes.aHi.needsUpdate=true;}
+ const sel=document.getElementById('grp');if(sel)sel.value=curGroup;_teachKey='';updateTeach(simple);if(musStyle==='line')setTime(tcur);}
+function timeAtPct(p){let t=RFS1+p/100*period;while(t<range[0])t+=period;while(t>range[1])t-=period;return Math.max(range[0],Math.min(range[1],t));}
+function markKm(){document.querySelectorAll('[data-km]').forEach(b=>b.classList.toggle('on',!!curKm&&b.dataset.km===curKm.id));}
+function gotoKm(km,opts){opts=opts||{};if(!km)return;curKm=km;setGroup(km.group);if(km.view)setView(km.view);if(!opts.keepPlay)setPlaying(false);setTime(timeAtPct(km.pct));markKm();updateTeach(true);pushHash();}
+function updateTeach(force){if(!simple&&!force)return;const pct=gaitPct(tcur),ph=phaseOf(pct);const key=ph[0]+'|'+curGroup+'|'+(curKm?curKm.id:'');if(key===_teachKey&&!force)return;_teachKey=key;
+ const G=GROUPS[curGroup]||null,km=curKm;
+ document.getElementById('tTitle').textContent=km?km.ko:(G?G.short:(META.cycle_title||'걷기 한 걸음 (오른발 기준)'));
+ document.getElementById('tPhase').textContent=`지금 위상: ${ph[1]} (${ph[0]}) · 오른발 주기 ${pct.toFixed(0)}%`;
+ document.getElementById('tDesc').textContent=km?km.desc:(G?G.desc+' '+PHD[ph[0]]:PHD[ph[0]]);
+ let mus='';if(G){const names=[...new Set(G.leg.map(b=>KO[b]||b))];const sk=[];if(MSd)for(const n of G.skin){const me=MSd.meshes.find(m=>baseName(m.name)===n);if(me&&!sk.includes(me.ko))sk.push(me.ko);}
+  mus=`<b>강조한 근육</b> ${[...names,...sk].join(', ')}`+(G.noact?' <span style="color:var(--text2)">(측정 자료 없음 · 모양만 따라감)</span>':(curGroup==='trunk'&&SKA)?' <span style="color:var(--text2)">(허리·배 근육 색은 모델 추정 · 측정 아님)</span>':'');}
+ const ps=pickSummary();if(ps)mus+=(mus?'<br>':'')+'<b>보기 설정</b> '+ps;document.getElementById('tMus').innerHTML=mus;}
+function setMode(s){simple=!!s;document.body.classList.toggle('simple',simple);const b=document.getElementById('modeBtn');b.textContent=simple?'분석 모드로':'환자 설명 모드';b.classList.toggle('on',simple);
+ if(simple&&speed>0.5){speed=0.25;document.getElementById('speed').value='0.25';}_teachKey='';updateTeach(true);if(!simple)updateSide(tcur);}
+function buildGroupUI(){const sel=document.getElementById('grp');sel.innerHTML='<option value="">근육군 강조: 없음 (전체 표시)</option>'+GORDER.map(g=>`<option value="${g}">${GROUPS[g].ko}</option>`).join('');
+ const btns=KM.map(k=>`<button data-km="${k.id}" title="${k.desc.replace(/"/g,'&quot;')}">${k.ko}</button>`).join('');document.getElementById('kmbar').innerHTML=btns;document.getElementById('tKm').innerHTML=btns;
+ document.querySelectorAll('[data-km]').forEach(b=>b.onclick=()=>gotoKm(KM.find(k=>k.id===b.dataset.km)));}
+function parseState(){const st={};try{for(const [k,v] of new URLSearchParams(location.search))st[k]=v;}catch(e){}
+ const h=decodeURIComponent((location.hash||'').replace(/^#/,''));if(h){for(const seg of h.split('-')){let m;
+  if(seg==='simple'||seg==='patient'||seg==='full')st.mode=seg;else if(seg==='play'||seg==='pause')st.play=seg==='play'?'1':'0';else if(seg==='all'||seg==='cycle')st.loop=seg;
+  else if(seg==='notrunk')st.trunk='0';else if(seg==='nocol')st.col='0';else if(seg==='nobone')st.bone='0';else if(seg==='nogrf')st.grf='0';else if(seg==='ghost')st.ghost='1';
+  else if((m=seg.match(/^km([a-z]+)$/)))st.km=m[1];else if((m=seg.match(/^p(\d{1,3})$/)))st.pct=m[1];else if((m=seg.match(/^g([a-z]+)$/)))st.group=m[1];
+  else if((m=seg.match(/^v(side|front|back|iso)$/)))st.view=m[1];else if((m=seg.match(/^s(\d{1,3})$/)))st.speed=String(+m[1]/100);
+  else if((m=seg.match(/^src(cmc|emg|so|none)$/)))st.src=m[1];else if((m=seg.match(/^st(mesh|vol|line|off)$/)))st.style=m[1];
+  else if((m=seg.match(/^L([12])$/)))st.peel=m[1];else if((m=seg.match(/^(iso|hide)\.([a-z0-9_.]+)$/))){st.pmode=m[1];st.pick=m[2].split('.');}}}
+ return st;}
+function buildToken(){const s=[];if(simple)s.push('simple');if(curKm)s.push('km'+curKm.id);else s.push('p'+Math.round(gaitPct(tcur))%100);
+ if(curGroup&&!(curKm&&curKm.group===curGroup))s.push('g'+curGroup);const vb=document.querySelector('[data-view].on');if(vb&&!(curKm&&curKm.view===vb.dataset.view)&&vb.dataset.view!=='iso')s.push('v'+vb.dataset.view);
+ if(speed!==1)s.push('s'+Math.round(speed*100));s.push(playing?'play':'pause');if(src!=='cmc')s.push('src'+src);if(musStyle!=='mesh')s.push('st'+musStyle);
+ if(MSd&&!ck('ckTrunk'))s.push('notrunk');if(COd&&!ck('ckCol'))s.push('nocol');if(!ck('ckBone'))s.push('nobone');if(!ck('ckGrf'))s.push('nogrf');if(document.getElementById('loop').value==='all')s.push('all');if(peel)s.push('L'+peel);if(ghost)s.push('ghost');if(pickMode!=='none'&&sel.size)s.push(pickMode+'.'+[...sel].join('.'));return s.join('-');}
+function pageUrl(){const inArt=/claude\.ai|claudeusercontent/.test(location.hostname)||/claude\.ai/.test(document.referrer||'');if(inArt)return ART_URL;return location.href.split('#')[0].split('?')[0];}
+function pushHash(){if(_applying)return;const tok=buildToken();_ourHash='#'+tok;if(location.hash!==_ourHash){try{location.hash=tok;}catch(e){}}}
+function applyState(st){_applying=true;try{
+ if(st.mode)setMode(st.mode==='simple'||st.mode==='patient');
+ if(st.style&&['mesh','vol','line','off'].includes(st.style)&&!(st.style==='mesh'&&!MM)){musStyle=st.style;document.getElementById('musStyle').value=musStyle;applyStyle();}
+ if(st.src&&['cmc','emg','so','none'].includes(st.src)&&(st.src!=='so'||SOA)){const e=document.getElementById('src');e.value=st.src;e.onchange({target:e});}
+ const setCk=(id,v)=>{const e=document.getElementById(id);if(!e||e.checked===v)return;e.checked=v;if(e.onchange)e.onchange({target:e});};
+ if(st.trunk!=null)setCk('ckTrunk',st.trunk!=='0');if(st.col!=null)setCk('ckCol',st.col!=='0');if(st.bone!=null)setCk('ckBone',st.bone!=='0');if(st.grf!=null)setCk('ckGrf',st.grf!=='0');
+ if(st.loop==='all'||st.loop==='cycle'){document.getElementById('loop').value=st.loop;setRange(st.loop);}
+ if(st.speed!=null){const v=+st.speed;if([0.1,0.25,0.5,1].includes(v)){speed=v;document.getElementById('speed').value=String(v);}}
+ const km=st.km?KM.find(k=>k.id===st.km):null;if(km)gotoKm(km,{keepPlay:true});
+ if(st.group!=null&&(!km||st.group!==km.group)){if(!km){curKm=null;markKm();}setGroup(st.group);}
+ if(st.view)setView(st.view);
+ if(!km&&st.pct!=null){const p=+st.pct;if(!isNaN(p)){curKm=null;markKm();setTime(timeAtPct(Math.max(0,Math.min(100,p))));}}
+ if(st.t!=null){const t=+st.t;if(!isNaN(t))setTime(Math.max(range[0],Math.min(range[1],t)));}
+ if(st.play!=null)setPlaying(st.play==='1'||st.play==='true'||st.play==='play');else if(km||st.pct!=null||st.t!=null)setPlaying(false);
+ if(st.peel!=null||st.ghost!=null||st.pmode){if(st.peel!=null)peel=Math.max(0,Math.min(2,+st.peel));if(st.ghost!=null)ghost=st.ghost==='1';if(st.pmode){pickMode=st.pmode;sel.clear();for(const k of st.pick)if(MUS[k])sel.add(k);}applyVis();}
+ _teachKey='';updateTeach(true);}finally{_applying=false;}}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._h);toast._h=setTimeout(()=>t.style.display='none',2200);}
+function wireV6(){document.getElementById('grp').onchange=e=>{curKm=null;markKm();setGroup(e.target.value);pushHash();};
+ document.getElementById('modeBtn').onclick=()=>{setMode(!simple);pushHash();};document.getElementById('tBack').onclick=()=>{setMode(false);pushHash();};
+ document.getElementById('linkClose').onclick=()=>{document.getElementById('linkbox').style.display='none';};
+ document.getElementById('linkBtn').onclick=()=>{pushHash();const url=pageUrl()+'#'+buildToken();const fail=()=>{const b=document.getElementById('linkbox');b.style.display='block';const i=document.getElementById('linkInput');i.value=url;i.focus();i.select();};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>toast('링크를 복사했습니다 · 열면 지금 이 순간·근육군·시점으로 시작합니다'),fail);}else fail();};
+ addEventListener('hashchange',()=>{if(location.hash===_ourHash)return;applyState(parseState());});}
+// ---------- v9: muscle picker + layer peeling ----------
+const DEPTH={glmax:1,tfl:1,sart:1,recfem:1,vaslat:1,vasmed:1,grac:1,addlong:1,bflh:1,semiten:1,gasmed:1,gaslat:1,tibant:1,perlong:1,edl:1,achilles:1,
+ glmed:2,bfsh:2,semimem:2,vasint:2,addbrev:2,addmag:2,soleus:2,perbrev:2,ehl:2,glmin:3,iliacus:3,psoas:3,piri:3,tibpost:3,fdl:3,fhl:3,
+ trap_up:1,trap_mid:1,trap_low:1,lat_dorsi:1,scm:1,rect_abd:1,ext_obl:1,linea_alba:1,ing_lig:1,delt_ant:1,delt_mid:1,delt_post:1,pec_maj_clav:1,pec_maj_stern:1,pec_maj_abd:1,biceps_long:1,biceps_short:1,triceps_long:1,triceps_lat:1,brachiorad:1,anconeus:1,fcr:1,palm_long:1,ecrl:1,ed:1,edm:1,it_band:1,abd_hal:1,fdb:1,abd_dm_foot:1,edb:1,ehb:1,
+ rhomb_maj:2,rhomb_min:2,lev_scap:2,serr_post_sup:2,serr_post_inf:2,splen_cap:2,splen_cerv:2,iliocost_lum:2,longissimus:2,spinalis:2,int_obl:2,pec_min:2,serr_ant:2,supraspin:2,infraspin:2,teres_maj:2,teres_min:2,triceps_med:2,brachialis:2,coracobr:2,ecrb:2,apl:2,epb:2,epl:2,pectineus:2,plantaris:2,fdmb_foot:2,
+ semispinalis_th:3,multifidus:3,quad_lumb:3,intercost_ext:3,trans_abd:3,subscap:3,supinator:3,fdp:3,fpl:3,ei:3,pron_quad:3,quad_fem:3,popliteus:3,dors_int_foot:3};
+const DEPTH_KO=['','겉층','중간층','깊은층'];
+const LEG_EN={addbrev:'adductor brevis',addlong:'adductor longus',addmag:'adductor magnus',bflh:'biceps femoris long head',bfsh:'biceps femoris short head',edl:'extensor digitorum longus',ehl:'extensor hallucis longus',fdl:'flexor digitorum longus',fhl:'flexor hallucis longus',gaslat:'gastrocnemius lateral head',gasmed:'gastrocnemius medial head',glmax:'gluteus maximus',glmed:'gluteus medius',glmin:'gluteus minimus',grac:'gracilis',iliacus:'iliacus',perbrev:'peroneus brevis',perlong:'peroneus longus',piri:'piriformis',psoas:'psoas major',recfem:'rectus femoris',sart:'sartorius',semimem:'semimembranosus',semiten:'semitendinosus',soleus:'soleus',tfl:'tensor fasciae latae',tibant:'tibialis anterior',tibpost:'tibialis posterior',vasint:'vastus intermedius',vaslat:'vastus lateralis',vasmed:'vastus medialis',achilles:'Achilles tendon'};
+const REGIONS=[['엉덩이·골반',['glmax','glmed','glmin','piri','tfl','iliacus','psoas','quad_fem']],['허벅지 앞',['recfem','vaslat','vasmed','vasint','sart']],['허벅지 안쪽',['addlong','addbrev','addmag','grac','pectineus']],['허벅지 뒤',['bflh','bfsh','semimem','semiten','popliteus','it_band']],['종아리 뒤',['gasmed','gaslat','soleus','plantaris','tibpost','fdl','fhl','achilles']],['정강이 앞·바깥',['tibant','edl','ehl','perlong','perbrev']],['발',['edb','ehb','abd_hal','fdb','abd_dm_foot','fdmb_foot','dors_int_foot']],['허리·등',['trap_up','trap_mid','trap_low','lat_dorsi','rhomb_maj','rhomb_min','lev_scap','splen_cap','splen_cerv','serr_post_sup','serr_post_inf','iliocost_lum','longissimus','spinalis','semispinalis_th','multifidus','quad_lumb']],['배·가슴',['rect_abd','ext_obl','int_obl','trans_abd','linea_alba','ing_lig','pec_maj_clav','pec_maj_stern','pec_maj_abd','pec_min','serr_ant','intercost_ext','scm']],['어깨·위팔',['delt_ant','delt_mid','delt_post','supraspin','infraspin','teres_maj','teres_min','subscap','biceps_long','biceps_short','coracobr','brachialis','triceps_long','triceps_lat','triceps_med']],['아래팔',['brachiorad','anconeus','supinator','pron_quad','fcr','palm_long','fdp','fpl','ecrl','ecrb','ed','edm','ei','apl','epb','epl']]];
+const collapseBase=b=>b.replace(/^addmag(Prox|Mid|Dist|Isch)$/,'addmag').replace(/^(glmax|glmed|glmin)[123]$/,'$1');
+const MUS={};function regMus(key,base,side,ko,en,kind){if(!MUS[key])MUS[key]={key,base,side,ko,en,depth:DEPTH[base]||1,kind};return MUS[key];}
+if(MMd)for(const me of MMd.meshes){const b=baseName(me.name);regMus(me.name,b,me.side||(me.name.endsWith('_l')?'l':'r'),KO[b]||b,LEG_EN[b]||b,'leg');}
+for(const mo of musObjs){const b=collapseBase(baseName(mo.name));mo.key=b+'_'+mo.side;regMus(mo.key,b,mo.side,KO[b]||b,LEG_EN[b]||b,'leg');}
+if(MSd)for(const me of MSd.meshes){const b=baseName(me.name);regMus(me.name,b,me.side||'',me.ko||b,me.en||b,'skin');}
+let peel=0,ghost=false,pickMode='none';const sel=new Set();
+function layerKo(key){const M=MUS[key];return DEPTH_KO[M?M.depth:1];}
+function visOf(key){const M=MUS[key];const d=M?M.depth:1;const inS=sel.has(key);let v;if(pickMode==='iso'&&sel.size)v=inS?1:0;else{v=d>peel?1:0;if(pickMode==='hide'&&inS)v=0;}return (v===0&&ghost)?2:v;}
+function applyVis(){
+ if(MMd){const {meshes,mVis,mGh,mGeo}=MMd;for(const me of meshes){const v=visOf(me.name);mVis.fill(v===0?0:1,me.vOff,me.vOff+me.nV);mGh.fill(v===2?1:0,me.vOff,me.vOff+me.nV);}mGeo.attributes.aGh.needsUpdate=true;}
+ for(const mo of musObjs){const v=visOf(mo.key);mo.vis=v;vGh.fill(v===2?1:0,mo.idx*VPM,(mo.idx+1)*VPM);}volGeo.attributes.aGh.needsUpdate=true;
+ if(MSd){const {meshes,sVis,sGh,sGeo}=MSd;for(const me of meshes){const v=visOf(me.name);me._vis=v;sVis.fill(v===0?0:1,me.vOff,me.vOff+me.nV);sGh.fill(v===2?1:0,me.vOff,me.vOff+me.nV);}sGeo.attributes.aGh.needsUpdate=true;}
+ updatePickUI();_teachKey='';setTime(tcur);if(simple)updateTeach(true);}
+function musKo(k){const M=MUS[k];if(!M)return k;return (M.side==='l'?'왼쪽 ':M.side==='r'?'오른쪽 ':'')+M.ko;}
+function pickSummary(){const p=[];if(peel)p.push(peel===1?'겉층 벗김':'겉층·중간층 벗김(깊은층만)');if(pickMode!=='none'&&sel.size){const ns=[...sel].map(musKo);p.push((pickMode==='iso'?'고른 것만 보기: ':'숨김: ')+(ns.length>8?ns.slice(0,8).join(', ')+` 외 ${ns.length-8}개`:ns.join(', ')));}if(ghost&&(peel||(pickMode!=='none'&&sel.size)))p.push('벗긴 근육은 반투명');return p.join(' · ');}
+function keysOf(base,side){return Object.values(MUS).filter(m=>m.base===base&&(side==='both'||m.side===side||m.side==='')).map(m=>m.key);}
+function chipClick(base){const side=document.getElementById('pickSide').value;const ks=keysOf(base,side);if(!ks.length)return;const all=ks.every(k=>sel.has(k));ks.forEach(k=>all?sel.delete(k):sel.add(k));if(pickMode==='none'&&sel.size)pickMode='iso';if(!sel.size&&pickMode==='iso')pickMode='none';applyVis();pushHash();}
+function buildPickUI(){const list=document.getElementById('pickList');const have=new Set(Object.values(MUS).map(m=>m.base));const used=new Set();let h='';
+ const chip=b=>{const ms=Object.values(MUS).filter(m=>m.base===b);const m=ms[0];const d=m.depth;return `<button class="chip d${d}" data-base="${b}" data-s="${(m.ko+' '+m.en+' '+b).toLowerCase()}" title="${m.en} · ${DEPTH_KO[d]}${m.kind==='skin'?' · 활성도 자료 없음(모양만 따라감)':''}">${m.ko}<i>${DEPTH_KO[d][0]}</i></button>`;};
+ for(const [rn,bs] of REGIONS){const ok=bs.filter(b=>have.has(b));if(!ok.length)continue;ok.forEach(b=>used.add(b));h+=`<h4>${rn}</h4><div class="chips">${ok.map(chip).join('')}</div>`;}
+ const rest=[...have].filter(b=>!used.has(b)).sort();if(rest.length)h+=`<h4>기타</h4><div class="chips">${rest.map(chip).join('')}</div>`;
+ list.innerHTML=h;list.querySelectorAll('.chip').forEach(c=>c.onclick=()=>chipClick(c.dataset.base));updatePickUI();}
+function updatePickUI(){document.querySelectorAll('[data-peel]').forEach(b=>b.classList.toggle('on',+b.dataset.peel===peel));document.querySelectorAll('[data-pmode]').forEach(b=>b.classList.toggle('on',b.dataset.pmode===pickMode&&sel.size>0));
+ const g=document.getElementById('ckGhost');if(g)g.checked=ghost;const sum=document.getElementById('pickSum');if(sum){const s=pickSummary();sum.textContent=s||'모든 근육 표시 중 · 목록에서 근육을 누르면 그 근육만 보입니다(양쪽/한쪽 선택 가능). 벗기기 단추는 겉층→중간층 순서로 근육을 걷어 냅니다.';}
+ document.querySelectorAll('#pickList .chip').forEach(c=>{const ks=keysOf(c.dataset.base,'both');const n=ks.filter(k=>sel.has(k)).length;c.classList.toggle('on',n>0);const i=c.querySelector('i');const M=MUS[ks[0]];if(i&&M)i.textContent=n>0&&n<ks.length?(sel.has(M.base+'_r')?'R':'L'):DEPTH_KO[M.depth][0];});}
+function pickAt(e){const m=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(m,cam);const hits=[];
+ if(meshMesh&&meshMesh.visible)for(const h of ray.intersectObject(meshMesh,false)){const mo=MMd.LN[MMd.LID[h.face.a]].mo;if(mo)hits.push({d:h.distance,gh:MMd.mGh[h.face.a]>0.5,key:mo.key});}
+ if(skinMesh&&skinMesh.visible)for(const h of ray.intersectObject(skinMesh,false)){const v=h.face.a,me=MSd.meshes.find(x=>v>=x.vOff&&v<x.vOff+x.nV);if(me)hits.push({d:h.distance,gh:MSd.sGh[v]>0.5,key:me.name});}
+ if(volMesh.visible)for(const h of ray.intersectObject(volMesh,false)){const mo=musObjs[Math.floor(h.face.a/VPM)];hits.push({d:h.distance,gh:vGh[h.face.a]>0.5,key:mo.key});}
+ if(lineGroup.visible){const h=ray.intersectObjects(lineGroup.children,false)[0];if(h)hits.push({d:h.distance,gh:false,key:musObjs[h.object.userData.m].key});}
+ hits.sort((a,b)=>a.d-b.d);return hits.find(x=>!x.gh)||hits[0]||null;}
+function clickPick(e){const p=pickAt(e);if(!p||!MUS[p.key])return;const M=MUS[p.key];let added;if(sel.has(p.key)){sel.delete(p.key);added=false;if(!sel.size&&pickMode==='iso')pickMode='none';}else{sel.add(p.key);added=true;if(pickMode==='none')pickMode='iso';}
+ applyVis();pushHash();const pk=document.getElementById('pick');if(pk.style.display!=='block')pk.style.display='block';
+ toast(added?`${musKo(p.key)} 선택 (${DEPTH_KO[M.depth]}) · ${pickMode==='iso'?'고른 근육만 보는 중':'숨김 목록에 추가'} · 다시 클릭하면 해제, 패널의 '선택 지우기'로 복귀`:`${musKo(p.key)} 선택 해제`);}
+function wireV9(){const pk=document.getElementById('pick');document.getElementById('pickBtn').onclick=()=>{pk.style.display=pk.style.display==='block'?'none':'block';};document.getElementById('pickClose').onclick=()=>pk.style.display='none';
+ document.querySelectorAll('[data-peel]').forEach(b=>b.onclick=()=>{peel=+b.dataset.peel;applyVis();pushHash();});
+ document.querySelectorAll('[data-pmode]').forEach(b=>b.onclick=()=>{pickMode=(pickMode===b.dataset.pmode)?'none':b.dataset.pmode;applyVis();pushHash();if(!sel.size)toast('먼저 목록이나 3D 화면에서 근육을 고르세요');});
+ document.getElementById('pickClear').onclick=()=>{sel.clear();pickMode='none';applyVis();pushHash();};
+ document.getElementById('ckGhost').onchange=e=>{ghost=e.target.checked;applyVis();pushHash();};
+ document.getElementById('pickSearch').oninput=e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#pickList .chip').forEach(c=>c.style.display=(!q||c.dataset.s.includes(q))?'':'none');document.querySelectorAll('#pickList h4').forEach(hd=>{const ch=hd.nextElementSibling;hd.style.display=[...ch.children].some(c=>c.style.display!=='none')?'':'none';});};}
+// line style (thin cylinders) for comparison
+const segGeo=new THREE.CylinderGeometry(1,1,1,7,1);segGeo.translate(0,0.5,0);const lineGroup=new THREE.Group();lineGroup.visible=false;sc.add(lineGroup);
+const lineSegs=musObjs.map(mo=>{const mat=new THREE.MeshStandardMaterial({color:0xb94a48,roughness:0.5});const segs=[];for(let i=0;i<NA;i++){const s=new THREE.Mesh(segGeo,mat);s.userData.m=mo.idx;lineGroup.add(s);segs.push(s);}return {mat,segs};});
+const COS=[],SIN=[];for(let j=0;j<=NR;j++){COS.push(Math.cos(2*Math.PI*j/NR));SIN.push(Math.sin(2*Math.PI*j/NR));}
+// skeleton axes for bone-hugging cross sections
+const axisPairs=[['femur_r','tibia_r'],['tibia_r','talus_r'],['calcn_r','toes_r'],['femur_l','tibia_l'],['tibia_l','talus_l'],['calcn_l','toes_l'],['femur_r','femur_l'],['pelvis','torso']].filter(p=>bodyGroups[p[0]]&&bodyGroups[p[1]]);
+const axisSegs=axisPairs.map(()=>({a:new THREE.Vector3(),b:new THREE.Vector3()}));const torsoTop=new THREE.Vector3();
+const _ab=new THREE.Vector3(),_ap=new THREE.Vector3(),_cl=new THREE.Vector3(),_best=new THREE.Vector3();
+function radialAt(p,out){let bd=1e9;for(const sg of axisSegs){_ab.subVectors(sg.b,sg.a);_ap.subVectors(p,sg.a);const l2=_ab.lengthSq();let u=l2>1e-9?_ap.dot(_ab)/l2:0;u=Math.max(0,Math.min(1,u));_cl.copy(sg.a).addScaledVector(_ab,u);const d=_cl.distanceToSquared(p);if(d<bd){bd=d;_best.copy(_cl);}}
+ out.subVectors(p,_best);return out.lengthSq()>1e-8;}
+let thickScale=1,cordMode=false;const _rad=new THREE.Vector3(),_nv=new THREE.Vector3(),_tmp=new THREE.Vector3(),_mi=new THREE.Vector3();
+function updateTube(mo,fi,u){const P=mo.P,Tn=mo.Tn,Mn=mo.Mn,Bn=mo.Bn,S=mo.S,R=mo.R,W=mo.W,base=mo.idx*VPM,res=mo.res;const o0=fi*(NA+1)*3,o1=Math.min(N-1,fi+1)*(NA+1)*3;
+ for(let i=0;i<=NA;i++){const k=i*3;P[i].set(res[o0+k]*(1-u)+res[o1+k]*u,res[o0+k+1]*(1-u)+res[o1+k+1]*u,res[o0+k+2]*(1-u)+res[o1+k+2]*u);}
+ let L=0;S[0]=0;for(let i=1;i<=NA;i++){L+=P[i].distanceTo(P[i-1]);S[i]=L;}if(L<1e-6)L=1e-6;
+ for(let i=0;i<=NA;i++)Tn[i].subVectors(P[Math.min(i+1,NA)],P[Math.max(i-1,0)]).normalize();
+ // minor axis (toward/away from bone) per sample: radial from skeleton axes, made perpendicular to tangent, smoothed along the path
+ for(let i=0;i<=NA;i++){if(!radialAt(P[i],_mi)){_mi.copy(i>0?Mn[i-1]:new THREE.Vector3(0,0,1));}_mi.addScaledVector(Tn[i],-Tn[i].dot(_mi));if(_mi.lengthSq()<1e-10)_mi.crossVectors(Tn[i],new THREE.Vector3(0,1,0));_mi.normalize();
+  if(i>0){if(_mi.dot(Mn[i-1])<0)_mi.negate();_mi.lerp(Mn[i-1],0.5).addScaledVector(Tn[i],-Tn[i].dot(_mi)).normalize();}Mn[i].copy(_mi);Bn[i].crossVectors(Tn[i],Mn[i]).normalize();}
+ const a=mo.disp==null?0:Math.max(0,Math.min(1,mo.disp));
+ const bellyFrac=Math.max(0.3,Math.min(0.92,1-mo.Lts/L)),tend=1-bellyFrac,sp=tend*(1-mo.fd),sd=tend*mo.fd,Lb=bellyFrac*L;
+ const r0=Math.min(0.05,Lb*ASPECT,Math.sqrt(mo.V/(Math.PI*Lb*bellyC)))*(1+0.12*a)*thickScale,rt=Math.max(0.0022,0.14*r0);
+ for(let i=0;i<=NA;i++){const s=S[i]/L;let w=0;if(s>sp&&s<1-sd){const uu=(s-sp)/bellyFrac;w=Math.pow(Math.sin(Math.PI*uu),PW);}let r=rt+(r0-rt)*w;if(cordMode){r=0.0028*thickScale;w=0;}if(i===0||i===NA)r*=0.35;R[i]=r;W[i]=w;}
+ const e=Math.sqrt(ELL);
+ for(let i=0;i<=NA;i++){const i0=Math.max(i-1,0),i1=Math.min(i+1,NA);const drds=(R[i1]-R[i0])/Math.max(1e-6,S[i1]-S[i0]);const rmaj=R[i]*e,rmin=R[i]/e;const off=rmin*0.45*W[i];
+  for(let j=0;j<=NR;j++){const k=base+i*(NR+1)+j;const cx=COS[j],sy=SIN[j];
+   vPos[k*3]=P[i].x+Mn[i].x*(off+sy*rmin)+Bn[i].x*cx*rmaj;vPos[k*3+1]=P[i].y+Mn[i].y*(off+sy*rmin)+Bn[i].y*cx*rmaj;vPos[k*3+2]=P[i].z+Mn[i].z*(off+sy*rmin)+Bn[i].z*cx*rmaj;
+   _nv.set(Bn[i].x*cx/rmaj+Mn[i].x*sy/rmin,Bn[i].y*cx/rmaj+Mn[i].y*sy/rmin,Bn[i].z*cx/rmaj+Mn[i].z*sy/rmin).normalize().addScaledVector(Tn[i],-drds).normalize();vNor[k*3]=_nv.x;vNor[k*3+1]=_nv.y;vNor[k*3+2]=_nv.z;
+   vBelly[k]=W[i];vAct[k]=mo.disp==null?-1:mo.disp;}}
+ if(mo.vis===0){for(let k=base;k<base+VPM;k++){vPos[k*3]=0;vPos[k*3+1]=-9;vPos[k*3+2]=0;}}}
+function updateLine(mo,ls){const P=mo.P;const up=new THREE.Vector3(0,1,0),d=new THREE.Vector3(),q=new THREE.Quaternion();
+ for(let i=0;i<NA;i++){const s=ls.segs[i];d.subVectors(P[i+1],P[i]);const len=d.length();d.normalize();q.setFromUnitVectors(up,d);s.position.copy(P[i]);s.quaternion.copy(q);s.scale.set(0.004,len,0.004);}
+ const lv=mo.vis!==0;for(const s of ls.segs)s.visible=lv;ls.mat.transparent=mo.vis===2;ls.mat.opacity=mo.vis===2?0.3:1;
+ if(mo.hi===false)ls.mat.color.setHex(0xd9d4d0);else if(mo.disp==null)ls.mat.color.setHex(0x9a8a88);else ls.mat.color.copy(c0).lerp(c1,Math.max(0,Math.min(1,mo.disp)));}
+const c0=new THREE.Color(0x6e1a1a),c1=new THREE.Color(0xff9f2e);
+// ---------- EMG mapping ----------
+const EMGMAP={glmax1:'GMAX',glmax2:'GMAX',glmax3:'GMAX',glmed1:'GMED',glmed2:'GMED',glmed3:'GMED',recfem:'RF',vaslat:'VL',vasmed:'VM',vasint:'VL+VM',bflh:'BF',semimem:'MH',semiten:'MH',gasmed:'GAS',gaslat:'GAS',soleus:'SOL',tibant:'TA'};
+const emg=motion.emg;const hasEMG=!!emg;if(hasEMG&&emg.channels&&emg.channels.GASLAT){EMGMAP.gaslat='GASLAT';EMGMAP.gasmed='GASMED';}
+if(hasEMG&&emg.channels){const C=emg.channels;if(!C.GAS){if(C.GASMED)EMGMAP.gasmed='GASMED';if(C.GASLAT)EMGMAP.gaslat='GASLAT';}if(!C.MH){if(C.ST)EMGMAP.semiten='ST';delete EMGMAP.semimem;}if(C.GRAC)EMGMAP.grac='GRAC';
+ for(const b of Object.keys(EMGMAP)){const ch=EMGMAP[b];if(ch==='VL+VM'){if(!(C.VL&&C.VM))delete EMGMAP[b];}else if(!C[ch])delete EMGMAP[b];}}
+function emgVal(ch,t){if(!hasEMG)return null;if(ch==='VL+VM')return 0.5*(emgVal('VL',t)+emgVal('VM',t));const arr=emg.channels[ch];if(!arr)return null;return sample(arr,t);}
+function emgFor(mo,t){const base=mo.name.replace(/_[rl]$/,'');const ch=EMGMAP[base];if(!ch)return null;let tt=t;if(mo.side==='l'){tt=t-period/2;if(tt<T0)tt+=period;if(tt>T1)tt-=period;}return emgVal(ch,tt);}
+// ---------- camera ----------
+const target=new THREE.Vector3(0,0.85,0);let sph={r:3.6,theta:0.6,phi:1.25};
+function applyCam(){cam.position.set(target.x+sph.r*Math.sin(sph.phi)*Math.sin(sph.theta),target.y+sph.r*Math.cos(sph.phi),target.z+sph.r*Math.sin(sph.phi)*Math.cos(sph.theta));cam.lookAt(target);}
+const views={side:{theta:0,phi:1.45,r:3.6},front:{theta:Math.PI/2,phi:1.45,r:3.6},back:{theta:-Math.PI/2,phi:1.45,r:3.6},iso:{theta:0.6,phi:1.25,r:3.6}};
+let drag=null,follow=true;const followOff=new THREE.Vector3(0,0,0);
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now(),b:e.button,sh:e.shiftKey};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&d.b===0&&!d.sh&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6&&performance.now()-d.t0<1500)clickPick(e);});canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointermove',e=>{if(!drag){hover(e);return;}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+ if(drag.b===2||drag.sh){const s=sph.r*0.0012;const right=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1);followOff.addScaledVector(right,-dx*s).addScaledVector(up,dy*s);if(!follow)target.addScaledVector(right,-dx*s).addScaledVector(up,dy*s);}
+ else{sph.theta-=dx*0.006;sph.phi=Math.max(0.05,Math.min(Math.PI-0.05,sph.phi-dy*0.006));}applyCam();});
+canvas.addEventListener('wheel',e=>{e.preventDefault();sph.r=Math.max(0.5,Math.min(14,sph.r*Math.exp(e.deltaY*0.001)));applyCam();},{passive:false});
+function setView(v){if(!views[v])return;Object.assign(sph,views[v]);followOff.set(0,0,0);applyCam();document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view===v));}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}addEventListener('resize',resize);resize();
+// ---------- playback ----------
+let range=[T0,Math.min(T1,T0+period)];let tcur=range[0],playing=true,speed=1,lastTs=null,src='cmc',musStyle=MM?'mesh':'vol';
+function sample(arr,t){const f=(t-T0)/dt;let i=Math.floor(f);if(i<0)return arr[0];if(i>=N-1)return arr[N-1];const a=arr[i],b=arr[i+1];if(a==null||b==null)return a==null?b:a;return a+(b-a)*(f-i);}
+function sampleVec(arr,t){const f=(t-T0)/dt;let i=Math.max(0,Math.min(N-2,Math.floor(f)));const u=Math.max(0,Math.min(1,f-i));const a=arr[i],b=arr[i+1];if(!a||!b)return a||b;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];}
+const PH=(META.phases&&META.phases.length)?META.phases.map(p=>[p.abbr,p.ko,p.start,p.end]):[['IC','초기 접지',0,2],['LR','하중 반응',2,12],['MSt','중간 입각',12,31],['TSt','말기 입각',31,50],['PSw','전 유각',50,62],['ISw','초기 유각',62,75],['MSw','중간 유각',75,87],['TSw','말기 유각',87,100]];
+function gaitPct(t){let p=((t-RFS1)/period)%1;if(p<0)p+=1;return p*100;}
+function phaseOf(p){return PH.find(x=>p>=x[2]&&p<=x[3])||PH[PH.length-1];}
+// ---------- v8: synthetic upper body toggle
+const BF=motion.bodies_fixed||null;let useSynth=true;function bodySrc(b){return (!useSynth&&BF&&BF[b])?BF[b]:motion.bodies[b];}
+const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
+function setTime(t){tcur=t;const f=(t-T0)/dt;const fi=Math.max(0,Math.min(N-2,Math.floor(f)));const u=Math.max(0,Math.min(1,f-fi));
+ for(const b of bodyNames){const g=bodyGroups[b];if(!g)continue;const SB=bodySrc(b),A=SB[fi],B=SB[fi+1];_qa.set(A[0],A[1],A[2],A[3]);_qb.set(B[0],B[1],B[2],B[3]);g.quaternion.slerpQuaternions(_qa,_qb,u);g.position.set(A[4]+(B[4]-A[4])*u,A[5]+(B[5]-A[5])*u,A[6]+(B[6]-A[6])*u);}
+ axisPairs.forEach((p,i)=>{axisSegs[i].a.copy(bodyGroups[p[0]].position);axisSegs[i].b.copy(bodyGroups[p[1]].position);});
+ if(bodyGroups.torso){const sg=axisSegs[axisPairs.findIndex(p=>p[1]==='torso')];if(sg){torsoTop.set(0,0.45,0).applyQuaternion(bodyGroups.torso.quaternion).add(bodyGroups.torso.position);sg.b.copy(torsoTop);}}
+ cordMode=(musStyle==='mesh');
+ for(const mo of musObjs){const a=motion.activation[mo.name];mo.act=a?sample(a,t):null;mo.emg=emgFor(mo,t);mo.so=(SOA&&SOA[mo.name])?sample(SOA[mo.name],t):null;mo.disp=src==='cmc'?mo.act:src==='emg'?mo.emg:src==='so'?mo.so:null;
+  if(musStyle==='vol'||musStyle==='mesh')updateTube(mo,fi,u);else if(musStyle==='line'){updateTube(mo,fi,u);updateLine(mo,lineSegs[mo.idx]);}}
+ if(musStyle==='vol'||musStyle==='mesh'){volGeo.attributes.position.needsUpdate=true;volGeo.attributes.normal.needsUpdate=true;volGeo.attributes.aBelly.needsUpdate=true;volGeo.attributes.aAct.needsUpdate=true;}
+ updateBodyRP();if(musStyle==='mesh'){if(COd)COd.pushed=0;updateMeshMuscles();}updateSkinMuscles();updateSkinAct(t);
+ if(mkGroup.visible)scene.markers.forEach((n,i)=>{const p=sampleVec(motion.model_markers[n],t);mkMeshes[i].position.set(p[0],p[1],p[2]);});
+ if(expGroup.visible)expNames.forEach((n,i)=>{const p=sampleVec(motion.exp_markers[n],t);if(p){expMeshes[i].visible=true;expMeshes[i].position.set(p[0],p[1],p[2]);}else expMeshes[i].visible=false;});
+ for(const [side,arrow] of [['r',grfR],['l',grfL]]){const F=sampleVec(motion.grf[side].F,t),P=sampleVec(motion.grf[side].P,t);if(!F||F[1]<15){arrow.visible=false;continue;}arrow.visible=document.getElementById('ckGrf').checked;const mag=Math.hypot(F[0],F[1],F[2]);
+  arrow.position.set(P[0],STAIRS?P[1]:0,P[2]);arrow.setDirection(new THREE.Vector3(F[0],F[1],F[2]).normalize());arrow.setLength(mag/BW*0.6,0.06,0.03);}
+ // follow camera + shadow light
+ if(follow&&bodyGroups.pelvis){target.set(bodyGroups.pelvis.position.x,STAIRS?bodyGroups.pelvis.position.y-0.12:0.85,bodyGroups.pelvis.position.z).add(followOff);applyCam();}
+ dl.position.set(target.x+2.5,target.y+4.5,target.z+3);dl.target.position.copy(target);dl.target.updateMatrixWorld();
+ const pct=gaitPct(t),ph=phaseOf(pct);
+ document.getElementById('readout').textContent=t.toFixed(3)+' s · 오른발 '+pct.toFixed(0)+'% · '+ph[0]+' '+ph[1];
+ document.getElementById('slider').value=((t-range[0])/(range[1]-range[0])).toFixed(4);
+ if(curKm){let d=Math.abs(pct-curKm.pct);d=Math.min(d,100-d);if(d>6){curKm=null;markKm();_teachKey='';}}
+ if(simple)updateTeach();else updateSide(t);}
+function updateSide(t){let vals=musObjs.filter(m=>m.disp!=null&&m.vis!==0).map(m=>({name:m.name,disp:m.disp}));if(SKA&&MSd&&(src==='so'||src==='cmc')){for(const me of MSd.meshes){const a=SKA[me.name];if(!a||SKN[me.name]||me._vis===0)continue;vals.push({name:me.name,disp:sample(a,t),ko:(me.side==='l'?'왼쪽 ':me.side==='r'?'오른쪽 ':'')+me.ko+' (SO)'});}}vals=vals.sort((a,b)=>b.disp-a.disp).slice(0,8);
+ document.getElementById('topTitle').textContent=src==='cmc'?'CMC 활성도 상위 근육'+(SKA?' (체간은 SO)':''):src==='emg'?'EMG 상위 근육 (정규화)':src==='so'?'SO 활성도 상위 근육 (다리+체간)':'활성도 표시 안 함';
+ document.getElementById('top').innerHTML=vals.map(m=>`<div class="mrow"><span class="n" title="${m.name}">${m.ko||koName(m.name)}</span><span class="bar ${src==='emg'?'emg':''}"><i style="width:${(m.disp*100).toFixed(0)}%"></i></span><span class="v">${m.disp.toFixed(2)}</span></div>`).join('');
+ if(hasEMG){const rows=Object.keys(emg.channels).map(ch=>[ch,Object.keys(EMGMAP).filter(b=>EMGMAP[b]===ch).map(b=>b+'_r')]).filter(r=>r[1].length);
+  let h='<span class="h">근육</span><span class="h">EMG</span><span class="h">CMC</span>';
+  for(const [ch,ms] of rows){const e=emgVal(ch,t);const cs=ms.map(n=>motion.activation[n]?sample(motion.activation[n],t):null).filter(x=>x!=null);const c=cs.length?cs.reduce((a,b)=>a+b,0)/cs.length:null;
+   h+=`<span>${ch}</span><span class="b e"><i style="width:${e==null?0:(e*100).toFixed(0)}%"></i></span><span class="b c"><i style="width:${c==null?0:(c*100).toFixed(0)}%"></i></span>`;}
+  document.getElementById('cmp').innerHTML=h;}
+ const q=(b)=>bodyGroups[b]?bodyGroups[b].quaternion:null;const deg=x=>(x*180/Math.PI).toFixed(1);
+ // joint angles from relative quaternions (flexion about z)
+ function flex(parent,child){const qp=q(parent),qc=q(child);if(!qp||!qc)return '–';const rel=qp.clone().invert().multiply(qc);const e=new THREE.Euler().setFromQuaternion(rel,'ZXY');return deg(e.z);}
+ const rows=[['고관절 굴곡','pelvis','femur_r','femur_l',1],['무릎 굴곡','femur_r','tibia_r','tibia_l',-1],['발목 배측굴곡','tibia_r','talus_r','talus_l',1]];
+ document.getElementById('ang').innerHTML='<tr><td></td><td class="num">R</td><td class="num">L</td></tr>'+rows.map(r=>{const a=flex(r[1],r[2]),b=flex(r[1].replace('_r','_l'),r[3]);return `<tr><td>${r[0]}</td><td class="num">${a==='–'?a:(a*r[4]).toFixed(1)}</td><td class="num">${b==='–'?b:(b*r[4]).toFixed(1)}</td></tr>`;}).join('');}
+function buildPhases(){const el=document.getElementById('phases');el.innerHTML='';const span=range[1]-range[0];const HS=[RFS1-period,RFS1,RFS2,RFS2+period];const TOs=(EV.r_TO||[]).slice();
+ for(const hs of HS){let to=TOs.find(x=>x>hs&&x<hs+period);if(to==null)to=hs+(META.stance_frac||0.62)*period;const a=Math.max(range[0],hs),b=Math.min(range[1],to);if(b<=a)continue;
+  const d=document.createElement('div');d.style.left=((a-range[0])/span*100)+'%';d.style.width=((b-a)/span*100)+'%';el.appendChild(d);const s=document.createElement('span');s.textContent='R 입각';s.style.left=((a-range[0])/span*100)+'%';el.appendChild(s);}}
+function setRange(mode){range=mode==='cycle'?[T0,Math.min(T1,T0+period)]:[T0,T1];if(tcur<range[0]||tcur>range[1])tcur=range[0];buildPhases();}
+document.getElementById('loop').onchange=e=>setRange(e.target.value);document.getElementById('speed').onchange=e=>speed=+e.target.value;
+const playBtn=document.getElementById('play');function setPlaying(v){playing=!!v;playBtn.textContent=playing?'❚❚':'▶';}playBtn.onclick=()=>setPlaying(!playing);
+document.getElementById('slider').oninput=e=>{setPlaying(false);setTime(range[0]+(+e.target.value)*(range[1]-range[0]));};
+document.getElementById('ckBone').onchange=e=>boneGroup.visible=e.target.checked;
+document.getElementById('ckMk').onchange=e=>{mkGroup.visible=e.target.checked;setTime(tcur);};
+document.getElementById('ckExp').onchange=e=>{expGroup.visible=e.target.checked;setTime(tcur);};
+document.getElementById('ckGrf').onchange=()=>setTime(tcur);if(BF){const lu=document.getElementById('lblUpper'),cu=document.getElementById('ckUpper');lu.style.display='';cu.onchange=()=>{useSynth=cu.checked;setTime(tcur);};}document.getElementById('ckFollow').onchange=e=>{follow=e.target.checked;followOff.set(0,0,0);};
+function applyStyle(){volMesh.visible=(musStyle==='vol'||musStyle==='mesh');if(meshMesh)meshMesh.visible=(musStyle==='mesh');lineGroup.visible=(musStyle==='line');if(skinMesh)skinMesh.visible=(musStyle==='vol'||musStyle==='mesh')&&document.getElementById('ckTrunk').checked;}
+document.getElementById('ckTrunk').onchange=()=>{applyStyle();setTime(tcur);};if(!MSd)document.getElementById('ckTrunk').parentElement.style.display='none';
+document.getElementById('ckCol').onchange=e=>{if(COd)COd.on=e.target.checked;setTime(tcur);};if(!COd)document.getElementById('ckCol').parentElement.style.display='none';
+document.getElementById('musStyle').onchange=e=>{musStyle=e.target.value;applyStyle();setTime(tcur);};
+if(!MM)document.getElementById('musStyle').querySelector('[value=mesh]').disabled=true;document.getElementById('musStyle').value=musStyle;applyStyle();
+document.getElementById('thick').oninput=e=>{thickScale=+e.target.value;setTime(tcur);};
+function trunkNoteText(){if(!SKA)return '· 체간·상지·발 근육은 회갈색(활성도 데이터 없음)';return (src==='cmc'||src==='so')?'· 체간(허리·배) 근육 색 = 정적 최적화 SO 추정(모델) · 팔·발 근육은 회갈색(자료 없음)':'· 체간·팔·발 근육은 회갈색(이 소스에는 자료 없음)';}
+document.getElementById('src').onchange=e=>{src=e.target.value;document.getElementById('srcName').textContent=src==='cmc'?'CMC 활성도':src==='emg'?'EMG 포락선':src==='so'?'SO 활성도 (정적 최적화)':'없음';document.getElementById('legendNote').textContent=src==='emg'?'· EMG 없는 근육은 회갈색 · 왼쪽은 반주기 이동':src==='so'?'· 힘줄은 상아색 · 다리·체간 모두 SO 추정':'· 힘줄은 상아색';document.getElementById('trunkNote').textContent=trunkNoteText();for(const me of (MSd?MSd.meshes:[]))me._a=undefined;setTime(tcur);};
+document.getElementById('colorMode').onchange=e=>{volMat.userData.uMode.value=e.target.value==='osim'?1:0;document.body.classList.toggle('opensim',e.target.value==='osim');setTime(tcur);};
+// hover
+const ray=new THREE.Raycaster();const tip=document.getElementById('tip');let hoverT=0;
+function hover(e){const now=performance.now();if(now-hoverT<60)return;hoverT=now;if(!volMesh.visible&&!lineGroup.visible&&!(meshMesh&&meshMesh.visible)&&!(skinMesh&&skinMesh.visible)){tip.style.display='none';return;}
+ const m=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(m,cam);
+ let hit=null,mo=null,skinHit=(skinMesh&&skinMesh.visible)?ray.intersectObject(skinMesh,false).find(x=>MSd.sGh[x.face.a]<0.5):null;
+ if(meshMesh&&meshMesh.visible){const h=ray.intersectObject(meshMesh,false).find(x=>MMd.mGh[x.face.a]<0.5);if(h&&(!skinHit||h.distance<skinHit.distance)){hit=h;skinHit=null;mo=MMd.LN[MMd.LID[hit.face.a]].mo;}}
+ if(skinHit){const v=skinHit.face.a,me=MSd.meshes.find(m=>v>=m.vOff&&v<m.vOff+m.nV);if(me){tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.innerHTML=simple?`<b>${(me.side==='l'?'왼쪽 ':me.side==='r'?'오른쪽 ':'')+me.ko}</b> <span style="opacity:.7">· ${layerKo(me.name)}</span><br><span style="opacity:.8">${me.tendon?'인대·힘줄':skinActOf(me)!=null?`지금 힘 ${(Math.max(0,Math.min(1,skinActOf(me)))*100).toFixed(0)}% (모델 추정)`:'측정 자료 없음 · 모양만 따라 움직임'}</span>`:`<b>${(me.side==='l'?'왼쪽 ':me.side==='r'?'오른쪽 ':'')+me.ko}</b> <span style="opacity:.7">${me.en} · ${layerKo(me.name)}</span><br><span style="opacity:.8">${me.tendon?'인대·건 (BodyParts3D) · 뼈 움직임을 따라감':skinActOf(me)!=null?`SO 활성도 ${skinActOf(me).toFixed(2)} · 정적 최적화 추정(측정 아님)${SKN[me.name]?' · '+SKN[me.name]:''}`:(SKA?'활성도 자료 없음(모델에 없는 근육) · 뼈 움직임만 따라감':'활성도 데이터 없음 · 모델에 이 근육이 없어 뼈 움직임만 따라감')}</span>`;return;}}
+ if(!hit&&volMesh.visible){hit=ray.intersectObject(volMesh,false).find(x=>vGh[x.face.a]<0.5);if(hit)mo=musObjs[Math.floor(hit.face.a/VPM)];}
+ if(!hit&&lineGroup.visible){hit=ray.intersectObjects(lineGroup.children,false)[0];if(hit)mo=musObjs[hit.object.userData.m];}
+ if(hit&&mo){tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';
+  tip.innerHTML=simple?`<b>${koName(mo.name)}</b> <span style="opacity:.7">· ${layerKo(mo.key)}</span>`+(mo.disp!=null?`<br>지금 힘 ${(Math.max(0,Math.min(1,mo.disp))*100).toFixed(0)}%`:'')+(mo.hi===false?'<br><span style="opacity:.7">(강조에서 제외)</span>':''):`<b>${koName(mo.name)}</b> <span style="opacity:.7">${mo.name} · ${layerKo(mo.key)}</span>`+(mo.act!=null?`<br>CMC 활성도 ${mo.act.toFixed(2)}`:'')+(mo.emg!=null?`<br>EMG 포락선 ${mo.emg.toFixed(2)}`+(mo.side==='l'?' (오른쪽 EMG 반주기 이동)':''):'');}else tip.style.display='none';}
+// ---------- start ----------
+document.getElementById('subline').innerHTML=`${META.subline_prefix||`자유 속도 보행 ${(stride/period).toFixed(2)} m/s`} · 근육 ${nM}개${MSd?` + 체간·상지·발 ${MSd.meshes.filter(m=>!m.tendon).length}개`:''} · 체중 ${motion.mass_kg.toFixed(0)} kg · <a href="${META.card_url||'https://claude.ai/artifact/Wivv31sHkRrzmZKoKXwM7v'}">${META.card_label||'보행 카드로'}</a>`;
+if(MM||MSd)document.getElementById('attrib').style.display='';if(MSd){document.getElementById('trunkNote').style.display='';document.getElementById('trunkNote').textContent=trunkNoteText();}
+if(META.title){document.getElementById('h1t').textContent=META.title;document.title=META.doc_title||META.title;}if(META.cycle_title)document.getElementById('tTitle').textContent=META.cycle_title;if(META.foot_data)document.getElementById('footData').textContent=META.foot_data;if(META.card_url){const fc=document.getElementById('footCard');if(fc){fc.href=META.card_url;fc.textContent=(META.card_label||'보행 카드로').replace(/로$/,'');}}
+if(SKA){document.getElementById('attrib').textContent+=' · 체간 근육 색: 요추·복부 근육 다발(Bruno 2015 · Allaire 2020 척추 모델, ross-wilkinson 저장소 MIT)을 이식해 정적 최적화(SO)로 추정한 활성도 — 측정값 아님';document.getElementById('footTrunk').textContent='몸통(허리·배) 근육 색은 측정값이 아니라 모델 계산(정적 최적화)으로 추정한 값이고, 팔 근육은 자료가 없어 회갈색입니다.';}
+if(!SOA){const o=document.querySelector('#src [value=so]');if(o)o.remove();}else if(!SKA){const o=document.querySelector('#src [value=so]');if(o)o.textContent='활성도: 정적 최적화 SO (다리, 모델 추정)';}if(hasEMG){const n=Object.keys(emg.channels).length;document.getElementById('emgN').textContent='오른쪽 '+n+'근육';document.querySelector('#src [value=emg]').textContent='활성도: EMG 측정값 ('+n+'근육)';}else{document.getElementById('emgN').textContent='EMG 없음';}
+document.getElementById('status').textContent=`구간 ${T0.toFixed(2)}–${T1.toFixed(2)} s · 오른발 접지 ${RFS1} s, ${RFS2} s (주기 ${period.toFixed(3)} s)`+(META.stride_label?` · ${META.stride_label}`:` · 보폭 ${stride.toFixed(2)} m`)+(motion.upper_body&&motion.upper_body.synthetic?` · 몸통·팔 동작은 합성(측정 아님)`:``)+(Object.keys(motion.activation).length?` · 활성도: OpenSim 4.6 CMC${hasEMG?` + 표면 EMG ${Object.keys(emg.channels).length}채널`:''}${SKA?' + 체간 SO 추정':''}`:' · CMC 활성도 없음(IK 미리보기)');
+setRange('cycle');applyCam();setTime(range[0]);buildGroupUI();wireV6();buildPickUI();wireV9();applyState(parseState());document.getElementById('loading').remove();
+function frame(ts){if(lastTs==null)lastTs=ts;const el=(ts-lastTs)/1000;lastTs=ts;if(playing){let t=tcur+el*speed;if(t>range[1])t=range[0]+(t-range[1])%(range[1]-range[0]);setTime(t);}renderer.render(sc,cam);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+window.__viewer={setTime,setPlaying,musObjs,motion,scene,measurePen,META,SKA,SOA,skinActOf,get src(){return src;},setCam:o=>{Object.assign(sph,o.sph||{});if(o.off)followOff.set(o.off[0],o.off[1],o.off[2]);applyCam();},get COd(){return COd;},get MSd(){return MSd;},setStyle:s=>{musStyle=s;document.getElementById('musStyle').value=s;applyStyle();setTime(tcur);},
+ setGroup,gotoKm,setMode,setView,applyState,parseState,buildToken,timeAtPct,GROUPS,KM,MUS,DEPTH,applyVis,pickAt,get pick(){return {peel,ghost,mode:pickMode,sel:[...sel]};},setPick:o=>{if(o.peel!=null)peel=o.peel;if(o.ghost!=null)ghost=o.ghost;if(o.mode)pickMode=o.mode;if(o.sel){sel.clear();o.sel.forEach(k=>sel.add(k));}applyVis();},get state(){return {simple,group:curGroup,km:curKm&&curKm.id,pct:gaitPct(tcur),playing,speed,hash:location.hash};}};
+})().catch(e=>{document.getElementById('loading').textContent='불러오기 실패: '+e.message;console.error(e);});
+</script>
+</body>
+</html>
