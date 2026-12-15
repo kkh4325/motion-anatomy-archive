@@ -327,6 +327,7 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
 <div class="cards2">
  <div class="card"><h3 style="font-size:16px">근육 고르기·벗기기 (모든 뷰어)</h3><p style="font-size:14px;color:var(--text2)">뷰어 아래쪽 <b>근육 고르기·벗기기</b> 버튼으로 겉층 근육을 벗겨 깊은 근육(가자미근·후경골근·소둔근·다열근 등)을 드러내거나, 고른 근육만 남기거나 숨깁니다(3D 화면에서 근육을 클릭해도 골라짐). 벗긴 근육을 반투명으로 남길 수도 있습니다. 층 구분은 교과서식 대략적 분류이며 절개 단면이 아닙니다.</p><div class="chips"><a class="chip" href="gait/viewer/index.html#L1-vback-p50">걷기 뒷면, 겉층 벗김</a><a class="chip" href="gait/viewer/index.html#iso.soleus_r.soleus_l.tibpost_r.tibpost_l-ghost-vback-p50">가자미근·후경골근만</a><a class="chip" href="stairs2/viewer/index.html#iso.soleus_r.soleus_l.gasmed_r.gasmed_l-ghost-vside-p10-pause">계단 II 종아리, 10%</a></div></div>
  <div class="card"><h3 style="font-size:16px">장면 코드 (주소 끝의 #)</h3><p style="font-size:14px;color:var(--text2)">뷰어의 <b>링크 복사</b>가 지금 보는 순간·근육군·시점·보기 설정을 주소로 만듭니다. <code>simple</code> 환자 설명 모드 · <code>p25</code> 주기 25% · <code>km…</code> 핵심 순간 · <code>g…</code> 근육군 · <code>v</code>+시점 · <code>s25</code> 0.25배속 · <code>srcemg</code>/<code>srcso</code> 활성도 소스 · <code>L1</code>/<code>L2</code> 벗기기 · <code>ghost</code> 반투명 · <code>iso.</code>/<code>hide.</code> 근육 선택. 붙임표(-)로 이어 씁니다. 예: <code>#simple-kmstand-vfront-s25</code></p><p style="font-size:13px;color:var(--text2)">허리·배 근육 색은 <code>srcso</code>(모델 추정)일 때만 보입니다. 노션 <code>/embed</code>나 QR 코드에 장면 코드가 붙은 주소를 넣으면 그 순간에서 바로 열립니다.</p></div>
+ <div class="card"><h3 style="font-size:16px">휴대폰에서 보기</h3><p style="font-size:14px;color:var(--text2)">폰에서는 뷰어 패널이 접혀서 시작합니다. 위쪽 <b>자세히</b>·<b>더 보기</b>로 설명을 펼치고, 아래 <b>설정</b>에서 시점·근육군·활성도 소스·표시 항목을 바꿉니다. 한 손가락으로 돌리고 두 손가락으로 키우거나 옮기며, 근육을 <b>짧게 누르면 이름</b>, <b>길게 누르면 선택</b>됩니다. 뷰어 하나가 약 17 MB라 와이파이를 권합니다(첫 화면은 9.5 MB를 먼저 받고 몸통·팔 근육은 뒤에 붙습니다).</p><div class="chips"><a class="chip" href="gait/viewer/index.html#simple-kmstand">걷기 환자 모드</a><a class="chip" href="stairsup2/viewer/index.html#simple-kmpullup">계단 오르기 II 환자 모드</a></div></div>
 </div>
 
 <h2>최근 업데이트</h2>
@@ -375,7 +376,7 @@ GitHub 저장소 {REPO_URL} 의 `main` 브랜치에 push하면 GitHub Actions가
 
 ## 환자에게 주는 방법
 - 주소를 QR 코드로 만들어 진료실 벽·안내문에 붙이면 환자가 집에서 휴대폰으로 같은 장면을 봅니다. 장면 코드가 붙은 주소(`#simple-kmstand`)로 만들면 그 순간에서 바로 시작합니다.
-- 뷰어의 **환자 설명 모드**는 글씨가 크고 0.25배속이라 휴대폰에서도 읽힙니다. 세로 화면에서는 설명 패널이 스크롤됩니다.
+- 뷰어의 **환자 설명 모드**는 글씨가 크고 0.25배속이라 휴대폰에서도 읽힙니다. 폰에서는 설명 패널과 조작막대가 접혀서 시작하고(`더 보기`·`설정`), 모델이 그 사이 빈 공간에 맞춰집니다. 한 손가락 회전, 두 손가락 확대·이동, 짧게 누르면 근육 이름, 길게 누르면 선택.
 
 ## 로컬(내 컴퓨터)에서 여는 법
 - `offline/*_viewer_offline.html`은 두 번 클릭으로 열립니다.

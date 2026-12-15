@@ -22,8 +22,8 @@ index_gait2392.html
 # MATLAB artefacts from the OpenSim example folder
 rajagopal_sim/**/*.mat
 rajagopal_sim/**/*.m
-# superseded viewer template backups (v8 stays: mesh/patch_viewer_v9.py rebuilds from it)
-viewer/index_v[3-7]_backup.html
+# superseded viewer template backups (v9 stays: mesh/patch_viewer_v10.py rebuilds from it)
+viewer/index_v[3-8]_backup.html
 # raw Camargo 2021 download (AB25), not redistributed
 data_camargo/
 # external model files fetched at build time (ross-wilkinson cyclistFullBodyMuscle.osim, MIT): see docs/methods.md

@@ -7,9 +7,19 @@ stairs2: Lencioni 2019 trial with measured trunk/arms: trunk SO painted (skin_ac
 stairs: leg SO activations only (the torso was locked to the pelvis for lack of torso markers, so trunk SO is reported on the card with caveats
 but not painted in the viewer); staircase geometry and camera meta for viewer v8."""
 import json,sys,numpy as np,pathlib,shutil,re
-trial=sys.argv[1]; HOME=pathlib.Path('/home/user/gait-card')
+trial=sys.argv[1]; HOME=pathlib.Path('/home/user/gait-card'); HTML_ONLY='--html-only' in sys.argv   # --html-only: only re-derive viewer_<trial>/index.html from the template (viewer/index.html)
 VD=HOME/{'walk':'viewer','run':'viewer_run','stairs':'viewer_stairs','stairs2':'viewer_stairs2','stairsup':'viewer_stairsup','stairsup2':'viewer_stairsup2'}[trial]; mp=VD/'motion.json'
 bk=VD/'motion_pre_so.json'
+def write_viewer_html():
+    """viewer_<trial>/index.html = the walking template with the title strings swapped (all six viewers share one template)."""
+    if trial not in ('run','stairs','stairs2','stairsup','stairsup2'): return
+    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기'),'stairsup':('계단 오르기 3D 뷰어','계단 오르기 한 주기'),'stairsup2':('계단 오르기 3D 뷰어 II','계단 오르기 한 주기')}[trial]
+    src=(HOME/'viewer/index.html').read_text(encoding='utf-8')
+    assert src.count('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>')==1 and src.count('<span id="h1t">보행 3D 뷰어</span>')==1 and src.count('<h2 id="tTitle">걷기 한 걸음</h2>')==1
+    src=src.replace('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>',f'<title>{TT[0]} · Rajagopal 2016 + EMG</title>').replace('<span id="h1t">보행 3D 뷰어</span>',f'<span id="h1t">{TT[0]}</span>').replace('<h2 id="tTitle">걷기 한 걸음</h2>',f'<h2 id="tTitle">{TT[1]}</h2>')
+    (VD/'index.html').write_text(src,encoding='utf-8'); print(VD.name+'/index.html written',len(src))
+if HTML_ONLY:
+    write_viewer_html(); sys.exit(0)
 if not bk.exists(): shutil.copy(mp,bk)
 M=json.load(open(bk)); UB=M.get('upper_body',{'arm_flex_deg':[0,0],'elbow_deg':[0,0],'lean_deg':0}); S=json.load(open(HOME/f'trunk/so_{trial}.json')); C=json.load(open(HOME/f'card_data_{trial}.json'))
 mt=np.array(M['time']); ts=np.array(S['time'])
@@ -232,9 +242,4 @@ else:
       'foot_data':'자료: Rajagopal 2016 모델 + 피험자 1명의 측정 달리기(트레드밀 약 3.8 m/s) · 다리 근육 색은 CMC(같은 시행 EMG 11채널로 타이밍 검증 — 보행보다 일치도 낮음), 허리·배 근육 색은 정적 최적화 추정(측정 아님) · 근육 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP)'}
 json.dump(M,open(mp,'w'),ensure_ascii=False,separators=(',',':'))
 print(trial,'motion.json',mp.stat().st_size,'bytes; skin_act',len(M.get('skin_act',{})),'activation_so',len(M['activation_so']),'frames',len(mt),'meta keys',list(M['meta'].keys()))
-if trial in ('run','stairs','stairs2','stairsup','stairsup2'):
-    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기'),'stairsup':('계단 오르기 3D 뷰어','계단 오르기 한 주기'),'stairsup2':('계단 오르기 3D 뷰어 II','계단 오르기 한 주기')}[trial]
-    src=(HOME/'viewer/index.html').read_text(encoding='utf-8')
-    assert src.count('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>')==1
-    src=src.replace('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>',f'<title>{TT[0]} · Rajagopal 2016 + EMG</title>').replace('<span id="h1t">보행 3D 뷰어</span>',f'<span id="h1t">{TT[0]}</span>').replace('<h2 id="tTitle">걷기 한 걸음</h2>',f'<h2 id="tTitle">{TT[1]}</h2>')
-    (VD/'index.html').write_text(src,encoding='utf-8'); print(VD.name+'/index.html written',len(src))
+write_viewer_html()

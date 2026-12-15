@@ -26,7 +26,7 @@ docs/                       만드는 법(methods.md), 자료 요청 목록, 참
 ```
 
 ## 업데이트 방법
-1. 데이터·카드·뷰어를 다시 만듭니다(예: `python3 build_card_data.py` → `python3 build_cards.py`, 뷰어는 `python3 trunk/merge_motion.py <trial>`). 새 뷰어 기능은 템플릿 `viewer/index.html`에 패치(`mesh/patch_viewer_v*.py`)하고 여섯 동작 뷰어를 다시 생성합니다.
+1. 데이터·카드·뷰어를 다시 만듭니다(예: `python3 build_card_data.py` → `python3 build_cards.py`, 뷰어는 `python3 trunk/merge_motion.py <trial>`). 새 뷰어 기능은 템플릿 `viewer/index.html`에 패치(`mesh/patch_viewer_v*.py`)하고 여섯 동작 뷰어를 다시 생성(HTML만 바꿀 때는 `python3 trunk/merge_motion.py <trial> --html-only`)합니다.
 2. `CHANGELOG.md` 맨 위에 날짜와 바뀐 내용을 적습니다(첫 화면 "최근 업데이트"에 자동으로 올라갑니다).
 3. 커밋하고 `main`에 push하면 GitHub Actions가 `mesh/build_offline.py`(오프라인 번들 6개)와 `mesh/build_site.py`를 실행해 사이트를 올립니다(2–3분). 로컬에서 미리 보려면 `python3 mesh/build_site.py` 뒤 `dist/site/`에서 `python3 -m http.server 8000`.
 
