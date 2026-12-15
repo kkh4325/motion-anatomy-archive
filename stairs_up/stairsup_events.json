@@ -1,0 +1,394 @@
+{
+ "trial": "Stair_4_R_01_05",
+ "dataset": "Camargo et al. 2021 (Mendeley Data, CC BY 4.0), subject AB25, Stair_4 (7-inch risers), date folder 01_20_2019",
+ "direction": "ascent",
+ "ascent_segment": [
+  75.345,
+  80.405
+ ],
+ "RFS1": 77.128,
+ "RFS2": 78.382,
+ "r_TO": [
+  76.658,
+  77.875
+ ],
+ "r_HS": [
+  77.128,
+  78.382
+ ],
+ "cycle_s": 1.2540000000000049,
+ "cycle_levels": {
+  "r_from": 3,
+  "r_to": 5,
+  "l": [
+   2,
+   4
+  ]
+ },
+ "stance_pct": 59.6,
+ "r_stances": [
+  {
+   "side": "R",
+   "on": 74.95400000000001,
+   "off": 75.33953333333332,
+   "level": 0,
+   "src": "markers"
+  },
+  {
+   "side": "R",
+   "on": 75.909,
+   "off": 76.658,
+   "level": 1,
+   "src": "FP4",
+   "plate": 4
+  },
+  {
+   "side": "R",
+   "on": 77.128,
+   "off": 77.875,
+   "level": 3,
+   "src": "FP3",
+   "plate": 3
+  },
+  {
+   "side": "R",
+   "on": 78.382,
+   "off": 79.183,
+   "level": 5,
+   "src": "FP2",
+   "plate": 2
+  },
+  {
+   "side": "R",
+   "on": 79.79400000000001,
+   "off": 80.69453333333333,
+   "level": 6,
+   "src": "markers"
+  }
+ ],
+ "l_stances": [
+  {
+   "side": "L",
+   "on": 75.201,
+   "off": 76.05,
+   "level": 0,
+   "src": "FP5",
+   "plate": 5
+  },
+  {
+   "side": "L",
+   "on": 76.52900000000001,
+   "off": 77.29453333333333,
+   "level": 2,
+   "src": "markers"
+  },
+  {
+   "side": "L",
+   "on": 77.769,
+   "off": 78.51953333333333,
+   "level": 4,
+   "src": "markers"
+  },
+  {
+   "side": "L",
+   "on": 79.052,
+   "off": 80.041,
+   "level": 6,
+   "src": "FP1",
+   "plate": 1
+  },
+  {
+   "side": "L",
+   "on": 80.394,
+   "off": 80.69453333333333,
+   "level": 6,
+   "src": "markers"
+  }
+ ],
+ "l_HS": [
+  77.769
+ ],
+ "l_TO": [
+  77.29453333333333,
+  78.51953333333333
+ ],
+ "window": [
+  76.828,
+  78.632
+ ],
+ "cmc_window": [
+  77.098,
+  78.432
+ ],
+ "grf_used": [
+  {
+   "side": "R",
+   "on": 77.128,
+   "off": 77.875,
+   "level": 3,
+   "src": "FP3",
+   "plate": 3,
+   "grf": "measured"
+  },
+  {
+   "side": "R",
+   "on": 78.382,
+   "off": 79.183,
+   "level": 5,
+   "src": "FP2",
+   "plate": 2,
+   "grf": "measured"
+  },
+  {
+   "side": "L",
+   "on": 76.52900000000001,
+   "off": 77.29453333333333,
+   "level": 2,
+   "src": "markers",
+   "grf": "donor",
+   "donor": {
+    "trial": "Stair_4_L_01_02",
+    "plate": 4,
+    "level": 1,
+    "on": 20.428,
+    "off": 21.197,
+    "dur": 0.769
+   }
+  },
+  {
+   "side": "L",
+   "on": 77.769,
+   "off": 78.51953333333333,
+   "level": 4,
+   "src": "markers",
+   "grf": "donor",
+   "donor": {
+    "trial": "Stair_4_L_01_02",
+    "plate": 4,
+    "level": 1,
+    "on": 20.428,
+    "off": 21.197,
+    "dur": 0.769
+   }
+  }
+ ],
+ "donor_selfcheck": {
+  "donor": "Stair_4_R_01_02",
+  "donor_level": 3,
+  "target": "FP3 (step 3) right stance, whole stance",
+  "marker_onset_minus_plate_onset_s": 0.006,
+  "marker_offset_minus_plate_offset_s": -0.005,
+  "rms_Fy_N": 24.8,
+  "rms_Fy_pctBW": 4.6,
+  "rms_Fx_N": 5.4,
+  "rms_Fz_N": 5.9,
+  "peak_Fy_measured_N": 630.5,
+  "peak_Fy_donor_N": 618.9,
+  "cop_rms_cm_when_loaded": 1.6,
+  "impulse_ratio_donor_over_measured": 1.007
+ },
+ "marker_contact_calibration": {
+  "n": 30,
+  "onset_bias_s": -0.004,
+  "onset_sd_s": 0.0099,
+  "offset_bias_s": 0.0105,
+  "offset_sd_s": 0.0086,
+  "level_correct": 1.0,
+  "note": "marker onset = first Toe_Lat speed<0.3 m/s near the Toe_Tip speed<0.5 m/s interval, offset = end of that interval; biases (marker - plate) measured on the instrumented stair stances of the ascent segments of all 10 Stair_4 trials and subtracted"
+ },
+ "static": {
+  "PW_mm": 222.9,
+  "PD_mm": 173.9,
+  "marker_std_mm_max": 11.2,
+  "t": [
+   87.635,
+   87.735
+  ],
+  "heel_y_mm": 25.7,
+  "asis_y_mm": 904.2
+ },
+ "mass": {
+  "kg": 55.44,
+  "n_strides": 9,
+  "method": "median over level-ground strides of the stride-mean total vertical GRF / g",
+  "authors_model_kg": 53.69
+ },
+ "pelvis_rise_m": 0.358,
+ "marker_despike": {
+  "thigh_labels": {
+   "R_thigh": {
+    "frames": 51,
+    "undecided_frames": 299,
+    "runs": [
+     [
+      80.445,
+      80.695
+     ]
+    ]
+   },
+   "L_thigh": {
+    "frames": 59,
+    "undecided_frames": 0,
+    "runs": [
+     [
+      76.34,
+      76.43
+     ],
+     [
+      76.49,
+      76.615
+     ],
+     [
+      77.6,
+      77.6
+     ],
+     [
+      77.655,
+      77.655
+     ],
+     [
+      77.665,
+      77.68
+     ],
+     [
+      77.72,
+      77.72
+     ],
+     [
+      81.585,
+      81.585
+     ],
+     [
+      81.66,
+      81.68
+     ],
+     [
+      83.115,
+      83.115
+     ]
+    ]
+   },
+   "rule": "Front/Rear relabelled when Front lies nearer the ankle side of the Thigh_Upper->Knee_Lat axis than Rear (ankle > 60 mm off the axis)"
+  },
+  "n_frames": 134,
+  "markers": {
+   "L_ASIS": 8,
+   "L_Heel": 3,
+   "L_PSIS": 13,
+   "L_Thigh_Front": 33,
+   "L_Thigh_Rear": 18,
+   "L_Thigh_Upper": 8,
+   "L_Toe_Tip": 3,
+   "R_ASIS": 6,
+   "R_Heel": 4,
+   "R_PSIS": 17,
+   "R_Thigh_Front": 4,
+   "R_Thigh_Rear": 6,
+   "R_Thigh_Upper": 8,
+   "R_Toe_Med": 3
+  },
+  "rule": "running-median(7 frames) residual > 20 mm, +-1 frame, linear interpolation, 2 passes",
+  "cluster": {
+   "markers": {
+    "R_ASIS": 18,
+    "R_PSIS": 41,
+    "R_Thigh_Upper": 14,
+    "R_Thigh_Front": 1,
+    "L_Thigh_Upper": 28,
+    "L_Thigh_Front": 21,
+    "L_Thigh_Rear": 1,
+    "L_Shank_Front": 12,
+    "L_Toe_Med": 22
+   },
+   "segments": {
+    "pelvis": {
+     "frames": 59,
+     "rebuilt": 59,
+     "interpolated": 0
+    },
+    "R_thigh": {
+     "frames": 15,
+     "rebuilt": 15,
+     "interpolated": 0
+    },
+    "L_thigh": {
+     "frames": 50,
+     "rebuilt": 50,
+     "interpolated": 0
+    },
+    "L_shank": {
+     "frames": 12,
+     "rebuilt": 12,
+     "interpolated": 0
+    },
+    "L_foot": {
+     "frames": 22,
+     "rebuilt": 22,
+     "interpolated": 0
+    }
+   },
+   "rule": "4-marker clusters: rigid fit (Kabsch) of the cleanest frame; markers with residual > 25 mm dropped greedily (>=3 kept) and rebuilt from the rigid fit"
+  }
+ },
+ "marker_despike_all_trials": {
+  "Stair_4_L_01_01": 127,
+  "Stair_4_L_01_02": 189,
+  "Stair_4_L_01_03": 160,
+  "Stair_4_L_01_04": 227,
+  "Stair_4_L_01_05": 157,
+  "Stair_4_R_01_01": 282,
+  "Stair_4_R_01_02": 205,
+  "Stair_4_R_01_03": 207,
+  "Stair_4_R_01_04": 267,
+  "Stair_4_R_01_05": 145
+ },
+ "transform": {
+  "desc": "world = R_y(+90deg)\u00b7lab + offset (descent frame rotated 180 deg about y): x_w = z_lab - Z0, y_w = y_lab - Y0, z_w = X0 - x_lab",
+  "X0": -5.245,
+  "Y0": 0.008,
+  "Z0": -0.68,
+  "rot180_vs_descent": true
+ },
+ "stairs": {
+  "riser_m": 0.1827,
+  "tread_m": 0.262,
+  "n_steps": 5,
+  "levels_y": [
+   0.0,
+   0.1827,
+   0.3654,
+   0.5481,
+   0.7308,
+   0.9135,
+   1.0962
+  ],
+  "nosing_x": [
+   -1.572,
+   -1.31,
+   -1.048,
+   -0.786,
+   -0.524,
+   -0.262,
+   -0.0
+  ],
+  "platform_x": [
+   -0.0,
+   1.6
+  ],
+  "width_z": [
+   -0.6,
+   0.6
+  ],
+  "instrumented_levels": {
+   "FP1": 6,
+   "FP2": 5,
+   "FP3": 3,
+   "FP4": 1,
+   "FP5": 0
+  },
+  "note": "levels from force-plate COP heights (0.008,0.190,0.553,0.918,1.104 m lab) -> riser 0.1827 m (nominal 7 in = 0.178); tread from plate spacing 0.524 m / 2; nosing of the top step from descent toe-tip positions; x mirrored for the ascent world frame (stairs rise toward +x)",
+  "floor_x_to": -1.31,
+  "cycle_steps": "right foot step 3 (FP3, measured) -> step 5 (FP2, measured); left foot step 2 (donor), step 4 (donor)"
+ },
+ "contact_detection": "instrumented stances: plate Fy>20 N; others: Toe_Tip speed<0.5 m/s interval, onset refined with Toe_Lat speed<0.3 m/s, biases removed (calibrated on 30 instrumented ascent stances: onset -0.004\u00b10.010 s, offset +0.011\u00b10.009 s)"
+}

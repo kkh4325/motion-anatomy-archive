@@ -75,16 +75,38 @@ Lencioni 등 2019(Sci Data 6:309, figshare 컬렉션 10.6084/m9.figshare.c.44947
 6. `trunk/fix_states.py` → `emg/validate_emg_cmc2.py stairs2`(장비골근 PL ↔ perlong 추가) → `build_card_data.py stairs2` → `trunk/transplant_trunk.py stairs2`(요추는 측정 움직임이므로 잠금 해제 없이 그대로 SO) → `trunk/so_summary.py stairs2` → `build_card_data.py stairs2` 재실행 → `trunk/build_stairs2_viewer.sh` → `trunk/merge_motion.py stairs2`(핵심 순간의 EMG 최대 시점은 데이터에서 계산) → `build_cards.py`(`build_card_stairs2_section.py`를 불러 `card_stairs2/index.html` 생성; 아티팩트 주소는 `stairs_lencioni/artifact_urls.json`).
 7. 뷰어는 v8 그대로(`meta.stairs`에 두 단 치수). `bodies_fixed`가 없으므로 상지 합성 토글은 자동으로 숨고 몸통·팔은 측정값대로 움직인다. 허리·배 색은 SO(모델 추정, 체간 EMG 없음), 팔 근육은 활성도 없음.
 
-## 뷰어 v9 — 근육 고르기 · 층 벗기기 (네 뷰어 공통)
+## 계단 오르기 I (Card 04) — 내려가기 I과 같은 사람·같은 시행의 오르기 구간
+Camargo 2021 피험자 AB25의 같은 시행 Stair_4_R_01_05에서 **오르기 구간**을 잘라 썼다(내려가기 I과 같은 계단: 단 높이 18.3 cm·디딤판 26.2 cm, 5단+상단 플랫폼). 계단 오르기 II(몸통·팔 마커 포함)는 아직 없다.
+1. `stairs_up/survey_ascent.py` — 오르기 구간의 오른발·왼발 접지(마커 접촉 보정 기준)와 반력판 순서를 조사해 주기 후보를 고른다.
+   첫 주기(바닥→1단→3단)는 평지에서 계단으로 들어가는 전환 구간(골반 전진 0.687 m, 두 디딤판 0.524 m보다 큼)이라 제외하고, **정상 상태인 3단 접지 → 5단 접지** 주기를 썼다(`ASCENT_CYCLE=3,5`).
+2. `stairs_up/export_camargo_up.py <stair_dir> Stair_4_R_01_05` — 내려가기 I과 같은 실험실→세계 좌표 변환에 **y축 180° 회전**을 더했다(x→−x, z→−z).
+   오르기는 실험실에서 −x로 진행하는데 Rajagopal 모델의 `pelvis_rotation` 범위가 ±90°라 IK가 모델을 그쪽으로 돌리지 못했기 때문(첫 시도 골반 회전 −89.99°에 고정, 마커 RMS 9.8 cm → 회전 후 1.64 cm).
+   계단 치수(`meta.stairs`)도 같이 거울상으로 쓰고 뷰어에 `dir:-1`을 줘서 단이 오른쪽으로 올라가게 그린다.
+   마커 원자료 정제 3단계(`export_camargo_up.py`): 허벅지 판 앞·뒤 마커 라벨이 몇 프레임씩 바뀌는 구간은 무릎이 굽은 동안 발목 마커 쪽을 뒤로 보고 해부학적으로 고치고, 한두 프레임 튐(양쪽 ASIS 약 5 cm 등)은 7프레임 이동 중앙값에서 20 mm 넘게 벗어난 프레임을 이웃으로 보간하며, 한 마커만 수십 ms 벗어난 구간(R_Thigh_Upper 12 cm)은 분절 마커 묶음(4개)의 강체 맞춤에서 25 mm 넘게 어긋나면 나머지 셋으로 다시 놓는다. 보정 전에는 IK가 튐을 따라가 골반 잔차 모멘트 최대 366 N·m, 체간 복근 SO 활성도 1.0 포화 인공물이 생겼다(보정 뒤 IK RMS 1.58 cm, 한 마커 최대 5 cm).
+   한 주기 안의 왼발 두 걸음(2단·4단)은 반력판이 없는 단이라 같은 피험자의 왼발 시행(Stair_4_L_01_02, 4단 반력판)에서 **공여 반력**을 가져와 접지·이지 시각에 맞춰 넣었다.
+   자체 검사(반력판이 있는 오른발 3단 접지에 같은 방법을 적용해 실측과 비교): 수직력 RMS 24.8 N(체중의 4.6 %), 전후 5.4 N, 좌우 5.9 N, 최대 630.5 vs 618.9 N, 압력중심 RMS 1.6 cm, 충격량 비 1.007.
+   주기: 오른발 3단 접지 77.128 s → 이지 77.875 s → 5단 접지 78.382 s(1.254 s, 입각기 59.6 %), 골반 상승 0.358 m(두 단 0.365 m).
+3. `emg/process_emg_stairsup.py` — 11채널(오른쪽, 외복사근 포함) 포락선, 오르기 구간 최대로 정규화.
+4. `stairs_up/make_ik_up.py` — Scale은 내려가기 I 모델을 그대로 쓰고(같은 사람·같은 날) IK만 다시 푼다: 마커 RMS 평균 1.64 cm(최대 2.84).
+5. `stairs_up/make_dynamics_up.py` → `rajagopal_sim/run_pipeline_stairsup.py` — RRA ×3(질량 55.44 → 52.74 → 52.82 → 52.82 kg) → Handsfield 2014 근력 보정(0.744배, 추정 키 1.67 m) → CMC(10분) → ID. 12.8분.
+   RRA3 잔차 RMS 힘 6.4/5.4/6.1 N, 모멘트 36/8/56 N·m(최대 96/29/184; x/y/z). CMC 잔차도 같은 수준(모멘트 RMS 37/8/53 N·m), 예비 토크 최대 11 N·m(왼 고관절 회전). 내려가기 I(모멘트 RMS 41/9/47)과 비슷하다.
+6. `trunk/fix_states.py` → `emg/validate_emg_cmc2.py stairsup` → `trunk/transplant_trunk.py stairsup`(내려가기 I처럼 요추를 풀고 10 N·m 예비 액추에이터) → `trunk/so_summary.py stairsup` → `build_card_data.py stairsup`.
+   EMG–CMC 상관(오른쪽 10근육, 한 주기): 전경골근 0.75, 대퇴직근 0.51, 가자미근 0.50, 외측광근 0.47, 내측광근 0.44, 박근 0.42, 중둔근 0.36, 대퇴이두근 0.25, 내측 비복근 −0.02, 반건양근 −0.42(평균 0.33, 중앙값 0.43; 켜짐/꺼짐 일치 평균 0.65).
+   CMC가 EMG보다 60–110 ms 늦게 켜진다(전기역학적 지연). 비복근·반건양근·대퇴이두근의 CMC 크기는 환자 설명에 쓰지 않는다(카드에 표시).
+   체간 SO(모델 추정): 요추 예비 토크 최대 1.5 N·m, 최장근 최대 0.15(왼, 60 %)·0.10(오른, 58 %), 복직근 0.47(오른, 21 %)·0.39(왼, 50 %), 내복사근 0.27/0.18; 다리 근육 SO–CMC 상관 중앙값 0.69(n=80).
+7. 위상은 McFadyen & Winter 1988의 오르기 5위상(체중 받기 → 몸 끌어올리기 → 앞으로 옮기기 → 발 들어 넘기기 → 발 놓기)으로 나눴다: 반대발 이지, 무릎 각도가 입각기 최소에 5° 이내로 닿는 시점, 이지, 발끝 마커가 중간 단(4단) 코를 넘는 시점.
+8. `trunk/build_stairsup_viewer.sh`(뷰어·메시) → `stairs_up/synth_upper_up.py`(보기 전용 합성 상지, 내려가기 I과 같은 방법·같은 표시) → `trunk/merge_motion.py stairsup` → `build_cards.py`(`build_card_stairsup_section.py`가 Card 04와 **오르기 vs 내려가기 비교표**를 만든다).
 
-겉근육(비복근·대둔근·척추기립근 등)에 가려진 깊은 근육(가자미근·후경골근·장무지굴근·소둔근·이상근·다열근 등)을 보기 위한 기능. 템플릿 `viewer/index.html`에 `mesh/patch_viewer_v9.py`로 적용했고, 걷기·달리기·계단 I·계단 II 뷰어는 모두 이 템플릿에서 `trunk/merge_motion.py <trial>`로 다시 생성하므로 기능이 같다 (v8은 `viewer/index_v8_backup.html`).
+## 뷰어 v9 — 근육 고르기 · 층 벗기기 (다섯 뷰어 공통)
+
+겉근육(비복근·대둔근·척추기립근 등)에 가려진 깊은 근육(가자미근·후경골근·장무지굴근·소둔근·이상근·다열근 등)을 보기 위한 기능. 템플릿 `viewer/index.html`에 `mesh/patch_viewer_v9.py`로 적용했고, 걷기·달리기·계단 오르기 I·계단 내려가기 I·II 뷰어는 모두 이 템플릿에서 `trunk/merge_motion.py <trial>`로 다시 생성하므로 기능이 같다 (v8은 `viewer/index_v8_backup.html`).
 
 - **층 등급**: 근육마다 1 겉층 / 2 중간층 / 3 깊은층을 표(`DEPTH`, 교과서식 층 구분)로 붙였다. 다리 OpenSim 근육 80개는 해부학 메시 단위 키(`soleus_r`, `glmax_l` 처럼 기본 이름+`_r/_l`; `addmagProx/Mid/Dist→addmag`, `glmax1-3→glmax`, `glmed1-3→glmed`, `glmin1-3→glmin`)로 합쳤고, 체간·상지·발 BodyParts3D 메시 145개는 `muscles_skin.json`의 이름을 그대로 키로 쓴다 (근육 키 209개, 부위 칩 105개).
 - **벗기기**: `L1`은 겉층을, `L2`는 겉층+중간층을 숨긴다. 숨긴 근육은 정점을 한 점으로 접어 그리지 않고(그림자·마우스 판정에서도 빠짐), 오른쪽 '활성도 상위 근육' 목록에서도 제외한다. **반투명(ghost)** 을 켜면 숨긴 근육을 30 % 스크린도어 디더(Bayer 4×4, 그림자 패스도 같은 디더)로 남겨 겉모양 속에서 깊은 근육을 볼 수 있다.
 - **고르기**: 패널(검색, 부위별 칩, 양쪽/오른쪽/왼쪽 필터)과 3D 화면 클릭(이동 6 px 미만이면 클릭으로 판정, 드래그는 회전). '고른 것만 보기'(iso)와 '고른 것 숨기기'(hide) 두 모드. 환자 설명 모드에서도 같은 패널을 쓴다.
 - **장면 코드**: `L1` · `L2` · `ghost` · `iso.soleus_r.soleus_l` · `hide.gasmed_r` … (붙임표로 이어 씀, 예 `#L1-vback-p50`, `#iso.soleus_r.soleus_l.tibpost_r-vback`). 패널의 '링크 복사'가 현재 상태를 담은 주소를 만든다.
 - **한계**: 층 구분은 교과서의 대략적인 층이지 절개면이 아니고, 벗기기는 근육을 통째로 없애는 것이지 단면을 자르는 것이 아니다. 체간·팔 근육의 활성도 없음(또는 SO 추정)은 이전과 같다. 층 표는 수동으로 만든 것이라 근육별 이견이 있을 수 있다(예: 봉공근·박근을 겉층, 중간광근을 깊은층으로 둠).
-- **검사**: Playwright 헤드리스(`check_v9.js`)로 네 뷰어에서 토큰 왕복, 칩·한쪽 필터·숨기기·3D 클릭·검색을 확인(콘솔 오류 0). 소프트웨어 렌더링처럼 한 프레임이 0.5 s를 넘는 환경에서도 클릭이 되도록 클릭 판정 시간을 1.5 s로 두었다.
+- **검사**: Playwright 헤드리스(`check_v9.js`, 계단 오르기는 `check_stairsup.js`)로 다섯 뷰어에서 토큰 왕복, 칩·한쪽 필터·숨기기·3D 클릭·검색을 확인(콘솔 오류 0). 소프트웨어 렌더링처럼 한 프레임이 0.5 s를 넘는 환경에서도 클릭이 되도록 클릭 판정 시간을 1.5 s로 두었다.
 
 ## 자료 요청 목록
 체간·상지 EMG 문헌, 새 동작 데이터셋, 스포츠 EMG 논문·서적의 DOI 목록은 `docs/data_wantlist.md`에 있다(PubMed로 서지 확인).

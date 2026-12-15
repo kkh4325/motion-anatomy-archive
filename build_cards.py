@@ -9,6 +9,7 @@ RUN_VIEWER=sys.argv[1] if len(sys.argv)>1 else 'https://claude.ai/artifact/M6C5z
 STAIRS_VIEWER=sys.argv[3] if len(sys.argv)>3 else 'https://claude.ai/artifact/NxaYZW9XSUbiQKsayhcPnf'; STAIRS_CARD=sys.argv[4] if len(sys.argv)>4 else 'https://claude.ai/artifact/8hm7Zcvw3durz32NVDRvig'
 _AU=json.load(open(HOME/'stairs_lencioni/artifact_urls.json')) if (HOME/'stairs_lencioni/artifact_urls.json').exists() else {'viewer':'STAIRS2_VIEWER_URL','card':'STAIRS2_CARD_URL'}
 STAIRS2_VIEWER=_AU['viewer']; STAIRS2_CARD=_AU['card']
+STAIRSUP_CARD='https://kkh4325.github.io/motion-anatomy-archive/stairsup/index.html'; STAIRSUP_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/stairsup/viewer/index.html'   # Card 04 (site only)
 BK=HOME/'index_v02_backup.html'
 if not BK.exists(): shutil.copy(HOME/'index.html',BK)
 src=BK.read_text(encoding='utf-8')
@@ -19,7 +20,7 @@ WD=json.load(open(HOME/'card_data_walk.json')); RD=json.load(open(HOME/'card_dat
 # ------------------------------------------------------------------ shared script
 JS=r'''<script>
 const D=JSON.parse(document.getElementById('data').textContent);
-const RUN=D.trial==='run',STAIRS=(D.trial==='stairs'||D.trial==='stairs2');
+const RUN=D.trial==='run',STAIRSUP=D.trial==='stairsup',STAIRS=(D.trial==='stairs'||D.trial==='stairs2'||STAIRSUP);
 const S=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
 const tip=document.getElementById('tip');
 const f1=x=>x==null?'–':(Math.round(x*10)/10).toLocaleString();
@@ -34,7 +35,9 @@ let tiles;
 if(RUN){const [gmax,gi]=pk(g);let flight=100-2*st;if(C.contralateral_HS&&C.contralateral_HS.length&&C.contralateral_TO&&C.contralateral_TO.length)flight=((C.contralateral_HS[0]-C.TO)+(C.HS_next-C.contralateral_TO[0]))/C.duration_s*100;
  tiles=[['달리기 주기',C.duration_s.toFixed(3),'s'],['입각기',st,'%'],['공중기 (두 번 합계)',flight.toFixed(1),'%'],['무릎 굴곡 최대',f1(maxKnee),'°'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 최대',gmax.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
 else if(STAIRS){const [gmax,gi]=pk(g);const ke=D.moments_Nm_per_kg.knee_extension_moment.filter(v=>v!=null);const keMax=Math.max(...ke);let ds=null;if(C.contralateral_HS&&C.contralateral_HS.length&&C.contralateral_TO&&C.contralateral_TO.length)ds=((C.contralateral_TO[0]-C.HS)+(C.TO-C.contralateral_HS[0]))/C.duration_s*100;
- tiles=[['계단 내리기 주기',C.duration_s.toFixed(2),'s'],['입각기',st,'%'],['양발 지지 (두 번 합계)',ds==null?'–':ds.toFixed(1),'%'],['무릎 굴곡 최대',f1(maxKnee),'°'],['무릎 신전 모멘트 최대',keMax.toFixed(2),'N·m/kg'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 최대',gmax.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
+ const hf=D.moments_Nm_per_kg.hip_flexion_moment.filter(v=>v!=null);const heMax=-Math.min(...hf);
+ tiles=STAIRSUP?[['계단 오르기 주기',C.duration_s.toFixed(2),'s'],['입각기',st,'%'],['양발 지지 (두 번 합계)',ds==null?'–':ds.toFixed(1),'%'],['무릎 굴곡 최대 (유각)',f1(maxKnee),'°'],['무릎 신전 모멘트 최대',keMax.toFixed(2),'N·m/kg'],['고관절 신전 모멘트 최대',heMax.toFixed(2),'N·m/kg'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 최대',gmax.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']]
+ :[['계단 내리기 주기',C.duration_s.toFixed(2),'s'],['입각기',st,'%'],['양발 지지 (두 번 합계)',ds==null?'–':ds.toFixed(1),'%'],['무릎 굴곡 최대',f1(maxKnee),'°'],['무릎 신전 모멘트 최대',keMax.toFixed(2),'N·m/kg'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 최대',gmax.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
 else{const grf1=Math.max(...g.slice(0,30));const grf2=Math.max(...g.slice(30,67));
  tiles=[['보행주기',C.duration_s.toFixed(2),'s'],['입각기',st,'%'],['무릎 굴곡 최대',f1(maxKnee),'°'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 1·2봉',grf1.toFixed(2)+' / '+grf2.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
 document.getElementById('tiles').innerHTML=tiles.map(t=>`<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}<span class="u">${t[2]}</span></div></div>`).join('');
@@ -140,7 +143,8 @@ const perry={IC:'tib ant, vasti, hamstrings, glut max',LR:'vasti, glut max, glut
  PSw:'iliopsoas, rect fem, add longus, gastroc 종료',ISw:'iliopsoas, bifem SH, sartorius, gracilis, tib ant',MSw:'tib ant, hamstrings 시작',TSw:'hamstrings (원심성), vasti, tib ant, glut max 시작'};
 const runref={IC:'hamstrings·glut max (접지 전부터 켜짐), tib ant, vasti 시작',Abs:'vasti (원심성), soleus·gastroc (원심성), glut med, glut max',Prop:'soleus·gastroc (구심성), vasti 종료, glut max 종료',F1:'iliopsoas·rect fem (유각 시작), bifem SH',MSw:'iliopsoas, rect fem, tib ant',F2:'hamstrings (원심성), glut max·vasti 시작, tib ant'};
 const stairref={WA:'gastroc·soleus (원심성, 발끝 접지 뒤 뒤꿈치 내리기), vasti (원심성), glut med',FCN:'soleus·gastroc, glut med·TFL (골반 안정), vasti 낮음',CL:'vasti (원심성, 내려가기의 주된 에너지 흡수), rect fem, gastroc·soleus 감소',LP:'tib ant (발끝 들기), hamstrings·gracilis (무릎 굽힘), iliopsoas',FP:'rect fem·vasti (무릎 폄), gastroc·soleus 선행 활성(발끝 닿기 준비), hamstrings'};
-const textbook=RUN?runref:STAIRS?stairref:perry;
+const stairupref={WA:'vasti·glut max (굽힌 무릎·엉덩이로 체중 받기, 폄 시작), hamstrings (접지 전후), tib ant (접지 때 발 잡기)',PU:'vasti (구심성 — 오르기의 주된 에너지 생성), glut max·hamstrings (엉덩이 폄), soleus 시작',FCN:'soleus·gastroc (구심성, 밀어 올리기), glut med·TFL (골반 안정), vasti 종료',FCL:'tib ant (발끝 들기), iliopsoas·rect fem (다리 들기), hamstrings·bifem SH (무릎 굽힘)',FP:'hamstrings (다리 감속), tib ant (발끝 유지), glut max·vasti 시작 (접지 준비)'};
+const textbook=RUN?runref:STAIRSUP?stairupref:STAIRS?stairref:perry;
 const nm={glut_max:'glut max',glut_med:'glut med',iliopsoas:'iliopsoas',rect_fem:'rect fem',vasti:'vasti',hamstrings:'hamstrings',bifemsh:'bifem SH',gastroc:'gastroc',soleus:'soleus',tib_ant:'tib ant',tib_post:'tib post',peroneals:'peroneals',add_mag:'add mag',tfl:'TFL'};
 let ph='<tr><th>위상</th><th>구간</th><th class="num">고관절</th><th class="num">무릎</th><th class="num">발목</th><th>CMC 상위 근육군 (활성도)</th><th>'+(RUN?'문헌 EMG 주동근 (Novacheck 1998 · Cappellini 2006 요약)':STAIRS?'문헌 EMG 주동근 (McFadyen & Winter 1988 요약)':'교과서 EMG 주동근 (Perry)')+'</th></tr>';
 D.phases.forEach(p=>{const mid=Math.round((p.start+p.end)/2);const top=Object.entries(D.phase_activation[p.abbr]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${nm[k]} ${v.toFixed(2)}`).join(', ');
@@ -369,7 +373,7 @@ STAIRS_HTML=f'''<!DOCTYPE html>
   <h1>계단 내려가기 (Stair descent)</h1>
   <p class="sub">공개 계단 보행 데이터셋(Camargo 2021, CC BY 4.0) + OpenSim 공개 모델로 만든 동작 해부학 카드 · 다리 근활성은 같은 시행의 EMG와 대조(일치도 낮음) · 체간은 몸통 마커가 없어 참고용 · 템플릿 v0.3 · 2026-12-12</p>
  </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STAIRS_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{STAIRS2_CARD}" style="text-decoration:none">계단 II 카드 (몸통·팔 측정)</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STAIRS_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{STAIRSUP_CARD}" style="text-decoration:none">계단 오르기 카드 (같은 사람)</a><a class="btn" href="{STAIRS2_CARD}" style="text-decoration:none">계단 II 카드 (몸통·팔 측정)</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
 </header>
 
 <div class="src">
@@ -479,3 +483,6 @@ STAIRS_R_MEAN=SE['summary']['r_mean']
 # ------------------------------------------------------------------ stairs II card (Card 03b, Lencioni 2019; measured trunk/arms)
 if (HOME/'card_data_stairs2.json').exists() and (HOME/'viewer_stairs2/motion.json').exists(): exec(open(HOME/'build_card_stairs2_section.py',encoding='utf-8').read())
 else: print('stairs2 card skipped (card_data_stairs2.json / viewer_stairs2 missing)')
+# ------------------------------------------------------------------ stair ascent card (Card 04, Camargo 2021 AB25 ascent segment of the same trial)
+if (HOME/'card_data_stairsup.json').exists() and (HOME/'viewer_stairsup/motion.json').exists(): exec(open(HOME/'build_card_stairsup_section.py',encoding='utf-8').read())
+else: print('stairsup card skipped (card_data_stairsup.json / viewer_stairsup missing)')

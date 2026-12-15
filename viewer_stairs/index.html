@@ -199,12 +199,12 @@ let stride=0;{const f0=0,f1=Math.min(N-1,Math.round(period/dt));stride=Math.abs(
 const cell=stride>0.5?stride/4:0.3;const gridSize=Math.round(60/cell)*cell;const grid=new THREE.GridHelper(gridSize,Math.round(gridSize/cell),0x8a97a5,0xb6c0ca);grid.position.y=0.001;grid.material.opacity=0.55;grid.material.transparent=true;sc.add(grid);
 // ---------- v8: staircase from meta (world x = progression, y up; nosing_x[k] = front edge of step k, levels_y[k] = its top; k=n+1 is the upper platform, k=0 the floor)
 const STAIRS=META.stairs||null;
-if(STAIRS){grid.visible=false;const L=STAIRS.levels_y,X=STAIRS.nosing_x,n=STAIRS.n_steps,z0=STAIRS.width_z[0],z1=STAIRS.width_z[1],zc=(z0+z1)/2,w=z1-z0;
+if(STAIRS){grid.visible=false;const L=STAIRS.levels_y,X=STAIRS.nosing_x,n=STAIRS.n_steps,z0=STAIRS.width_z[0],z1=STAIRS.width_z[1],zc=(z0+z1)/2,w=z1-z0,d=STAIRS.dir||1; // d=+1: step edges face +x (descent toward +x); d=-1: edges face -x (ascent toward +x)
  const treadMat=new THREE.MeshStandardMaterial({color:0xd6dce2,roughness:0.95,metalness:0}),noseMat=new THREE.MeshStandardMaterial({color:0x6f7a86,roughness:0.9,metalness:0});const stairG=new THREE.Group();
- const box=(x0,x1,y0,y1,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,w),mat);m.position.set((x0+x1)/2,(y0+y1)/2,zc);m.receiveShadow=true;m.castShadow=true;stairG.add(m);return m;};
- box(STAIRS.platform_x[0],X[n+1],-0.02,L[n+1],treadMat);box(X[n+1]-0.03,X[n+1],L[n+1]-0.025,L[n+1]+0.003,noseMat);
- for(let k=n;k>=1;k--){box(X[k+1],X[k],-0.02,L[k],treadMat);box(X[k]-0.03,X[k],L[k]-0.025,L[k]+0.003,noseMat);}
- box(X[1],X[1]+4,-0.02,-0.001,treadMat);sc.add(stairG);}
+ const box=(x0,x1,y0,y1,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),y1-y0,w),mat);m.position.set((x0+x1)/2,(y0+y1)/2,zc);m.receiveShadow=true;m.castShadow=true;stairG.add(m);return m;};
+ box(STAIRS.platform_x[0],STAIRS.platform_x[1],-0.02,L[n+1],treadMat);box(X[n+1]-0.03*d,X[n+1],L[n+1]-0.025,L[n+1]+0.003,noseMat);
+ for(let k=n;k>=1;k--){box(X[k+1],X[k],-0.02,L[k],treadMat);box(X[k]-0.03*d,X[k],L[k]-0.025,L[k]+0.003,noseMat);}
+ box(X[1],X[1]+4*d,-0.02,-0.001,treadMat);sc.add(stairG);}
 // ---------- bones ----------
 const boneMat=new THREE.MeshStandardMaterial({color:0xe7dfcc,roughness:0.55,metalness:0.0,envMapIntensity:0.5});
 const bodyGroups={};const boneGroup=new THREE.Group();sc.add(boneGroup);

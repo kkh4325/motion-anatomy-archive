@@ -29,6 +29,7 @@ jobs:
           python3 mesh/build_offline.py viewer_run dist/run_viewer_offline.html
           python3 mesh/build_offline.py viewer_stairs dist/stairs_viewer_offline.html
           python3 mesh/build_offline.py viewer_stairs2 dist/stairs2_viewer_offline.html
+          python3 mesh/build_offline.py viewer_stairsup dist/stairsup_viewer_offline.html
       - name: Build the site
         run: NO_ZIP=1 python3 mesh/build_site.py
       - uses: actions/configure-pages@v5

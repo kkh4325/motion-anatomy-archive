@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """Inject trunk static-optimization activation (skin_act per BodyParts3D mesh), leg SO activation and viewer meta into motion.json.
-usage: python3 trunk/merge_motion.py walk|run|stairs|stairs2
+usage: python3 trunk/merge_motion.py walk|run|stairs|stairs2|stairsup
+stairsup: Camargo stair ASCENT (same subject/trial as stairs): handled like stairs (leg SO only, synthetic upper body), staircase meta with dir=-1 (steps rise toward +x).
 stairs2: Lencioni 2019 trial with measured trunk/arms: trunk SO painted (skin_act), staircase meta, no synthetic upper body.
 stairs: leg SO activations only (the torso was locked to the pelvis for lack of torso markers, so trunk SO is reported on the card with caveats
 but not painted in the viewer); staircase geometry and camera meta for viewer v8."""
 import json,sys,numpy as np,pathlib,shutil,re
 trial=sys.argv[1]; HOME=pathlib.Path('/home/user/gait-card')
-VD=HOME/{'walk':'viewer','run':'viewer_run','stairs':'viewer_stairs','stairs2':'viewer_stairs2'}[trial]; mp=VD/'motion.json'
+VD=HOME/{'walk':'viewer','run':'viewer_run','stairs':'viewer_stairs','stairs2':'viewer_stairs2','stairsup':'viewer_stairsup'}[trial]; mp=VD/'motion.json'
 bk=VD/'motion_pre_so.json'
 if not bk.exists(): shutil.copy(mp,bk)
 M=json.load(open(bk)); UB=M.get('upper_body',{'arm_flex_deg':[0,0],'elbow_deg':[0,0],'lean_deg':0}); S=json.load(open(HOME/f'trunk/so_{trial}.json')); C=json.load(open(HOME/f'card_data_{trial}.json'))
@@ -14,7 +15,7 @@ mt=np.array(M['time']); ts=np.array(S['time'])
 def onto(a): a=np.array([np.nan if x is None else x for x in a],float); return [round(float(x),3) for x in np.interp(mt,ts,a)]
 M['activation_so']={name:onto(d['act_t']) for name,d in S['legs'].items()}
 SKIN={'iliocost_lum':'erector_il','longissimus':'erector_lt','spinalis':'erector_lt','multifidus':'multifidus','quad_lumb':'quad_lumb','rect_abd':'rect_abd','ext_obl':'ext_obl','int_obl':'int_obl','trans_abd':'trans_abd'}
-if trial!='stairs':
+if trial not in ('stairs','stairsup'):
     M['skin_act']={f'{base}_{side}':onto(S['trunk'][g][side]['act_t']) for base,g in SKIN.items() for side in ('r','l')}
     M['skin_act_note']={'spinalis_r':'극근은 모델에 없어 최장근 값으로 대체','spinalis_l':'극근은 모델에 없어 최장근 값으로 대체'}
 else:
@@ -25,6 +26,7 @@ RUN_CARD='https://claude.ai/artifact/8U1ypF7WFp1K2dwNe6sdyD'; RUN_VIEWER='https:
 STAIRS_CARD='https://claude.ai/artifact/8hm7Zcvw3durz32NVDRvig'; STAIRS_VIEWER='https://claude.ai/artifact/NxaYZW9XSUbiQKsayhcPnf'
 _AU=json.load(open(HOME/'stairs_lencioni/artifact_urls.json')) if (HOME/'stairs_lencioni/artifact_urls.json').exists() else {'viewer':'STAIRS2_VIEWER_URL','card':'STAIRS2_CARD_URL'}
 STAIRS2_CARD=_AU['card']; STAIRS2_VIEWER=_AU['viewer']
+STAIRSUP_CARD='https://kkh4325.github.io/motion-anatomy-archive/stairsup/index.html'; STAIRSUP_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/stairsup/viewer/index.html'
 if trial=='walk':
     M['meta']={'title':'보행 3D 뷰어','doc_title':'보행 3D 뷰어 · Rajagopal 2016 + EMG','card_url':WALK_CARD,'card_label':'보행 카드로','self_url':WALK_VIEWER,
       'foot_data':'자료: Rajagopal 2016 모델 + 피험자 1명의 측정 보행 · 다리 근육 색은 CMC(같은 시행 EMG 10채널로 타이밍 검증), 허리·배 근육 색은 정적 최적화 추정(측정 아님) · 근육 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP)'}
@@ -65,6 +67,48 @@ elif trial=='stairs':
       'phases':[{'abbr':p['abbr'],'ko':p['ko'],'start':p['start'],'end':p['end']} for p in ph],'phd':PHD,'km':KM,'groups':GR,
       'stairs':{'riser_m':SG['riser_m'],'tread_m':SG['tread_m'],'n_steps':SG['n_steps'],'levels_y':SG['levels_y'],'nosing_x':SG['nosing_x'],'platform_x':SG['platform_x'],'width_z':SG['width_z']},
       'foot_data':'자료: Camargo 등 2021 공개 데이터셋(Mendeley Data, CC BY 4.0) 피험자 AB25의 계단 내려가기 1시행 + Rajagopal 2016 모델 · 다리 근육 색은 CMC(같은 시행 EMG 10채널로 타이밍 대조 — 일치도 낮음, 대퇴직근 과대·광근 과소) · 몸통·팔은 마커가 없어 계산은 골반에 고정, 화면의 몸통·팔 움직임은 합성(측정 아님·활성도 없음, 끌 수 있음) · 2단·4단은 측정판이 없어 왼발 반력은 같은 피험자의 다른 시행에서 가져와 재구성 · 근육 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP)'}
+elif trial=='stairsup':
+    ph=C['phases']; st=C['source']['cycle']['stance_pct']; EV=json.load(open(HOME/'stairs_up/stairsup_events.json')); SIMU=C['simulation']
+    A=C['angles']; G=C['grf_BW']['vertical']; Mo=C['moments_Nm_per_kg']; EC=C['emg']['channels']; TC=C['stairs']['toe_clearance_cm']; LA=TC['intermediate_step']-1; LM=TC['intermediate_step']; LB=TC['landing_step']
+    toP=round(st); gv=[x if x is not None else -1 for x in G]; g1i=int(np.argmax(gv[:toP//2+1])); g1=gv[g1i]; g2i=toP//2+int(np.argmax(gv[toP//2:toP+1])); g2=gv[g2i]
+    kem=max(x for x in Mo['knee_extension_moment'] if x is not None); kei=Mo['knee_extension_moment'].index(kem)
+    pfm=min(x for x in Mo['ankle_dorsiflexion_moment'] if x is not None); pfi=Mo['ankle_dorsiflexion_moment'].index(pfm)
+    hem=min(x for x in Mo['hip_flexion_moment'] if x is not None); hei=Mo['hip_flexion_moment'].index(hem)      # largest hip extension moment
+    kf=[x if x is not None else -1 for x in A['knee_flexion']]; kfmax=max(kf[toP:]); kfi=toP+kf[toP:].index(kfmax); hf=[x if x is not None else -1 for x in A['hip_flexion']]; hfmax=max(hf); hfi=hf.index(hfmax)
+    kmin_st=min(x for x in kf[:toP+1] if x>=0)
+    pb={p['abbr']:(p['start'],p['end']) for p in ph}; lhs=round((C['source']['cycle']['contralateral_HS'][0]-C['source']['cycle']['HS'])/C['source']['cycle']['duration_s']*100); lto=pb['WA'][1]
+    def epk(c): return int(max((x if x is not None else -1,i) for i,x in enumerate(EC[c]['cycle_emg']))[1])
+    rise=SIMU.get('cycle_rise_m') or EV['pelvis_rise_m']
+    PHD={'WA':f'발이 위 단에 놓이고 체중이 이 다리로 넘어옵니다. 무릎 {A["knee_flexion"][0]:.0f}°, 엉덩이 {A["hip_flexion"][0]:.0f}°로 굽힌 채 받기 때문에 내려갈 때 같은 쿵 하는 충격은 없고, 체중의 {g1:.1f}배가 천천히 들어옵니다. 반대 발이 아래에서 떠날 때까지({lto}%)입니다.',
+         'PU':f'계단 오르기의 핵심 구간입니다. 허벅지 앞 근육과 엉덩이 뒤 근육이 짧아지면서(구심성) 굽힌 무릎과 엉덩이를 펴 몸을 두 단 위로 끌어올립니다. 무릎에 걸리는 힘이 한 주기에서 가장 크고({kem:.2f} N·m/kg, {kei}%), 골반이 가장 빠르게 올라갑니다. 무릎이 거의 다 펴지면({pb["PU"][1]}%) 끝납니다.',
+         'FCN':f'한 다리로 서서 몸을 앞·위로 옮깁니다. 반대 다리는 공중에서 두 단 위로 올라가고, 종아리 근육이 발목을 펴 마지막으로 밀어 줍니다(발목 모멘트 최대 {-pfm:.2f} N·m/kg, {pfi}%). 엉덩이 옆 근육이 골반이 처지지 않게 잡습니다. 반대 발이 위 단에 닿은 뒤({lhs}%) 이 발이 떠납니다({toP}%).',
+         'FCL':f'발이 떠난 뒤 무릎을 {kfmax:.0f}°까지 접고 엉덩이를 굽혀 다리를 들어 올립니다. 정강이 앞 근육이 발끝을 들어 중간 단({LM}단) 모서리를 넘깁니다 — 발끝과 모서리 사이는 약 {TC["intermediate_cm"]:.0f} cm입니다. 계단에서 발끝이 걸리는 사고가 나는 구간입니다.',
+         'FP':f'다리가 다음 단({LB}단) 위로 나가면 무릎을 굽힌 채({A["knee_flexion"][92]:.0f}°) 발을 단 위에 내려놓습니다. 허벅지 뒤 근육이 앞으로 나간 다리를 멈추고, 정강이 앞 근육은 닿을 때까지 발끝을 든 채로 둡니다({LB}단 모서리 위 약 {TC["landing_cm"]:.0f} cm).'}
+    KM=[{'id':'land','pct':3,'ko':'발 디디기','group':'shock','view':'side','desc':f'발이 위 단({LA}단)에 놓입니다. 무릎 {A["knee_flexion"][0]:.0f}°, 엉덩이 {A["hip_flexion"][0]:.0f}° 굽힘, 발목은 거의 중립({A["ankle_dorsiflexion"][0]:.0f}°). 내려갈 때와 달리 발끝이 아니라 발 전체로 디딥니다.'},
+        {'id':'accept','pct':lto,'ko':'체중 받기','group':'shock','view':'side','desc':f'반대 발이 아래 단에서 떠나({lto}%) 체중이 모두 이 다리로 넘어옵니다. 내려갈 때 같은 충격 없이 체중의 {g1:.2f}배가 천천히 들어오고({g1i}%에 최대), 허벅지 앞 근육과 엉덩이 뒤 근육이 굽힌 무릎·엉덩이를 붙잡으며 중둔근이 골반을 잡습니다(측정 EMG 중둔근 최대 {epk("GMED")}%).'},
+        {'id':'pullup','pct':kei,'ko':'몸 끌어올리기','group':'kneeext','view':'side','desc':f'무릎 신전 모멘트가 한 주기 최대 {kem:.2f} N·m/kg({kei}%) — 허벅지 앞 근육(광근)이 짧아지면서 무릎을 {A["knee_flexion"][pb["PU"][0]]:.0f}°에서 {kmin_st:.0f}°로 펴고, 엉덩이 뒤 근육이 엉덩이를 펴 몸을 두 단({rise*100:.0f} cm) 위로 끌어올립니다. 측정 EMG 내·외측광근 최대 {epk("VM")}·{epk("VL")}%. 무릎 앞 통증·사두근 약화에서 오르기가 힘든 이유가 이 구간입니다.'},
+        {'id':'balance','pct':round((pb["FCN"][0]+pb["FCN"][1])/2),'ko':'한 다리로 서서 옮기기','group':'hipabd','view':'front','desc':'반대 다리가 공중에서 두 단 위로 가는 동안 한 다리로 섭니다. 골반이 옆으로 처지지 않게 중둔근과 대퇴근막장근이 잡아 줍니다. 계단에서 비틀거리지 않게 하는 핵심 근육입니다.'},
+        {'id':'push','pct':pfi,'ko':'발끝으로 밀기','group':'pf','view':'side','desc':f'발목 저측굴곡 모멘트가 최대 {-pfm:.2f} N·m/kg({pfi}%) — 종아리 근육(비복근·가자미근)이 발목을 펴 몸을 앞·위로 밀어 올립니다(측정 EMG 가자미근 최대 {epk("SOL")}%, 내측 비복근 {epk("GASMED")}%). 반대 발이 위 단에 닿은 뒤({lhs}%) 이 발이 떠납니다({toP}%).'},
+        {'id':'clear','pct':round((toP+pb["FCL"][1])/2),'ko':'발 들어 넘기기','group':'swing','view':'side','desc':f'발끝이 떠난 뒤 무릎을 {kfmax:.0f}°까지 접고({kfi}%) 엉덩이를 {hfmax:.0f}°까지 굽혀({hfi}%) 다리를 두 단 위로 들어 올립니다. 정강이 앞 근육이 발끝을 들어 {LM}단 모서리를 약 {TC["intermediate_cm"]:.0f} cm 차이로 넘깁니다(측정 EMG 전경골근 최대 {epk("TA")}%).'},
+        {'id':'place','pct':92,'ko':'발 놓기','group':'kneeflex','view':'side','desc':f'무릎을 {A["knee_flexion"][92]:.0f}° 굽힌 채 엉덩이를 조금 펴면서 발을 {LB}단 위에 내려놓습니다. 허벅지 뒤 근육이 앞으로 나간 다리를 멈추고(측정 EMG 반건양근 최대 {epk("ST")}%), 정강이 앞 근육은 닿을 때까지 발끝을 들어 둡니다.'}]
+    GR={'hipext':{'desc':f'계단 오르기의 주역 중 하나입니다. 발이 닿은 뒤 굽힌 엉덩이를 펴 몸을 위로 끌어올립니다(구심성, 고관절 신전 모멘트 최대 {-hem:.2f} N·m/kg, {hei}%). 걷기보다 훨씬 많이 일합니다.'},
+        'hipflex':{'desc':'발을 뗀 뒤 다리를 접어 두 단 위로 들어 올리는 엉덩이 앞쪽 근육입니다.'},
+        'hipabd':{'desc':'한 다리로 서서 반대 다리를 위 단으로 보낼 때 골반이 옆으로 처지지 않게 잡아 주는 근육(중둔근·대퇴근막장근)입니다. 계단에서 비틀거림을 막는 핵심입니다.'},
+        'hipadd':{'desc':'다리를 몸 가운데로 모아 발을 다음 단의 가운데에 놓도록 돕는 안쪽 허벅지 근육입니다.'},
+        'kneeext':{'desc':f'계단 오르기의 주역입니다. 체중을 받고 몸을 끌어올릴 때 짧아지면서 무릎을 펴 몸을 두 단 위로 들어 올립니다(구심성). 무릎 신전 모멘트 최대 {kem:.2f} N·m/kg({kei}%)는 걷기(0.74)의 약 {kem/0.74:.0f}배입니다. 시뮬레이션(CMC)의 광근·대퇴직근 배분은 EMG와 다를 수 있으니 색은 경향으로만 보세요.'},
+        'kneeflex':{'desc':'발을 놓기 전 앞으로 나간 다리를 멈추고, 접지 뒤에는 엉덩이 펴기를 도와 몸을 끌어올리는 허벅지 뒤 근육입니다.'},
+        'pf':{'desc':f'입각기 후반에 발목을 펴 몸을 앞·위로 밀어 올리는 종아리 근육입니다(발목 모멘트 최대 {-pfm:.2f} N·m/kg, {pfi}%). 발을 놓기 전에도 미리 켜져 디딜 준비를 합니다.'},
+        'df':{'desc':'발을 뗀 뒤 발끝을 들어 단 모서리에 걸리지 않게 하고, 발을 놓을 때까지 발끝을 든 채로 두는 정강이 앞 근육입니다.'},
+        'shock':{'desc':f'발이 위 단에 놓이고 체중의 {g1:.1f}배가 들어올 때 굽힌 무릎·엉덩이를 붙잡는 근육들입니다. 내려갈 때보다 충격은 작습니다.'},
+        'swing':{'desc':'발을 뗀 뒤 다리를 접어 두 단 위로 들어 올리고 발끝을 들어 단 모서리를 넘는 근육들입니다.'},
+        'trunk':{'ko':'몸통 (허리·배) — 이 시행은 측정 자료 없음','desc':f'이 데이터셋에는 몸통 마커가 없어 역학 계산은 몸통과 팔을 골반에 고정한 채 했습니다. 그래서 허리·배 근육 색은 바뀌지 않습니다. 화면의 몸통·팔 움직임은 측정이 아니라 보기 위한 합성 동작입니다(몸통은 앞으로 {UB["lean_deg"]:.0f}° 기울인 채 골반 기울기를 상쇄해 세움, "팔·몸통 합성 동작" 체크를 끄면 계산에 쓴 고정 자세로 돌아갑니다). 측정한 오른쪽 외복사근 근전도는 왼발이 아래 단에 닿은 직후(주기 55%)에 가장 컸습니다(카드의 체간 절 참고).'},
+        'arm':{'desc':f'팔은 측정 자료가 없습니다. 화면의 팔 흔들기(앞뒤 약 {UB["arm_flex_deg"][0]:.0f}~{UB["arm_flex_deg"][1]:.0f}°, 다리와 반대 위상, 팔꿈치 {UB["elbow_deg"][0]:.0f}~{UB["elbow_deg"][1]:.0f}°)는 보기 위해 넣은 합성 동작이고 어떤 계산에도 쓰이지 않았습니다. "팔·몸통 합성 동작" 체크를 끄면 계산에 쓴 고정 자세(차렷, 팔꿈치 20°)로 돌아갑니다.'}}
+    SG=EV['stairs']
+    M['meta']={'title':'계단 오르기 3D 뷰어','doc_title':'계단 오르기 3D 뷰어 · Rajagopal 2016 + EMG','subline_prefix':f'계단 오르기 (단 높이 {SG["riser_m"]*100:.0f} cm) · 한 주기 {C["source"]["cycle"]["duration_s"]:.2f} s','stride_m':SIMU['cycle_advance_m'],'stride_label':f'한 주기 전진 {SIMU["cycle_advance_m"]:.2f} m · 두 단 올라감 {rise:.2f} m',
+      'cycle_title':'계단 오르기 한 주기 (오른발 기준)','card_url':STAIRSUP_CARD,'card_label':'계단 오르기 카드로','self_url':STAIRSUP_VIEWER,'stance_frac':round(st/100,3),
+      'phases':[{'abbr':p['abbr'],'ko':p['ko'],'start':p['start'],'end':p['end']} for p in ph],'phd':PHD,'km':KM,'groups':GR,
+      'stairs':{'riser_m':SG['riser_m'],'tread_m':SG['tread_m'],'n_steps':SG['n_steps'],'levels_y':SG['levels_y'],'nosing_x':SG['nosing_x'],'platform_x':SG['platform_x'],'width_z':SG['width_z'],'dir':-1},
+      'foot_data':f'자료: Camargo 등 2021 공개 데이터셋(Mendeley Data, CC BY 4.0) 피험자 AB25의 계단 오르기(계단 내려가기 I와 같은 시행의 오르기 구간) + Rajagopal 2016 모델 · 다리 근육 색은 CMC(같은 시행 EMG 10채널로 타이밍 대조, r 평균 {C["emg"]["summary"]["r_mean"]:.2f}) · 몸통·팔은 마커가 없어 계산은 골반에 고정, 화면의 몸통·팔 움직임은 합성(측정 아님, 끌 수 있음) · 근육 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP)'}
 elif trial=='stairs2':
     ph=C['phases']; st=C['source']['cycle']['stance_pct']; EV=json.load(open(HOME/'stairs_lencioni/stairs2_events.json')); SIMU=C['simulation']; SK=json.load(open(HOME/'stairs_lencioni/scale_ik_summary_stairs2.json'))
     A=C['angles']; G=C['grf_BW']['vertical']; Mo=C['moments_Nm_per_kg']; EC=C['emg']['channels']
@@ -140,8 +184,8 @@ else:
       'foot_data':'자료: Rajagopal 2016 모델 + 피험자 1명의 측정 달리기(트레드밀 약 3.8 m/s) · 다리 근육 색은 CMC(같은 시행 EMG 11채널로 타이밍 검증 — 보행보다 일치도 낮음), 허리·배 근육 색은 정적 최적화 추정(측정 아님) · 근육 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP)'}
 json.dump(M,open(mp,'w'),ensure_ascii=False,separators=(',',':'))
 print(trial,'motion.json',mp.stat().st_size,'bytes; skin_act',len(M.get('skin_act',{})),'activation_so',len(M['activation_so']),'frames',len(mt),'meta keys',list(M['meta'].keys()))
-if trial in ('run','stairs','stairs2'):
-    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기')}[trial]
+if trial in ('run','stairs','stairs2','stairsup'):
+    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기'),'stairsup':('계단 오르기 3D 뷰어','계단 오르기 한 주기')}[trial]
     src=(HOME/'viewer/index.html').read_text(encoding='utf-8')
     assert src.count('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>')==1
     src=src.replace('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>',f'<title>{TT[0]} · Rajagopal 2016 + EMG</title>').replace('<span id="h1t">보행 3D 뷰어</span>',f'<span id="h1t">{TT[0]}</span>').replace('<h2 id="tTitle">걷기 한 걸음</h2>',f'<h2 id="tTitle">{TT[1]}</h2>')

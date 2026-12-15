@@ -6,6 +6,7 @@ with CMC) + viewer*/motion.json emg.cycle (measured-only channels such as EO).""
 import json, html
 
 MOTIONS=[('gait','걷기','card_data_walk.json','viewer','Rajagopal 2016 예제 피험자 · 자유 속도 1.26 m/s'),('run','달리기','card_data_run.json','viewer_run','Rajagopal 2016 예제 피험자(걷기와 다른 사람) · 트레드밀 약 3.8 m/s'),
+         ('stairsup','계단 오르기 I','card_data_stairsup.json','viewer_stairsup','Camargo 2021, AB25 · 단 높이 18 cm · 몸통 고정 · 내려가기 I와 같은 사람·같은 시행'),
          ('stairs','계단 내려가기 I','card_data_stairs.json','viewer_stairs','Camargo 2021, AB25 · 단 높이 18 cm · 몸통 고정'),('stairs2','계단 내려가기 II','card_data_stairs2.json','viewer_stairs2','Lencioni 2019, Subject22 · 단 높이 18 cm · 몸통·팔 측정')]
 CANON={'GMAX':'gmax','GMED':'gmed','RF':'rf','VM':'vm','VL':'vl','BF':'bf','MH':'mh','ST':'mh','GRAC':'grac','GAS':'gasmed','GASMED':'gasmed','GASLAT':'gaslat','SOL':'sol','PL':'pl','TA':'ta','EO':'eo'}
 ROWS=[('gmax','대둔근','Gluteus maximus','엉덩이'),('gmed','중둔근','Gluteus medius','엉덩이'),
@@ -186,7 +187,7 @@ def build(root):
     trs=''.join(f'<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td><td>{c}</td><td class="n">{"–" if r is None else f"{r:.2f}"}</td><td class="n">{"–" if lag is None else f"{lag:+d}"}</td><td class="n">{"–" if oo is None else f"{oo*100:.0f}%"}</td><td class="n">{pe if pe is not None else "–"}%</td><td class="n">{pc if pc is not None else "–"}{"%" if pc is not None else ""}</td><td class="n">{"–" if cp is None else f"{cp:.2f}"}</td></tr>' for a,b,c,r,lag,oo,pe,pc,cp in table_rows)
     body=f'''
 <div class="emgwrap">
-<p class="lead">네 동작에서 잰 <b>표면 근전도(오른쪽 다리)</b>를 근육별로 나란히 놓고, 같은 시행을 OpenSim으로 푼 <b>CMC 활성도 추정</b>을 겹쳤습니다. 가로축은 오른발이 닿는 순간을 0 %로 한 한 주기, 회색 띠는 입각기입니다. 마우스를 올리거나 칸을 선택하고 ←/→ 키를 누르면 그 시점의 값과 위상이 나옵니다.</p>
+<p class="lead">다섯 동작에서 잰 <b>표면 근전도(오른쪽 다리)</b>를 근육별로 나란히 놓고, 같은 시행을 OpenSim으로 푼 <b>CMC 활성도 추정</b>을 겹쳤습니다. 가로축은 오른발이 닿는 순간을 0 %로 한 한 주기, 회색 띠는 입각기입니다. 마우스를 올리거나 칸을 선택하고 ←/→ 키를 누르면 그 시점의 값과 위상이 나옵니다.</p>
 <div class="tiles">{tiles}</div>
 <div class="legend"><span><i class="sw emg"></i>측정 EMG (면 + 선)</span><span><i class="sw cmc"></i>CMC 추정 (선)</span><span><i class="sw band"></i>입각기</span><span>● 최대 시점</span></div>
 {filt}

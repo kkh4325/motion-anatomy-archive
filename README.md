@@ -8,16 +8,16 @@
 
 | 페이지 | 내용 |
 |---|---|
-| 첫 화면 | 동작 4개(걷기 · 달리기 · 계단 내려가기 I · II)의 카드와 3D 뷰어, 핵심 순간 바로 가기, 사용법, 최근 업데이트 |
-| `emg/` EMG 아카이브 | 같은 근육을 네 동작에서 나란히 비교하고 CMC 추정과 겹침(상관 r · 지연 · on/off 일치) |
+| 첫 화면 | 동작 5개(걷기 · 달리기 · 계단 오르기 I · 계단 내려가기 I · II)의 카드와 3D 뷰어, 핵심 순간 바로 가기, 사용법, 최근 업데이트 |
+| `emg/` EMG 아카이브 | 같은 근육을 다섯 동작에서 나란히 비교하고 CMC 추정과 겹침(상관 r · 지연 · on/off 일치) |
 | `methods/` 만드는 법 | 데이터 → Scale/IK/RRA/CMC/ID → 체간 정적 최적화 → EMG 처리·비교 → 메시 정합 → 뷰어·카드 |
 | `data/` 자료·출처 | 데이터셋·라이선스·자료 요청 목록·오프라인 파일 |
 | `changelog/` | 업데이트 기록 (`CHANGELOG.md`) |
 
 ## 저장소 구성
 ```
-index.html, card_run/, card_stairs/, card_stairs2/   동작별 카드(HTML)
-viewer/, viewer_run/, viewer_stairs/, viewer_stairs2/ 3D 뷰어(템플릿 viewer/index.html + 동작별 motion.json·메시 json, 각 ~17 MB)
+index.html, card_run/, card_stairs/, card_stairs2/, card_stairsup/   동작별 카드(HTML)
+viewer/, viewer_run/, viewer_stairs/, viewer_stairs2/, viewer_stairsup/ 3D 뷰어(템플릿 viewer/index.html + 동작별 motion.json·메시 json, 각 ~17 MB)
 card_data_*.json            카드 데이터(관절각·모멘트·반력·CMC·EMG 비교)
 rajagopal_sim/              OpenSim 파이프라인 스크립트와 설정 파일(결과 .sto/.mot는 저장소에 없음, 재실행으로 생성)
 emg/ trunk/ stairs/ stairs_lencioni/ mesh/   EMG 처리, 체간 근다발 이식·정적 최적화, 계단 데이터 변환, 메시 정합·뷰어 패치·사이트 빌더
@@ -26,9 +26,9 @@ docs/                       만드는 법(methods.md), 자료 요청 목록, 참
 ```
 
 ## 업데이트 방법
-1. 데이터·카드·뷰어를 다시 만듭니다(예: `python3 build_card_data.py` → `python3 build_cards.py`, 뷰어는 `python3 trunk/merge_motion.py <trial>`). 새 뷰어 기능은 템플릿 `viewer/index.html`에 패치(`mesh/patch_viewer_v*.py`)하고 네 동작 뷰어를 다시 생성합니다.
+1. 데이터·카드·뷰어를 다시 만듭니다(예: `python3 build_card_data.py` → `python3 build_cards.py`, 뷰어는 `python3 trunk/merge_motion.py <trial>`). 새 뷰어 기능은 템플릿 `viewer/index.html`에 패치(`mesh/patch_viewer_v*.py`)하고 다섯 동작 뷰어를 다시 생성합니다.
 2. `CHANGELOG.md` 맨 위에 날짜와 바뀐 내용을 적습니다(첫 화면 "최근 업데이트"에 자동으로 올라갑니다).
-3. 커밋하고 `main`에 push하면 GitHub Actions가 `mesh/build_offline.py`(오프라인 번들 4개)와 `mesh/build_site.py`를 실행해 사이트를 올립니다(2–3분). 로컬에서 미리 보려면 `python3 mesh/build_site.py` 뒤 `dist/site/`에서 `python3 -m http.server 8000`.
+3. 커밋하고 `main`에 push하면 GitHub Actions가 `mesh/build_offline.py`(오프라인 번들 5개)와 `mesh/build_site.py`를 실행해 사이트를 올립니다(2–3분). 로컬에서 미리 보려면 `python3 mesh/build_site.py` 뒤 `dist/site/`에서 `python3 -m http.server 8000`.
 
 새 동작을 추가할 때는 `viewer_<동작>/`·`card_<동작>/`을 같은 구조로 만들고 `mesh/build_site.py`의 동작 목록과 `mesh/site_emg.py`의 `MOTIONS`에 한 줄씩 보태면 됩니다.
 

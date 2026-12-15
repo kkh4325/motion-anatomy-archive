@@ -3,7 +3,7 @@ ross-wilkinson/opensim-model-fullBodyMuscleActuated, MIT) onto the subject's sca
 lumbar joint (pelvis -> torso). Only fascicles that cross the pelvis/sacrum -> spine/rib boundary are kept; their path
 points are frozen at the neutral pose, expressed in the pelvis / torso frames, scaled with the subject's Scale factors,
 and fiber/tendon lengths are scaled with the path-length ratio (as the Scale tool does). Then Static Optimization is run.
-usage: python3 transplant_trunk.py walk|run|stairs|stairs2
+usage: python3 transplant_trunk.py walk|run|stairs|stairs2|stairsup  (stairsup = Camargo stair ascent, handled like stairs)
 stairs2 (Lencioni 2019): trunk and arms measured, lumbar coordinates free with the model's own 10 N·m lumbar actuators as reserves (as walk/run).
 stairs: the Camargo 2021 trial has no torso markers, so the lumbar coordinates were locked (0 deg) for RRA/CMC; for SO they are
 unlocked (the RRA kinematics hold them at 0) and weak lumbar reserve actuators (optimal force 10 N·m, as in the generic model) are
@@ -11,7 +11,7 @@ re-added so the transplanted fascicles have to balance the lumbar moment of a to
 import opensim as osim, numpy as np, re, sys, os, json, time
 trial=sys.argv[1] if len(sys.argv)>1 else 'walk'
 SIM='/home/user/gait-card/rajagopal_sim'
-SRC='/tmp/claude-0/s/229636618750/scratchpad/dl/rw/opensim-model-fullBodyMuscleActuated/cyclistFullBodyMuscle.osim'
+SRC=next(p for p in ['/home/user/gait-card/data_external/cyclistFullBodyMuscle.osim','/tmp/claude-0/s/229636618750/scratchpad/dl/rw/opensim-model-fullBodyMuscleActuated/cyclistFullBodyMuscle.osim'] if os.path.exists(p))   # ross-wilkinson/opensim-model-fullBodyMuscleActuated (MIT)
 osim.Logger.setLevelString('warn'); osim.ModelVisualizer.addDirToGeometrySearchPaths(f'{SIM}/Geometry')
 cm=osim.Model(SRC); cs=cm.initSystem()
 rm=osim.Model(f'{SIM}/generic_unscaled.osim'); rs=rm.initSystem()
@@ -27,13 +27,13 @@ def scales(seg):
     m=re.search(r'<Scale>\s*<scales>([^<]+)</scales>\s*<segment>%s</segment>'%seg,sx); return np.array([float(x) for x in m.group(1).split()])
 SC={'pelvis':scales('pelvis'),'torso':scales('torso')}
 tm=osim.Model(f'{SIM}/CMC/{trial}/subject_{trial}_adjusted.osim')
-if trial=='stairs':
+if trial in ('stairs','stairsup'):
     for cn,an in (('lumbar_extension','lumbar_ext'),('lumbar_bending','lumbar_bend'),('lumbar_rotation','lumbar_rot')):
         tm.updCoordinateSet().get(cn).set_locked(False)
         ca=osim.CoordinateActuator(cn); ca.setName(an); ca.setOptimalForce(10.0); ca.setMinControl(-1e9); ca.setMaxControl(1e9); tm.addForce(ca)
     print('[stairs] lumbar coordinates unlocked for SO; lumbar_ext/bend/rot reserve actuators (10 N·m) added')
 mass=sum(tm.getBodySet().get(i).getMass() for i in range(tm.getBodySet().getSize()))
-H={'walk':1.83,'run':1.78,'stairs':1.671,'stairs2':1.74}[trial]; fs=(47.05*mass*H+1289.6)/(47.05*mass*1.70+1289.6)
+H={'walk':1.83,'run':1.78,'stairs':1.671,'stairs2':1.74,'stairsup':1.671}[trial]; fs=(47.05*mass*H+1289.6)/(47.05*mass*1.70+1289.6)
 GROUP=[('IL_','erector_il'),('LTpL_','erector_lt'),('LTpT_','erector_lt'),('MF_','multifidus'),('E0_','ext_obl'),('IO','int_obl'),('QL_','quad_lumb'),('Ps_','psoas_lumbar'),('rect_abd','rect_abd'),('TR','trans_abd')]
 def group_of(n):
     if n.startswith('TRI'): return None
@@ -85,19 +85,19 @@ out=f'{SIM}/CMC/{trial}/subject_{trial}_trunk.osim'; tm.printToXML(out)
 json.dump({'trial':trial,'added':added,'skipped':skipped,'force_factor':fs,'scale':{k:v.tolist() for k,v in SC.items()},'mass_kg':mass,'source_model':'cyclistFullBodyMuscle.osim (ross-wilkinson, MIT; trunk from Bruno 2015 / Allaire 2020)'},open(f'{SIM}/CMC/{trial}/trunk_transplant.json','w'),indent=1)
 print('model ->',out)
 # ---------------- Static Optimization
-kin={'walk':'../../RRA/walk/results_rra_2/rra_walk_2_Kinematics_q.sto','run':'../../RRA/run/results_rra_3/rra_run_3_Kinematics_q.sto','stairs':'../../RRA/stairs/results_rra_3/rra_stairs_3_Kinematics_q.sto','stairs2':'../../RRA/stairs2/results_rra_3/rra_stairs2_3_Kinematics_q.sto'}[trial]
+kin={'walk':'../../RRA/walk/results_rra_2/rra_walk_2_Kinematics_q.sto','run':'../../RRA/run/results_rra_3/rra_run_3_Kinematics_q.sto','stairs':'../../RRA/stairs/results_rra_3/rra_stairs_3_Kinematics_q.sto','stairs2':'../../RRA/stairs2/results_rra_3/rra_stairs2_3_Kinematics_q.sto','stairsup':'../../RRA/stairsup/results_rra_3/rra_stairsup_3_Kinematics_q.sto'}[trial]
 cmcdir=f'{SIM}/CMC/{trial}'; os.chdir(cmcdir)
 L=open(kin).read().split('\n'); i=[k for k,l in enumerate(L) if l.strip()=='endheader'][0]+1
 while not L[i].strip(): i+=1
 rows=[l.split() for l in L[i+1:] if l.strip()]; tk=np.array([float(r[0]) for r in rows]); dt=float(np.median(np.diff(tk)))
-t0,t1={'walk':(0.45,1.80),'run':(0.83,1.546),'stairs':(84.823,86.013),'stairs2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairs2_events.json'))['cmc_window'])}[trial]; t0=max(t0,tk[0]); t1=min(t1,tk[-1]); step=max(1,int(round(0.01/dt)))
+t0,t1={'walk':(0.45,1.80),'run':(0.83,1.546),'stairs':(84.823,86.013),'stairs2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairs2_events.json'))['cmc_window']),'stairsup':tuple(json.load(open('/home/user/gait-card/stairs_up/stairsup_events.json'))['cmc_window'])}[trial]; t0=max(t0,tk[0]); t1=min(t1,tk[-1]); step=max(1,int(round(0.01/dt)))
 print(f'SO window {t0:.3f}-{t1:.3f} s, kinematics dt {dt:.4f} s -> step_interval {step}')
 setup=f'''<?xml version="1.0" encoding="UTF-8" ?>
 <OpenSimDocument Version="40600">
 <AnalyzeTool name="so_{trial}">
  <model_file>subject_{trial}_trunk.osim</model_file>
  <replace_force_set>false</replace_force_set>
- <force_set_files>{'cmc_actuators_stairs.xml' if trial=='stairs' else 'cmc_actuators_stairs2.xml' if trial=='stairs2' else 'cmc_actuators.xml'}</force_set_files>
+ <force_set_files>{'cmc_actuators_stairs.xml' if trial=='stairs' else 'cmc_actuators_stairsup.xml' if trial=='stairsup' else 'cmc_actuators_stairs2.xml' if trial=='stairs2' else 'cmc_actuators.xml'}</force_set_files>
  <results_directory>results_so</results_directory>
  <output_precision>8</output_precision>
  <initial_time>{t0}</initial_time>
