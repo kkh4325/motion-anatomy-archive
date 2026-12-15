@@ -1,5 +1,5 @@
 """Compare measured EMG envelopes with CMC activations for a trial (walk|run), right leg.
-usage: python3 validate_emg_cmc2.py walk|run|stairs|stairs2  -> emg/emg_cmc_validation_<trial>.json"""
+usage: python3 validate_emg_cmc2.py walk|run|stairs|stairs2|stairsup|stairsup2  -> emg/emg_cmc_validation_<trial>.json"""
 import sys, json, numpy as np
 trial=sys.argv[1] if len(sys.argv)>1 else 'walk'
 def read_sto(p):
@@ -14,7 +14,7 @@ MAP={'GMAX':['glmax1_r','glmax2_r','glmax3_r'],'GMED':['glmed1_r','glmed2_r','gl
 NO_CMC={'EO':'외복사근은 Rajagopal 모델에 근육이 없어 CMC와 비교하지 않음 (체간 SO 절에서 비교)'}
 KOR={'GMAX':'대둔근','GMED':'중둔근','RF':'대퇴직근','VL':'외측광근','VM':'내측광근','BF':'대퇴이두근(장두)','MH':'내측 슬괵근','GAS':'비복근','GASLAT':'외측 비복근','GASMED':'내측 비복근','SOL':'가자미근','TA':'전경골근','ST':'반건양근','GRAC':'박근','EO':'외복사근','PL':'장비골근'}
 RFS1,RFS2=E['events']['RFS1'],E['events']['RFS2']; period=RFS2-RFS1
-win={'walk':(0.48,1.78),'run':(0.86,1.535),'stairs':(84.823,86.013),'stairs2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairs2_events.json'))['cmc_window']),'stairsup':tuple(json.load(open('/home/user/gait-card/stairs_up/stairsup_events.json'))['cmc_window'])}[trial]
+win={'walk':(0.48,1.78),'run':(0.86,1.535),'stairs':(84.823,86.013),'stairs2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairs2_events.json'))['cmc_window']),'stairsup':tuple(json.load(open('/home/user/gait-card/stairs_up/stairsup_events.json'))['cmc_window']),'stairsup2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairsup2_events.json'))['cmc_window'])}[trial]
 t0,t1=max(win[0],ts[0]),min(win[1],ts[-1])
 tg=np.arange(t0,t1+1e-9,0.01); te=np.array(E['time'])
 def act_of(ms): return np.mean([np.interp(tg,ts,D[:,cols.index(f'/forceset/{m}/activation')]) for m in ms],axis=0)

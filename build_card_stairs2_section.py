@@ -42,7 +42,7 @@ STAIRS2_HTML=f'''<!DOCTYPE html>
   <h1>계단 내려가기 II (Stair descent · 몸통·팔 측정)</h1>
   <p class="sub">공개 계단 보행 데이터셋(Lencioni 2019, Sci Data, CC BY 4.0) + OpenSim 공개 모델로 만든 동작 해부학 카드 · 머리·몸통·팔 마커가 있어 <b>전신 움직임을 측정값으로 계산</b> · 다리 근활성은 같은 시행의 EMG 8채널과 대조 · 왼발 반력은 재구성 · 템플릿 v0.3 · 2026-12-13</p>
  </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STAIRS2_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 카드 (Camargo)</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STAIRS2_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{STAIRSUP2_CARD}" style="text-decoration:none">계단 오르기 II 카드 (같은 사람)</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 카드 (Camargo)</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
 </header>
 
 <div class="src">

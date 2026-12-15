@@ -10,7 +10,7 @@ BASE_URL='https://kkh4325.github.io/motion-anatomy-archive/'; REPO_URL='https://
 sys.path.insert(0,str((ROOT/'mesh').resolve())); import site_emg
 TODAY=datetime.date.today().isoformat()
 if OUT.exists(): shutil.rmtree(OUT)
-for d in ['gait/viewer','run/viewer','stairs/viewer','stairs2/viewer','stairsup/viewer','src/stairs','src/stairs_lencioni','src/stairs_up','docs','src/mesh','src/emg','src/trunk','src/rajagopal_sim','offline','emg','methods','data','changelog']:
+for d in ['gait/viewer','run/viewer','stairs/viewer','stairs2/viewer','stairsup/viewer','stairsup2/viewer','src/stairs','src/stairs_lencioni','src/stairs_up','docs','src/mesh','src/emg','src/trunk','src/rajagopal_sim','offline','emg','methods','data','changelog']:
     (OUT/d).mkdir(parents=True,exist_ok=True)
 VIEWER_ART='https://claude.ai/artifact/7dYTJuGimxFX9G12V25d79'; CARD_ART='https://claude.ai/artifact/Wivv31sHkRrzmZKoKXwM7v'
 RUN_VIEWER_ART='https://claude.ai/artifact/M6C5z5aELKrnYLwPdwiXxK'; RUN_CARD_ART='https://claude.ai/artifact/8U1ypF7WFp1K2dwNe6sdyD'
@@ -18,6 +18,7 @@ STAIRS_VIEWER_ART='https://claude.ai/artifact/NxaYZW9XSUbiQKsayhcPnf'; STAIRS_CA
 _AU=json.loads((ROOT/'stairs_lencioni/artifact_urls.json').read_text()) if (ROOT/'stairs_lencioni/artifact_urls.json').exists() else {'viewer':'STAIRS2_VIEWER_URL','card':'STAIRS2_CARD_URL'}
 STAIRS2_VIEWER_ART=_AU['viewer']; STAIRS2_CARD_ART=_AU['card']
 STAIRSUP_VIEWER_URL=BASE_URL+'stairsup/viewer/index.html'; STAIRSUP_CARD_URL=BASE_URL+'stairsup/index.html'   # Card 04 lives on the site only (no claude.ai artifact)
+STAIRSUP2_VIEWER_URL=BASE_URL+'stairsup2/viewer/index.html'; STAIRSUP2_CARD_URL=BASE_URL+'stairsup2/index.html'   # Card 04b (site only)
 # ---------------------------------------------------------------- cards + viewers (artifact links -> relative links)
 def relink(text,pairs):
     tot=0
@@ -28,8 +29,9 @@ for key,src_card,src_viewer,card_pairs,viewer_pairs in [
     ('gait',ROOT/'index.html',ROOT/'viewer',[(VIEWER_ART,'viewer/index.html'),(RUN_CARD_ART,'../run/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html')],[(CARD_ART,'../index.html'),(VIEWER_ART,'')]),
     ('run',ROOT/'card_run/index.html',ROOT/'viewer_run',[(RUN_VIEWER_ART,'viewer/index.html'),(CARD_ART,'../gait/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html')],[(RUN_CARD_ART,'../index.html'),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,'')]),
     ('stairs',ROOT/'card_stairs/index.html',ROOT/'viewer_stairs',[(STAIRS_VIEWER_ART,'viewer/index.html'),(STAIRSUP_CARD_URL,'../stairsup/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html')],[(STAIRS_CARD_ART,'../index.html'),(CARD_ART,'../../gait/index.html'),(RUN_CARD_ART,'../../run/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,''),(STAIRS_VIEWER_ART,'')]),
-    ('stairs2',ROOT/'card_stairs2/index.html',ROOT/'viewer_stairs2',[(STAIRS2_VIEWER_ART,'viewer/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(STAIRS2_CARD_ART,'../index.html'),(STAIRS_CARD_ART,'../../stairs/index.html'),(CARD_ART,'../../gait/index.html'),(RUN_CARD_ART,'../../run/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,''),(STAIRS_VIEWER_ART,''),(STAIRS2_VIEWER_ART,'')]),
-    ('stairsup',ROOT/'card_stairsup/index.html',ROOT/'viewer_stairsup',[(STAIRSUP_VIEWER_URL,'viewer/index.html'),(STAIRS_VIEWER_ART,'../stairs/viewer/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(STAIRSUP_CARD_URL,'../index.html'),(STAIRSUP_VIEWER_URL,''),(STAIRS_CARD_ART,'../../stairs/index.html'),(CARD_ART,'../../gait/index.html'),(RUN_CARD_ART,'../../run/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,''),(STAIRS_VIEWER_ART,''),(STAIRS2_VIEWER_ART,'')])]:
+    ('stairs2',ROOT/'card_stairs2/index.html',ROOT/'viewer_stairs2',[(STAIRS2_VIEWER_ART,'viewer/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(STAIRS2_CARD_ART,'../index.html'),(STAIRS_CARD_ART,'../../stairs/index.html'),(CARD_ART,'../../gait/index.html'),(RUN_CARD_ART,'../../run/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,''),(STAIRS_VIEWER_ART,''),(STAIRS2_VIEWER_ART,'')]),
+    ('stairsup',ROOT/'card_stairsup/index.html',ROOT/'viewer_stairsup',[(STAIRSUP_VIEWER_URL,'viewer/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html'),(STAIRS_VIEWER_ART,'../stairs/viewer/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(STAIRSUP_CARD_URL,'../index.html'),(STAIRSUP_VIEWER_URL,''),(STAIRS_CARD_ART,'../../stairs/index.html'),(CARD_ART,'../../gait/index.html'),(RUN_CARD_ART,'../../run/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,''),(STAIRS_VIEWER_ART,''),(STAIRS2_VIEWER_ART,'')]),
+    ('stairsup2',ROOT/'card_stairsup2/index.html',ROOT/'viewer_stairsup2',[(STAIRSUP2_VIEWER_URL,'viewer/index.html'),(STAIRS2_VIEWER_ART,'../stairs2/viewer/index.html'),(STAIRSUP_VIEWER_URL,'../stairsup/viewer/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html'),(STAIRSUP_CARD_URL,'../stairsup/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(STAIRSUP2_CARD_URL,'../index.html'),(STAIRSUP2_VIEWER_URL,''),(STAIRS2_CARD_ART,'../../stairs2/index.html'),(STAIRS_CARD_ART,'../../stairs/index.html'),(CARD_ART,'../../gait/index.html'),(RUN_CARD_ART,'../../run/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,''),(STAIRS_VIEWER_ART,''),(STAIRS2_VIEWER_ART,'')])]:
     card,n=relink(src_card.read_text(encoding='utf-8'),card_pairs); (OUT/key/'index.html').write_text(card,encoding='utf-8')
     for f in ['index.html','scene.json','motion.json','three.min.js','muscles_mesh.json','muscles_skin.json','collision.json']:
         shutil.copy(src_viewer/f, OUT/key/'viewer'/f)
@@ -39,7 +41,7 @@ for key,src_card,src_viewer,card_pairs,viewer_pairs in [
     left=sum(x.count('claude.ai/artifact') for x in (card,v,mo))
     print(f'{key}: card links replaced {n}, viewer html {m}, motion meta {k}; artifact links left {left}')
 # ---------------------------------------------------------------- offline single-file viewers (built when missing)
-for src,name in [('viewer','gait_viewer_offline.html'),('viewer_run','run_viewer_offline.html'),('viewer_stairs','stairs_viewer_offline.html'),('viewer_stairs2','stairs2_viewer_offline.html'),('viewer_stairsup','stairsup_viewer_offline.html')]:
+for src,name in [('viewer','gait_viewer_offline.html'),('viewer_run','run_viewer_offline.html'),('viewer_stairs','stairs_viewer_offline.html'),('viewer_stairs2','stairs2_viewer_offline.html'),('viewer_stairsup','stairsup_viewer_offline.html'),('viewer_stairsup2','stairsup2_viewer_offline.html')]:
     p=ROOT/'dist'/name
     if not p.exists():
         print('building',name); subprocess.run([sys.executable,'mesh/build_offline.py',src,str(p)],check=True)
@@ -51,7 +53,7 @@ shutil.copy(ROOT/'mesh/README.md', OUT/'src/mesh/README.md')
 for f in ROOT.glob('emg/*.py'): shutil.copy(f, OUT/'src/emg'/f.name)
 for f in list(ROOT.glob('trunk/*.py'))+list(ROOT.glob('trunk/*.sh'))+list(ROOT.glob('trunk/so_*.json')): shutil.copy(f, OUT/'src/trunk'/f.name)
 for f in ROOT.glob('rajagopal_sim/*.py'): shutil.copy(f, OUT/'src/rajagopal_sim'/f.name)
-for f in ['card_data_walk.json','card_data_run.json','card_data_stairs.json','card_data_stairs2.json','card_data_stairsup.json']: shutil.copy(ROOT/f, OUT/'src'/f)
+for f in ['card_data_walk.json','card_data_run.json','card_data_stairs.json','card_data_stairs2.json','card_data_stairsup.json','card_data_stairsup2.json']: shutil.copy(ROOT/f, OUT/'src'/f)
 for f in list(ROOT.glob('stairs_up/*.py'))+list(ROOT.glob('stairs_up/*.json')): shutil.copy(f, OUT/'src/stairs_up'/f.name)
 for f in list(ROOT.glob('stairs/*.py'))+list(ROOT.glob('stairs/*.json')): shutil.copy(f, OUT/'src/stairs'/f.name)
 for f in list(ROOT.glob('stairs_lencioni/*.py'))+list(ROOT.glob('stairs_lencioni/*.json')): shutil.copy(f, OUT/'src/stairs_lencioni'/f.name)
@@ -156,18 +158,18 @@ ATTR='''# 출처와 라이선스 (Attribution)
 ## 사용한 자료
 | 자료 | 용도 | 라이선스·조건 |
 |---|---|---|
-| **BodyParts3D** (Database Center for Life Science, DBCLS) · lifesciencedb.jp/bp3d · Mitsuhashi N, et al. Nucleic Acids Res 2009;37:D782 | 근육·몸통·팔 뼈의 3D 모양 (`gait/viewer/`, `run/viewer/`, `stairs/viewer/`, `stairs2/viewer/`의 `muscles_mesh.json`, `muscles_skin.json`, `collision.json`은 이 메시를 변형·가공한 파생물) | **CC BY-SA 2.1 JP**. 출처 표시를 유지하고, 파생 메시 파일은 같은 조건(저작자표시-동일조건변경허락)으로만 배포할 수 있습니다. 카드·뷰어 화면의 출처 문구를 지우지 마세요. |
+| **BodyParts3D** (Database Center for Life Science, DBCLS) · lifesciencedb.jp/bp3d · Mitsuhashi N, et al. Nucleic Acids Res 2009;37:D782 | 근육·몸통·팔 뼈의 3D 모양 (`gait/viewer/`, `run/viewer/`, `stairsup/viewer/`, `stairsup2/viewer/`, `stairs/viewer/`, `stairs2/viewer/`의 `muscles_mesh.json`, `muscles_skin.json`, `collision.json`은 이 메시를 변형·가공한 파생물) | **CC BY-SA 2.1 JP**. 출처 표시를 유지하고, 파생 메시 파일은 같은 조건(저작자표시-동일조건변경허락)으로만 배포할 수 있습니다. 카드·뷰어 화면의 출처 문구를 지우지 마세요. |
 | **OpenSim 4.6** 과 **Rajagopal 2016 전신 근골격 모델**, 예제 피험자의 보행·달리기 마커·지면반력·EMG (opensim-org/opensim-models 저장소, Pipelines/Rajagopal) | 뼈 자세·근육 경로·근활성(CMC)·관절 모멘트 계산 | OpenSim: Apache-2.0. 모델·데이터는 논문 인용 요청: Rajagopal A, et al. IEEE Trans Biomed Eng 2016;63(10):2068-79, doi 10.1109/TBME.2016.2586891. 저장소의 라이선스 파일을 함께 확인하세요. |
 | **Bruno 2015 · Allaire 2020 요추·흉추 근육 모델**, ross-wilkinson/opensim-model-fullBodyMuscleActuated 저장소의 `cyclistFullBodyMuscle.osim`에서 요추·복부 근다발 166개의 경로·파라미터를 이식 (Bruno AG, Bouxsein ML, Anderson DE. J Biomech Eng 2015;137(8):081003, DOI 10.1115/1.4030408; 저장소 README에 따르면 Allaire 2020 갱신본) | 허리·배 근육의 **모델 추정** 활성도(정적 최적화, `motion.json`의 `activation_so`·`skin_act`) | 저장소: MIT. 모델은 논문 인용 요청. 이 값은 측정 EMG가 아니라 모델 추정이며, 화면·카드에 그렇게 표시돼 있습니다. |
-| **Camargo 2021 계단·경사·평지 보행 데이터셋** (Mendeley Data; Camargo J, Ramanathan A, Flanagan W, Young A. J Biomech 2021;119:110320, DOI 10.1016/j.jbiomech.2021.110320) — 피험자 AB25의 계단 내려가기 시행(마커·계단 반력판·오른쪽 EMG 11채널)과 정적 시행 | 계단 내려가기 I 카드·뷰어 (`stairs/`). 2·4단 반력은 같은 피험자의 다른 시행에서 재구성, 몸통은 마커가 없어 고정(상지 합성 토글은 측정이 아님) | **CC BY 4.0**. 데이터셋과 논문을 인용하고 출처를 표시하세요. 원본 데이터 파일은 이 사이트에 포함하지 않았고(가공 결과만), 다른 피험자의 자료도 없습니다. |
-| **Lencioni 2019 보행·계단 데이터셋** (Sci Data; Lencioni T, Carpinella I, Rabuffetti M, Marzegan A, Ferrarin M. Sci Data 2019;6:309, DOI 10.1038/s41597-019-0323-z; figshare 컬렉션 10.6084/m9.figshare.c.4494755) — 피험자 Subject22의 계단 내려가기 시행(머리·몸통·팔 포함 마커 29개, 첫 단 아래 반력판 1개, 오른쪽 EMG 8채널)과 기립 시행 | 계단 내려가기 II 카드·뷰어 (`stairs2/`). 몸통·팔은 측정값, 왼발 반력은 질량중심 가속도로 재구성 | 논문·데이터 기술은 **CC BY 4.0**(figshare 파일은 CC0 표기). 데이터셋과 논문을 인용하고 출처를 표시하세요. 원본 데이터 파일은 포함하지 않았고(가공 결과만), 다른 피험자의 자료도 없습니다. |
+| **Camargo 2021 계단·경사·평지 보행 데이터셋** (Mendeley Data; Camargo J, Ramanathan A, Flanagan W, Young A. J Biomech 2021;119:110320, DOI 10.1016/j.jbiomech.2021.110320) — 피험자 AB25의 계단 내려가기·오르기 시행(마커·계단 반력판·오른쪽 EMG 11채널)과 정적 시행 | 계단 내려가기 I·오르기 I 카드·뷰어 (`stairs/`, `stairsup/`). 2·4단 반력은 같은 피험자의 다른 시행에서 재구성, 몸통은 마커가 없어 고정(상지 합성 토글은 측정이 아님) | **CC BY 4.0**. 데이터셋과 논문을 인용하고 출처를 표시하세요. 원본 데이터 파일은 이 사이트에 포함하지 않았고(가공 결과만), 다른 피험자의 자료도 없습니다. |
+| **Lencioni 2019 보행·계단 데이터셋** (Sci Data; Lencioni T, Carpinella I, Rabuffetti M, Marzegan A, Ferrarin M. Sci Data 2019;6:309, DOI 10.1038/s41597-019-0323-z; figshare 컬렉션 10.6084/m9.figshare.c.4494755) — 피험자 Subject22의 계단 내려가기·오르기 시행(머리·몸통·팔 포함 마커 29개, 첫 단 아래 반력판 1개, 오른쪽 EMG 8채널)과 기립 시행 | 계단 내려가기 II·오르기 II 카드·뷰어 (`stairs2/`, `stairsup2/`). 몸통·팔은 측정값, 왼발 반력은 질량중심 가속도로 재구성 | 논문·데이터 기술은 **CC BY 4.0**(figshare 파일은 CC0 표기). 데이터셋과 논문을 인용하고 출처를 표시하세요. 원본 데이터 파일은 포함하지 않았고(가공 결과만), 다른 피험자의 자료도 없습니다. |
 | **three.js** r128 (각 뷰어 폴더의 `three.min.js`) | 웹 3D 렌더링 | MIT |
 | Perry & Burnfield, *Gait Analysis* 2nd ed. (2010); McFadyen & Winter, J Biomech 1988 (계단 위상) | 보행 8단계 위상 체계와 계단 5위상, 위상별 주동근 설명 | 교과서·논문 내용을 요약·인용. 그림·표를 그대로 복제하지 않았습니다. |
 
 ## 이 아카이브 자체의 글·코드
 - 설명 글과 그림(카드·뷰어 화면·설명 문구·EMG 아카이브): **CC BY-SA 4.0** (BodyParts3D 파생 파일과 함께 배포하므로 동일조건변경허락).
 - 파이썬 스크립트(`src/`, 저장소의 `.py`): **MIT**.
-- 수치는 동작마다 예제 피험자 1명의 한 시행이며 규준치가 아닙니다(걷기·달리기·계단 I·계단 II는 서로 다른 사람; 계단 오르기 I과 내려가기 I은 같은 사람의 같은 시행). 계단 I 카드(Camargo)의 체간 수치는 몸통을 고정한 모델의 참고값이고, 계단 II 카드(Lencioni)의 몸통·팔 움직임은 측정값이지만 체간 근활성은 모델 추정(체간 EMG 없음)이며 왼발 반력은 재구성값입니다. 교육용 자료이며 진단·치료 결정을 대신하지 않습니다.
+- 수치는 동작마다 예제 피험자 1명의 한 시행이며 규준치가 아닙니다(걷기·달리기·계단 I·계단 II는 서로 다른 사람; 계단 오르기 I과 내려가기 I은 같은 사람의 같은 시행, 계단 오르기 II와 내려가기 II는 같은 사람·같은 계단의 두 시행). 계단 I 카드(Camargo)의 체간 수치는 몸통을 고정한 모델의 참고값이고, 계단 II 카드(Lencioni)의 몸통·팔 움직임은 측정값이지만 체간 근활성은 모델 추정(체간 EMG 없음)이며 왼발 반력은 재구성값입니다. 교육용 자료이며 진단·치료 결정을 대신하지 않습니다.
 - 허리·배 근육의 색(SO)은 모델 추정이고, 달리기·계단의 다리 근육 색(CMC)은 같은 시행 EMG와의 일치도가 걷기보다 낮습니다(EMG 아카이브의 r 표 참고). 재배포할 때 이 안내를 함께 두세요.
 
 ## 개인정보
@@ -178,6 +180,7 @@ ATTR='''# 출처와 라이선스 (Attribution)
 DS=[('걷기','Rajagopal 2016 예제 피험자 (subject11), 자유 속도 1.26 m/s, 85 kg','마커 · 지면반력 · 표면 EMG 10채널(오른쪽)','opensim-models 저장소 (Rajagopal 2016 논문 인용)','gait/index.html'),
     ('달리기','Rajagopal 2016 예제 피험자(걷기와 다른 사람), 트레드밀 약 3.8 m/s, 73 kg','마커 · 지면반력 · 표면 EMG 11채널(오른쪽)','opensim-models 저장소 (Rajagopal 2016 논문 인용)','run/index.html'),
     ('계단 오르기 I','Camargo 2021, AB25 (계단 내려가기 I과 같은 사람, 같은 시행의 오르기 구간), 단 높이 18 cm(7인치), 53 kg','마커(다리·골반) · 계단 반력판 · 표면 EMG 11채널(오른쪽, 외복사근 포함)','Mendeley Data, CC BY 4.0','stairsup/index.html'),
+    ('계단 오르기 II','Lencioni 2019, Subject22 (계단 내려가기 II와 같은 사람·같은 계단; 바닥에서 두 단 계단에 올라서는 한 걸음), 단 높이 18 cm, 71 kg','마커 29개(머리·몸통·팔 포함) · 반력판 1개 · 표면 EMG 8채널(오른쪽)','figshare 컬렉션 10.6084/m9.figshare.c.4494755, CC BY 4.0 / CC0','stairsup2/index.html'),
     ('계단 내려가기 I','Camargo 2021, AB25, 단 높이 18 cm(7인치), 53 kg','마커(다리·골반) · 계단 반력판 · 표면 EMG 11채널(오른쪽, 외복사근 포함)','Mendeley Data, CC BY 4.0','stairs/index.html'),
     ('계단 내려가기 II','Lencioni 2019, Subject22, 단 높이 18 cm, 71 kg','마커 29개(머리·몸통·팔 포함) · 반력판 1개 · 표면 EMG 8채널(오른쪽)','figshare 컬렉션 10.6084/m9.figshare.c.4494755, CC BY 4.0 / CC0','stairs2/index.html')]
 dsrows=''.join(f'<tr><td><a href="../{u}">{html.escape(a)}</a></td><td>{html.escape(b)}</td><td>{html.escape(c)}</td><td>{inline(d)}</td></tr>' for a,b,c,d,u in DS)
@@ -190,7 +193,7 @@ DATA_BODY=f'''<h1>자료·출처</h1>
  <div class="card"><h3 style="font-size:16px">출처와 라이선스</h3><p style="font-size:14px;color:var(--text2)">BodyParts3D(CC BY-SA 2.1 JP), OpenSim·Rajagopal 2016, Bruno 2015 체간 모델, Camargo 2021, Lencioni 2019, three.js. 재배포 시 지켜야 할 조건.</p><a class="btn" href="../docs/attribution.html">보기</a></div>
  <div class="card"><h3 style="font-size:16px">자료 요청 목록</h3><p style="font-size:14px;color:var(--text2)">체간·상지 근전도 문헌, 새 동작 데이터셋, 스포츠 근전도 논문·서적의 DOI 목록과 쓰임새.</p><a class="btn" href="../docs/data_wantlist.html">목록 보기</a></div>
  <div class="card"><h3 style="font-size:16px">계단 보행 참고 문헌</h3><p style="font-size:14px;color:var(--text2)">계단 내려가기 카드를 만들 때 검토한 데이터셋·논문과 채택 여부.</p><a class="btn" href="../docs/stairs_refs.html">보기</a></div>
- <div class="card"><h3 style="font-size:16px">오프라인 파일</h3><p style="font-size:14px;color:var(--text2)">인터넷 없는 진료실·태블릿용 단일 파일 뷰어(각 약 17 MB).</p><a class="btn" href="../offline/gait_viewer_offline.html" download>걷기</a> <a class="btn" href="../offline/run_viewer_offline.html" download>달리기</a> <a class="btn" href="../offline/stairsup_viewer_offline.html" download>계단 오르기</a> <a class="btn" href="../offline/stairs_viewer_offline.html" download>계단 I</a> <a class="btn" href="../offline/stairs2_viewer_offline.html" download>계단 II</a></div>
+ <div class="card"><h3 style="font-size:16px">오프라인 파일</h3><p style="font-size:14px;color:var(--text2)">인터넷 없는 진료실·태블릿용 단일 파일 뷰어(각 약 17 MB).</p><a class="btn" href="../offline/gait_viewer_offline.html" download>걷기</a> <a class="btn" href="../offline/run_viewer_offline.html" download>달리기</a> <a class="btn" href="../offline/stairsup_viewer_offline.html" download>계단 오르기 I</a> <a class="btn" href="../offline/stairsup2_viewer_offline.html" download>계단 오르기 II</a> <a class="btn" href="../offline/stairs_viewer_offline.html" download>계단 내려가기 I</a> <a class="btn" href="../offline/stairs2_viewer_offline.html" download>계단 내려가기 II</a></div>
  <div class="card"><h3 style="font-size:16px">공유와 배포 안내</h3><p style="font-size:14px;color:var(--text2)">노션 삽입, QR, 오프라인 배포, 저장소에서 사이트가 만들어지는 방식, 지켜야 할 조건.</p><a class="btn" href="../docs/share_guide.html">안내 보기</a></div>
  <div class="card"><h3 style="font-size:16px">소스 코드</h3><p style="font-size:14px;color:var(--text2)">OpenSim 파이프라인, EMG 처리, 메시 정합, 카드·사이트 빌더. 사이트의 <code>src/</code>와 GitHub 저장소.</p><a class="btn" href="{REPO_URL}">GitHub</a></div>
 </div>
@@ -199,7 +202,7 @@ DATA_BODY=f'''<h1>자료·출처</h1>
 (OUT/'data/index.html').write_text(page('자료·출처',DATA_BODY,1,'동작 자료의 출처·라이선스·요청 목록',active='data/index.html'),encoding='utf-8')
 # ---------------------------------------------------------------- EMG archive page
 emg_body,emg_css,n_rows,n_ch=site_emg.build(ROOT)
-(OUT/'emg/index.html').write_text(page('EMG 아카이브',f'<h1>EMG 아카이브 <small>같은 근육, 다섯 동작</small></h1>'+emg_body,1,'걷기·달리기·계단 오르기·내려가기에서 잰 표면 근전도를 근육별로 비교하고 CMC 추정과 겹쳐 봅니다',extra_css=emg_css,active='emg/index.html',narrow=False),encoding='utf-8')
+(OUT/'emg/index.html').write_text(page('EMG 아카이브',f'<h1>EMG 아카이브 <small>같은 근육, 여섯 동작</small></h1>'+emg_body,1,'걷기·달리기·계단 오르기·내려가기에서 잰 표면 근전도를 근육별로 비교하고 CMC 추정과 겹쳐 봅니다',extra_css=emg_css,active='emg/index.html',narrow=False),encoding='utf-8')
 print('emg page: rows',n_rows,'channels',n_ch)
 # ---------------------------------------------------------------- landing
 KM=[('heel','발뒤꿈치 닿기','3%'),('stand','한 다리로 서기','25%'),('push','발끝으로 땅 밀기','52%'),('lift','발 들어 앞으로 보내기','74%'),('brake','내려놓기 전 속도 줄이기','90%'),('trunk','몸통 세우기','50%')]
@@ -214,6 +217,9 @@ SUKM=json.loads(ROOT.joinpath('viewer_stairsup/motion.json').read_text(encoding=
 sukml=''.join(f'<a class="chip" href="stairsup/viewer/index.html#simple-km{k["id"]}">{k["ko"]} <span>{k["pct"]}%</span></a>' for k in SUKM)
 SU=json.loads(ROOT.joinpath('card_data_stairsup.json').read_text(encoding='utf-8')); _sum=max(x for x in SU['moments_Nm_per_kg']['knee_extension_moment'] if x is not None); _sug=max(x for x in SU['grf_BW']['vertical'] if x is not None); _suh=-min(x for x in SU['moments_Nm_per_kg']['hip_flexion_moment'] if x is not None); _sua=-min(x for x in SU['moments_Nm_per_kg']['ankle_dorsiflexion_moment'] if x is not None)
 SD1=json.loads(ROOT.joinpath('card_data_stairs.json').read_text(encoding='utf-8')); _sdm=max(x for x in SD1['moments_Nm_per_kg']['knee_extension_moment'] if x is not None)
+SU2KM=json.loads(ROOT.joinpath('viewer_stairsup2/motion.json').read_text(encoding='utf-8'))['meta']['km']
+su2kml=''.join(f'<a class="chip" href="stairsup2/viewer/index.html#simple-km{k["id"]}{"-srcso" if k["id"]=="trunk" else ""}">{k["ko"]} <span>{k["pct"]}%</span></a>' for k in SU2KM)
+SU2=json.loads(ROOT.joinpath('card_data_stairsup2.json').read_text(encoding='utf-8')); _su2m=max(x for x in SU2['moments_Nm_per_kg']['knee_extension_moment'] if x is not None); _su2g=max(x for x in SU2['grf_BW']['vertical'] if x is not None); _su2h=-min(x for x in SU2['moments_Nm_per_kg']['hip_flexion_moment'] if x is not None); _su2a=-min(x for x in SU2['moments_Nm_per_kg']['ankle_dorsiflexion_moment'] if x is not None); _su2l=[-x for x in SU2['angles']['lumbar_extension'] if x is not None]; _su2s=SU2['stairs']['left_grf_reconstruction']['selfcheck_right_single_support']['rms_pctBW'][1]
 rkml=''.join(f'<a class="chip" href="run/viewer/index.html#simple-km{k["id"]}{"-srcso" if k["id"]=="trunk" else ""}">{k["ko"]} <span>{k["pct"]}%</span></a>' for k in RKM)
 # recent updates from CHANGELOG.md (## date · title, then bullets)
 ups=[]
@@ -230,7 +236,7 @@ def clip(x,n=170):
 upd=''.join(f'<li><span class="d">{html.escape(d)}</span><span><b>{html.escape(t)}</b>{html.escape(clip(b[0]) if b else "")}</span></li>' for d,t,b in ups[:5])
 LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
 <p class="lead">사람의 동작을 측정 데이터(마커·지면반력·<b>표면 근전도</b>)로 OpenSim 근골격 모델에 재현하고, 실제 해부 메시 위에 어느 근육이 언제 일하는지 색으로 보여 주는 교육용 아카이브입니다. 근전도는 측정값이고, 근육 색의 일부(CMC·정적 최적화)는 모델 추정입니다. 치료사가 환자에게 설명할 때 쓰도록 만들었고, 동작은 하나씩 늘려 갑니다.</p>
-<div class="kpis"><div class="kpi"><div class="l">동작</div><div class="v">5</div><div class="s">걷기 · 달리기 · 계단 오르기 I · 내려가기 I · II</div></div><div class="kpi"><div class="l">측정 EMG 채널</div><div class="v">{n_ch}</div><div class="s">오른쪽 다리 표면 근전도, 근육 {n_rows}종</div></div><div class="kpi"><div class="l">3D 근육 모델</div><div class="v">80 + 145</div><div class="s">OpenSim 다리 근육 + BodyParts3D 몸통·팔·발 메시</div></div><div class="kpi"><div class="l">공개 데이터셋</div><div class="v">3</div><div class="s">Rajagopal 2016 · Camargo 2021 · Lencioni 2019</div></div></div>
+<div class="kpis"><div class="kpi"><div class="l">동작</div><div class="v">6</div><div class="s">걷기 · 달리기 · 계단 오르기 I · II · 내려가기 I · II</div></div><div class="kpi"><div class="l">측정 EMG 채널</div><div class="v">{n_ch}</div><div class="s">오른쪽 다리 표면 근전도, 근육 {n_rows}종</div></div><div class="kpi"><div class="l">3D 근육 모델</div><div class="v">80 + 145</div><div class="s">OpenSim 다리 근육 + BodyParts3D 몸통·팔·발 메시</div></div><div class="kpi"><div class="l">공개 데이터셋</div><div class="v">3</div><div class="s">Rajagopal 2016 · Camargo 2021 · Lencioni 2019</div></div></div>
 
 <h2>동작</h2>
 <div class="card">
@@ -272,6 +278,19 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
 </div>
 
 <div class="card" style="margin-top:14px">
+ <h3>계단 오르기 II <span style="font-weight:400;color:var(--text2);font-size:15px">· 단 높이 18 cm · Lencioni 2019 공개 데이터셋 · 몸통·팔 측정 · 내려가기 II와 같은 사람</span></h3>
+ <div class="meta">Rajagopal 2016 전신 모델 · OpenSim 4.6 (IK → RRA ×3 → CMC → ID, Scale은 내려가기 II와 공유) · 머리·몸통·팔 마커 29개로 <b>전신 움직임 측정</b>(요추·어깨·팔꿈치 자유) · 같은 시행 표면 EMG 8채널과 대조(r 평균 {SU2['emg']['summary']['r_mean']:.2f}) · 바닥에 선 자세에서 두 단 계단에 <b>올라서는 한 걸음</b>(정상 상태 보행이 아님) · 반력판이 첫 단 아래 하나라 왼발 반력은 질량중심 가속도로 재구성(자체 검사 오차 체중의 {_su2s}%) · 같은 사람의 <b>오르기·내려가기를 나란히 비교</b>할 수 있음</div>
+ <div class="btns">
+  <a class="btn primary" href="stairsup2/viewer/index.html">3D 뷰어 열기 (분석 모드)</a>
+  <a class="btn warm" href="stairsup2/viewer/index.html#simple">환자 설명 모드로 열기</a>
+  <a class="btn" href="stairsup2/index.html">계단 오르기 II 카드 (수치·그래프·검증)</a>
+ </div>
+ <div style="font-size:14px;color:var(--text2)">핵심 순간으로 바로 가기:</div>
+ <div class="chips">{su2kml}</div>
+ <div class="note">한 주기 {SU2['source']['cycle']['duration_s']:.2f} s에 몸이 바닥 높이에서 두 단({SU2['simulation']['cycle_rise_m']*100:.0f} cm) 위로 올라가며(오른발은 1단 → 윗단), 발 전체로 디디고(접지 때 무릎 {SU2['angles']['knee_flexion'][0]:.0f}° 굽힘) 몸을 끌어올리는 구간에 무릎 신전 모멘트가 {_su2m:.2f} N·m/kg(같은 사람의 내려가기 {_s2m:.2f})로 최대, 고관절 신전 {_su2h:.2f}·발목 저측굴곡 {_su2a:.2f} N·m/kg, 수직 반력 최대 {_su2g:.2f} BW. 몸통은 골반 기준 {min(_su2l):.0f}~{max(_su2l):.0f}° 앞으로 굽힌 채입니다(측정값). 다리 근육의 CMC 크기는 EMG와 맞지 않는 곳이 있어 환자 설명에는 EMG 모드를 쓰고, 허리·배 근육 색은 모델 추정(체간 EMG 없음)입니다.</div>
+</div>
+
+<div class="card" style="margin-top:14px">
  <h3>계단 내려가기 I <span style="font-weight:400;color:var(--text2);font-size:15px">· 단 높이 18 cm · Camargo 2021 공개 데이터셋</span></h3>
  <div class="meta">Rajagopal 2016 전신 모델 · OpenSim 4.6 (Scale → IK → RRA ×3 → CMC → ID) · 같은 시행 표면 EMG 11채널과 대조(일치도 낮음) · 계단을 실측 치수로 그린 뷰어 · 몸통 마커가 없어 몸통·팔 고정(상지 합성 토글은 측정이 아님) · 2·4단 반력은 재구성 · 걷기·달리기와 다른 피험자</div>
  <div class="btns">
@@ -299,8 +318,8 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
 
 <h2>EMG 아카이브</h2>
 <div class="card">
- <h3 style="font-size:18px">같은 근육, 다섯 동작 <span style="font-weight:400;color:var(--text2);font-size:14px">· 측정 EMG {n_ch}채널 · 근육 {n_rows}종</span></h3>
- <p style="font-size:14px;color:var(--text2);margin:6px 0 10px">가자미근·비복근·전경골근·광근·대퇴직근·슬괵근·둔근 등을 걷기·달리기·계단 오르기·내려가기 I·II에서 나란히 놓고, 같은 시행의 CMC 추정과 겹쳐 타이밍이 맞는지(상관 r·지연·on/off 일치) 봅니다. 각 칸에서 그 근육만 남긴 뷰어 장면으로 바로 갑니다. 크기는 시행별 최대값 기준이라 동작 간 크기 비교는 하지 않습니다.</p>
+ <h3 style="font-size:18px">같은 근육, 여섯 동작 <span style="font-weight:400;color:var(--text2);font-size:14px">· 측정 EMG {n_ch}채널 · 근육 {n_rows}종</span></h3>
+ <p style="font-size:14px;color:var(--text2);margin:6px 0 10px">가자미근·비복근·전경골근·광근·대퇴직근·슬괵근·둔근 등을 걷기·달리기·계단 오르기 I·II·내려가기 I·II에서 나란히 놓고, 같은 시행의 CMC 추정과 겹쳐 타이밍이 맞는지(상관 r·지연·on/off 일치) 봅니다. 각 칸에서 그 근육만 남긴 뷰어 장면으로 바로 갑니다. 크기는 시행별 최대값 기준이라 동작 간 크기 비교는 하지 않습니다.</p>
  <a class="btn primary" href="emg/index.html">EMG 아카이브 열기</a>
 </div>
 
@@ -318,9 +337,9 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
 <div class="cards">
  <div class="card"><h3 style="font-size:16px">만드는 법</h3><p style="font-size:14px;color:var(--text2)">측정 데이터 → OpenSim(Scale·IK·RRA·CMC·ID) → 체간 정적 최적화 → EMG 처리·비교 → BodyParts3D 메시 정합 → 뷰어·카드. 스크립트는 <code>src/</code>.</p><a class="btn" href="methods/index.html">과정 보기</a></div>
  <div class="card"><h3 style="font-size:16px">자료·출처</h3><p style="font-size:14px;color:var(--text2)">동작별 데이터셋과 라이선스, 자료 요청 목록, 참고 문헌, 오프라인 파일.</p><a class="btn" href="data/index.html">보기</a></div>
- <div class="card"><h3 style="font-size:16px">오프라인 파일</h3><p style="font-size:14px;color:var(--text2)">인터넷 없는 진료실·태블릿용. 파일 하나(각 약 17 MB)를 내려받아 두 번 클릭하면 같은 뷰어가 열립니다.</p><a class="btn" href="offline/gait_viewer_offline.html" download>걷기</a> <a class="btn" href="offline/run_viewer_offline.html" download>달리기</a> <a class="btn" href="offline/stairsup_viewer_offline.html" download>계단 오르기</a> <a class="btn" href="offline/stairs_viewer_offline.html" download>계단 I</a> <a class="btn" href="offline/stairs2_viewer_offline.html" download>계단 II</a></div>
+ <div class="card"><h3 style="font-size:16px">오프라인 파일</h3><p style="font-size:14px;color:var(--text2)">인터넷 없는 진료실·태블릿용. 파일 하나(각 약 17 MB)를 내려받아 두 번 클릭하면 같은 뷰어가 열립니다.</p><a class="btn" href="offline/gait_viewer_offline.html" download>걷기</a> <a class="btn" href="offline/run_viewer_offline.html" download>달리기</a> <a class="btn" href="offline/stairsup_viewer_offline.html" download>계단 오르기 I</a> <a class="btn" href="offline/stairsup2_viewer_offline.html" download>계단 오르기 II</a> <a class="btn" href="offline/stairs_viewer_offline.html" download>계단 내려가기 I</a> <a class="btn" href="offline/stairs2_viewer_offline.html" download>계단 내려가기 II</a></div>
 </div>'''
-(OUT/'index.html').write_text(page(SITE_KO,LAND,0,'측정 근전도와 OpenSim 근골격 시뮬레이션, 실제 해부 메시로 걷기·달리기·계단 내려가기를 3D로 보여주는 교육용 아카이브',active='index.html',narrow=False).replace(f'<title>{SITE_KO} · {SITE}</title>',f'<title>{SITE} · {SITE_KO}</title>'),encoding='utf-8')
+(OUT/'index.html').write_text(page(SITE_KO,LAND,0,'측정 근전도와 OpenSim 근골격 시뮬레이션, 실제 해부 메시로 걷기·달리기·계단 오르내리기를 3D로 보여주는 교육용 아카이브',active='index.html',narrow=False).replace(f'<title>{SITE_KO} · {SITE}</title>',f'<title>{SITE} · {SITE_KO}</title>'),encoding='utf-8')
 (OUT/'404.html').write_text(page('페이지를 찾을 수 없음',f'<h1>페이지를 찾을 수 없습니다</h1><p class="lead">주소가 바뀌었거나 아직 없는 페이지입니다. <a href="{BASE_URL}">첫 화면</a>으로 돌아가거나 위 메뉴를 쓰세요.</p>',0,active=None),encoding='utf-8')
 (OUT/'.nojekyll').write_text('',encoding='utf-8'); (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\n',encoding='utf-8')
 # ---------------------------------------------------------------- share guide / site README
@@ -330,8 +349,8 @@ README=f'''# {SITE} · 공유와 배포 안내
 
 ```
 index.html                 첫 화면(동작 목록·EMG 아카이브·사용법·업데이트)
-gait/ run/ stairsup/ stairs/ stairs2/   동작별 카드(index.html)와 3D 뷰어(viewer/, 각 약 17 MB)
-emg/index.html             EMG 아카이브: 같은 근육을 다섯 동작에서 비교, CMC 추정과 겹침
+gait/ run/ stairsup/ stairsup2/ stairs/ stairs2/   동작별 카드(index.html)와 3D 뷰어(viewer/, 각 약 17 MB)
+emg/index.html             EMG 아카이브: 같은 근육을 여섯 동작에서 비교, CMC 추정과 겹침
 methods/index.html         만드는 법(파이프라인·EMG 처리·비교 지표·한계)
 data/index.html            자료·출처·라이선스·요청 목록
 changelog/index.html       업데이트 기록

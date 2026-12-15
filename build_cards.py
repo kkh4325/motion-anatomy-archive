@@ -10,6 +10,7 @@ STAIRS_VIEWER=sys.argv[3] if len(sys.argv)>3 else 'https://claude.ai/artifact/Nx
 _AU=json.load(open(HOME/'stairs_lencioni/artifact_urls.json')) if (HOME/'stairs_lencioni/artifact_urls.json').exists() else {'viewer':'STAIRS2_VIEWER_URL','card':'STAIRS2_CARD_URL'}
 STAIRS2_VIEWER=_AU['viewer']; STAIRS2_CARD=_AU['card']
 STAIRSUP_CARD='https://kkh4325.github.io/motion-anatomy-archive/stairsup/index.html'; STAIRSUP_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/stairsup/viewer/index.html'   # Card 04 (site only)
+STAIRSUP2_CARD='https://kkh4325.github.io/motion-anatomy-archive/stairsup2/index.html'; STAIRSUP2_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/stairsup2/viewer/index.html'   # Card 04b (site only)
 BK=HOME/'index_v02_backup.html'
 if not BK.exists(): shutil.copy(HOME/'index.html',BK)
 src=BK.read_text(encoding='utf-8')
@@ -20,7 +21,7 @@ WD=json.load(open(HOME/'card_data_walk.json')); RD=json.load(open(HOME/'card_dat
 # ------------------------------------------------------------------ shared script
 JS=r'''<script>
 const D=JSON.parse(document.getElementById('data').textContent);
-const RUN=D.trial==='run',STAIRSUP=D.trial==='stairsup',STAIRS=(D.trial==='stairs'||D.trial==='stairs2'||STAIRSUP);
+const RUN=D.trial==='run',STAIRSUP=(D.trial==='stairsup'||D.trial==='stairsup2'),STAIRS=(D.trial==='stairs'||D.trial==='stairs2'||STAIRSUP);
 const S=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
 const tip=document.getElementById('tip');
 const f1=x=>x==null?'–':(Math.round(x*10)/10).toLocaleString();
@@ -486,3 +487,6 @@ else: print('stairs2 card skipped (card_data_stairs2.json / viewer_stairs2 missi
 # ------------------------------------------------------------------ stair ascent card (Card 04, Camargo 2021 AB25 ascent segment of the same trial)
 if (HOME/'card_data_stairsup.json').exists() and (HOME/'viewer_stairsup/motion.json').exists(): exec(open(HOME/'build_card_stairsup_section.py',encoding='utf-8').read())
 else: print('stairsup card skipped (card_data_stairsup.json / viewer_stairsup missing)')
+# ------------------------------------------------------------------ stair ascent II card (Card 04b, Lencioni 2019 Subject22 StepUp: same subject/staircase as Card 03b, measured trunk/arms)
+if (HOME/'card_data_stairsup2.json').exists() and (HOME/'viewer_stairsup2/motion.json').exists(): exec(open(HOME/'build_card_stairsup2_section.py',encoding='utf-8').read())
+else: print('stairsup2 card skipped (card_data_stairsup2.json / viewer_stairsup2 missing)')

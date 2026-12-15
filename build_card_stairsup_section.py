@@ -86,7 +86,7 @@ STAIRSUP_HTML=f'''<!DOCTYPE html>
   <h1>계단 오르기 (Stair ascent)</h1>
   <p class="sub">공개 계단 보행 데이터셋(Camargo 2021, CC BY 4.0) + OpenSim 공개 모델로 만든 동작 해부학 카드 · <b>계단 내려가기 I 카드와 같은 사람·같은 계단·같은 시행</b>의 오르기 구간 · 다리 근활성은 같은 시행의 EMG와 대조(r 평균 {SEU['summary']['r_mean']:.2f}) · 체간은 몸통 마커가 없어 참고용 · 템플릿 v0.3 · 2026-12-14</p>
  </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STAIRSUP_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 내려가기 I 카드 (같은 사람)</a><a class="btn" href="{STAIRS2_CARD}" style="text-decoration:none">계단 II 카드 (몸통·팔 측정)</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STAIRSUP_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 내려가기 I 카드 (같은 사람)</a><a class="btn" href="{STAIRSUP2_CARD}" style="text-decoration:none">계단 오르기 II 카드 (몸통·팔 측정)</a><a class="btn" href="{STAIRS2_CARD}" style="text-decoration:none">계단 II 카드 (몸통·팔 측정)</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
 </header>
 
 <div class="src">
