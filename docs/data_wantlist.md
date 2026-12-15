@@ -1,4 +1,4 @@
-# 동작 해부학 아카이브 · 자료 요청 목록 (2026-12-09 작성 · 2026-12-11 갱신)
+# 동작 해부학 아카이브 · 자료 요청 목록 (2026-12-09 작성 · 2026-12-15 갱신)
 
 PubMed에서 서지·DOI를 확인한 목록입니다. 각 항목 뒤에 "왜 필요한지"와 "어떻게 쓸지"를 적었습니다.
 업로드 형식: 논문은 PDF(그림이 선명해야 곡선을 디지털화할 수 있음), 서적은 해당 장(章)의 스캔/PDF, 데이터셋은 원본 압축파일 그대로.
@@ -8,6 +8,7 @@ PubMed에서 서지·DOI를 확인한 목록입니다. 각 항목 뒤에 "왜 �
 - 지금 뷰어의 체간·상지 근육에 활성도가 없는 이유는 "문헌이 없어서"가 아니라, 이 피험자 시행의 EMG가 하지 10채널뿐이고 모델(Rajagopal 2016)에 체간·팔 근육이 없기 때문입니다. 이전 작업에서는 문헌 검색을 하지 않았습니다.
 - 척추기립근·복근·광배근·삼각근의 보행 중 EMG 평균 곡선은 문헌에 여러 편 있습니다(아래 1절). 다만 "다른 피험자 집단의 평균 패턴"이므로 뷰어에서는 CMC/EMG와 구분되는 세 번째 소스 "문헌 EMG 패턴"으로, 색과 설명을 따로 달아 넣는 것이 맞습니다.
 - 공개 데이터셋 중에도 체간(등) 근육 EMG가 포함된 보행 데이터가 있습니다(Van Criekinge 2023, 등·하지 14근육). 이것이 들어오면 "같은 피험자의 측정값"으로 체간 색을 칠할 수 있습니다.
+- **(2026-12-15 추가) 발 안쪽 근육·족저근막**: 달리기 뷰어(Card 02)에 발바닥 활성도가 없는 이유도 같습니다. 이 시행의 EMG 11채널(BF, GASLAT, GASMED, GMAX, GMED, MH, RF, SOL, TA, VL, VM)에 발 안쪽 근육이 없고, Rajagopal 2016 모델에는 발 안쪽 근육·족저근막·중족부 관절이 없어(발 = 거골·종골·발가락, MTP 관절만) CMC/SO 추정도 불가능합니다. 발 안쪽 근육 EMG는 근내(fine-wire) 전극이 필요해 공개 데이터셋(Camargo 2021, Lencioni 2019 포함)에도 없습니다. 문헌으로 보충하려면 1b절.
 
 ## 1. 걷기·달리기 중 체간·상지 EMG (곡선 디지털화 대상) — 우선순위 순
 
@@ -25,6 +26,52 @@ PubMed에서 서지·DOI를 확인한 목록입니다. 각 항목 뒤에 "왜 �
 | ★ | Thorstensson A, Carlson H, Zomlefer MR, Nilsson J. Lumbar back muscle activity in relation to trunk movements during locomotion in man. Acta Physiol Scand 1982;116(1):13-20 | 10.1111/j.1748-1716.1982.tb10593.x | 다열근·최장근 근내 EMG, 걷기 1–2.5 m/s·달리기 2–7 m/s. "양쪽 발 닿기 직전 두 번 켜진다"는 고전 근거. |
 | ★ | Winter DA, Yack HJ. EMG profiles during normal human walking: stride-to-stride and inter-subject variability. Electroencephalogr Clin Neurophysiol 1987;67(5):402-411 | 10.1016/0013-4694(87)90003-4 | 16근육(척추기립근 포함) 프로파일과 변동성. Winter 서적 부록과 같은 데이터. |
 | 참고 | Ivanenko YP, Poppele RE, Lacquaniti F. Five basic muscle activation patterns account for muscle activity during human locomotion. J Physiol 2004;556(Pt 1):267-282 | 10.1113/jphysiol.2003.057174 | 12–16 하지·체간 근육, 속도·체중지지 변화. PMC 오픈액세스. |
+
+## 1b. 달리기·걷기 중 발 안쪽 근육 EMG · 족저근막 장력 (2026-12-15 추가, PubMed에서 서지·DOI 확인)
+
+지금 상태: 뷰어의 발 근육 7개(abd_hal, fdb, abd_dm_foot, edb, ehb, fdmb_foot, dors_int_foot; BodyParts3D)는 활성도 없이 모양만 따라 움직이고, 긴 발가락 굽힘근·폄근(fdl, fhl, edl, ehl)만 모델에 있어 CMC 추정이 표시됩니다. BodyParts3D 부품 목록에 족저근막(plantar aponeurosis) 메시는 없고(FMA 목록에 일반 'aponeurosis'뿐), 네모 발바닥근(quadratus plantae)도 없습니다 → 족저근막은 종골 결절→중족골두·기절골 띠 메시를 직접 만들어야 합니다. 달리기 시행 속도는 트레드밀 약 3.8 m/s입니다.
+
+### (A) 발 안쪽 근육 EMG — 곡선 디지털화 대상
+
+| 우선 | 논문 | DOI | 왜·어떻게 |
+|---|---|---|---|
+| ★★★ | Kelly LA, Lichtwark G, Cresswell AG. Active regulation of longitudinal arch compression and recoil during walking and running. J R Soc Interface 2015;12(102):20141076 | 10.1098/rsif.2014.1076 | 걷기 1.25 m/s, 달리기 2.78·**3.89 m/s**(우리 달리기 시행 ≈3.8 m/s와 거의 같음), 9명; 엄지벌림근(AH)·짧은발가락굽힘근(FDB)·네모발바닥근(QP) 근내 EMG + 근건 길이. 입각기 평균 곡선 → AH·FDB 메시의 "문헌 EMG 패턴" 소스. OA(PMC4277100) |
+| ★★★ | Kelly LA, Farris DJ, Lichtwark GA, Cresswell AG. The influence of foot-strike technique on the neuromechanical function of the foot. Med Sci Sports Exerc 2018;50(1):98-108 | 10.1249/MSS.0000000000001420 | 맨발 2.8 m/s, 뒤꿈치 vs 앞발 착지 13명; FDB·AH EMG + 중족부 모멘트·일(앞발 착지에서 FDB +20%, AH +17%). 착지 방식별 두 번째 곡선 |
+| ★★ | Kelly LA, Lichtwark GA, Farris DJ, Cresswell A. Shoes alter the spring-like function of the human foot during running. J R Soc Interface 2016;13(119):20160174 | 10.1098/rsif.2016.0174 | 신발 유무 비교: 신발에서 FDB 최대 +60%, 아치 압축 −25%. 신발 조건 설명문. OA(PMC4938082) |
+| ★★ | Riddick R, Farris DJ, Kelly LA. The foot is more than a spring: human foot muscles perform work to adapt to the energetic requirements of locomotion. J R Soc Interface 2019;16(150):20180680 | 10.1098/rsif.2018.0680 | 26 cm 스텝 오르기·내리기 중 FDB·AH EMG(평지 대비 +69~410%) → 계단 카드(03·04)의 발 그룹 설명·패턴. OA(PMC6364639) |
+| ★★ | Farris DJ, Kelly LA, Cresswell AG, Lichtwark GA. The functional importance of human foot muscles for bipedal locomotion. Proc Natl Acad Sci USA 2019;116(5):1645-1650 | 10.1073/pnas.1812820116 | 경골신경 차단 실험(걷기·달리기): 발 안쪽 근육은 아치 강성엔 기여가 작고, 밀어내기 때 발 앞부분을 굳히는 데 기여. 환자 설명 문구의 근거. OA(PMC6358692) |
+| ★ | Zelik KE, La Scaleia V, Ivanenko YP, Lacquaniti F. Coordination of intrinsic and extrinsic foot muscles during walking. Eur J Appl Physiol 2015;115(4):691-701 | 10.1007/s00421-014-3056-x | 걷기 표면 EMG(EHB·EDB·FHB·AH 등), MTP 굴곡근→폄근 순차 최대 타이밍 → 걷기 뷰어의 edb·ehb 메시 패턴 |
+| ★ | Mann R, Inman VT. Phasic activity of intrinsic muscles of the foot. J Bone Joint Surg Am 1964;46:469-481 | (DOI 없음, PMID 14131426) | 고전 근내 EMG; 교과서 위상 그림의 원출처 |
+| ★ | Reeser LA, Susman RL, Stern JT. Electromyographic studies of the human foot: experimental approaches to hominid evolution. Foot Ankle 1983;3(6):391-407 | 10.1177/107110078300300607 | FDL·FDB·QP·AH·새끼벌림근 근내 EMG, 4명 |
+
+### (B) 족저근막 장력·변형률 — 띠 메시 색의 근거
+
+| 우선 | 논문 | DOI | 왜·어떻게 |
+|---|---|---|---|
+| ★★★ | McDonald KA, Stearne SM, Alderson JA, North I, Pires NJ, Rubenson J. The role of arch compression and metatarsophalangeal joint dynamics in modulating plantar fascia strain in running. PLoS One 2016;11(4):e0152602 | 10.1371/journal.pone.0152602 | 달리기 중 족저근막 변형률 곡선(아치 압축분 + MTP분), 앞발·뒤꿈치 착지 18명 → 달리기 뷰어 띠 색의 1순위 근거. OA CC BY(PMC4824348) |
+| ★★★ | Welte L, Kelly LA, Kessler SE, Lieberman DE, D'Andrea SE, Lichtwark GA, Rainbow MJ. The extensibility of the plantar fascia influences the windlass mechanism during human running. Proc Biol Sci 2021;288(1943):20202095 | 10.1098/rspb.2020.2095 | 고속 X선으로 달리기 중 족저근막 신장을 직접 측정. 변형률 곡선 교차 검증. OA(PMC7893268) |
+| ★★ | Caravaggi P, Pataky T, Goulermas JY, Savage R, Crompton R. A dynamic model of the windlass mechanism of the foot: evidence for early stance phase preloading of the plantar aponeurosis. J Exp Biol 2009;212(Pt 15):2491-2499 | 10.1242/jeb.025767 | 걷기 중 족저근막 5갈래 장력(최대 1.5 BW), 초기 입각기 preloading → 걷기 뷰어 띠 색 |
+| ★★ | Erdemir A, Hamel AJ, Fauth AR, Piazza SJ, Sharkey NA. Dynamic loading of the plantar aponeurosis in walking. J Bone Joint Surg Am 2004;86(3):546-552 | 10.2106/00004623-200403000-00013 | 사체 보행 시뮬레이션: 족저근막 장력 최대 96±36% BW, 아킬레스건 힘과 r=0.76 → "아킬레스 힘 비례 거친 추정"의 유일한 근거(걷기·사체 자료라 달리기 외삽은 근거 없음) |
+| ★★ | Chen TL, Wong DW, Wang Y, Lin J, Zhang M. Foot arch deformation and plantar fascia loading during running with rearfoot strike and forefoot strike: a dynamic finite element analysis. J Biomech 2019;83:260-272 | 10.1016/j.jbiomech.2018.12.007 | 유한요소: 앞발 착지에서 족저근막 장력 +18.7~109%. 착지 방식 설명 |
+| ★ | Giddings VL, Beaupré GS, Whalen RT, Carter DR. Calcaneal loading during walking and running. Med Sci Sports Exerc 2000;32(3):627-634 | 10.1097/00005768-200003000-00012 | 유한요소: 아킬레스건 힘 걷기 3.9 BW·달리기 7.7 BW, 최대 하중 시점(걷기 입각 70%, 달리기 60%). 족저근막 힘 곡선은 본문 확인 필요 |
+
+### (C) 설명문 근거 (디지털화 대상 아님, 대부분 OA)
+
+- Ker RF, Bennett MB, Bibby SR, Kester RC, Alexander RM. The spring in the arch of the human foot. Nature 1987;325:147-149. DOI 10.1038/325147a0
+- Kelly LA, Cresswell AG, Farris DJ. The energetic behaviour of the human foot across a range of running speeds. Sci Rep 2018;8:10576. DOI 10.1038/s41598-018-28946-1 (OA CC BY; 2.2·3.3·4.4 m/s, 발 전체 일·파워)
+- Farris DJ, Birch J, Kelly L. Foot stiffening during the push-off phase of human walking is linked to active muscle contraction, and not the windlass mechanism. J R Soc Interface 2020;17(168):20200208. DOI 10.1098/rsif.2020.0208 (OA)
+- Kelly LA, Cresswell AG, Racinais S, Whiteley R, Lichtwark G. Intrinsic foot muscles have the capacity to control deformation of the longitudinal arch. J R Soc Interface 2014;11(93):20131188. DOI 10.1098/rsif.2013.1188 (OA)
+- Kelly LA, Farris DJ, Cresswell AG, Lichtwark GA. Intrinsic foot muscles contribute to elastic energy storage and return in the human foot. J Appl Physiol 2019;126(1):231-238. DOI 10.1152/japplphysiol.00736.2018
+- Welte L, Kelly LA, Lichtwark GA, Rainbow MJ. Influence of the windlass mechanism on arch-spring mechanics during dynamic foot arch deformation. J R Soc Interface 2018;15(145):20180270. DOI 10.1098/rsif.2018.0270 (OA)
+- Holowka NB, Richards A, Sibson BE, Lieberman DE. The human foot functions like a spring of adjustable stiffness during running. J Exp Biol 2021;224(Pt 1):jeb219667. DOI 10.1242/jeb.219667
+- Smith RE, Lichtwark GA, Kelly LA. Flexor digitorum brevis utilizes elastic strain energy to contribute to both work generation and energy absorption at the foot. J Exp Biol 2022;225(8):jeb243792. DOI 10.1242/jeb.243792 (OA; 스텝·점프·착지)
+- Wisdish SJ, Rice HM, Farris DJ. Torque-angle relationships of human toe flexor muscles highlight their capacity for propulsion in gait. J Exp Biol 2025;228(1):jeb249816. DOI 10.1242/jeb.249816 (OA)
+- Wearing SC, Smeathers JE, Urry SR, Hennig EM, Hills AP. The pathomechanics of plantar fasciitis. Sports Med 2006;36(7):585-611. DOI 10.2165/00007256-200636070-00004 (리뷰; 족저근막염 환자 설명)
+
+### (D) 발 다분절 모델 (제대로 하려면 — 중족부·전족부 마커가 있는 새 데이터셋이 필요)
+
+- Malaquias TM, Silveira C, Aerts W, De Groote F, Dereymaeker G, Vander Sloten J, Jonkers I. Extended foot-ankle musculoskeletal models for application in movement analysis. Comput Methods Biomech Biomed Engin 2017;20(2):153-159. DOI 10.1080/10255842.2016.1206533 (KU Leuven 5분절 발 모델)
+- Kim Y, Lee KM, Koo S. Joint moments and contact forces in the foot during walking. J Biomech 2018;74:79-85. DOI 10.1016/j.jbiomech.2018.04.022 (5분절 발 모델 + 인대, 걷기 10명)
 
 ## 2. 새 동작용 공개 데이터셋 (마커 + 지면반력, 일부 EMG) — 애니메이션을 만들 수 있는 것
 
@@ -69,3 +116,4 @@ PubMed에서 서지·DOI를 확인한 목록입니다. 각 항목 뒤에 "왜 �
 1. 논문 그림의 평균 곡선을 디지털화(축 보정 포함)해 보행주기 0–100% 101점으로 재표본 → `viewer/literature_emg.json`에 근육별로 저장(출처 DOI, 피험자 수, 속도, 정규화 방식 함께).
 2. 뷰어에 네 번째 활성도 소스 "문헌 EMG 패턴(다른 집단 평균)"을 추가(지금은 CMC·EMG·SO 추정의 세 소스). 체간 근육은 SO 추정과 문헌 패턴을 나란히 비교해 타이밍이 맞는지 검증하고, 상지 근육은 이 소스로만 색이 칠해진다. 범례와 호버에 "이 피험자 측정 아님"을 명시.
 3. 데이터셋(C3D/TRC+GRF)이 오면 지금의 파이프라인(Scale→IK→RRA→CMC→ID, 메시 바인딩)으로 새 동작 카드+뷰어를 만듭니다. 투구·타격은 상지 근육이 있는 모델이 필요하므로 체간·팔 근육은 BodyParts3D 메시를 뼈에 붙여 움직이고, 색은 3절의 위상별 %MVIC 표로 칠하는 방식(측정 EMG 대체)으로 시작합니다.
+4. (2026-12-15) 발 안쪽 근육(AH·FDB)은 2번의 "문헌 EMG 패턴" 소스로 넣고, 족저근막은 종골 결절→중족골두·기절골로 이어지는 띠 메시를 만들어(BodyParts3D에 없음) 문헌 변형률(달리기 McDonald 2016, 걷기 Caravaggi 2009)로 색칠합니다. 둘 다 "다른 피험자 평균(문헌)" 표시를 붙여 이 피험자의 CMC/EMG와 구분하고, 네모발바닥근(QP)은 메시가 없어 곡선만 보관합니다.
