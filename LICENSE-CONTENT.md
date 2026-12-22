@@ -11,4 +11,5 @@ BodyParts3D(DBCLS, **CC BY-SA 2.1 JP**)의 해부 메시를 변형한 파생물�
 - BodyParts3D © DBCLS (CC BY-SA 2.1 JP), OpenSim·Rajagopal et al. 2016, Bruno et al. 2015·Allaire et al. 2020 체간 모델(ross-wilkinson 저장소, MIT),
   Camargo et al. 2021 (Mendeley Data, CC BY 4.0), Lencioni et al. 2019 (Sci Data·figshare, CC BY 4.0), three.js (MIT)의 출처 문구를 지우지 말 것.
 - 원시 측정 데이터는 포함되어 있지 않으며(가공 결과만), 모든 자료는 공개 예제 피험자의 것입니다. 환자 자료를 이 저장소나 사이트에 올리지 마세요.
+- 발 안쪽 근육·족저근막의 문헌 곡선(`viewer*/literature_foot.json`, `mesh/literature_src/`)은 Kelly 2015, Zelik 2015, Riddick 2019, McDonald 2016, Caravaggi 2009 논문의 그림에서 읽어 낸 수치(집단 평균)입니다. 논문 본문·그림은 포함하지 않았으며, 재배포할 때 출처(DOI)를 남기세요. 족저근막 띠 메시는 BodyParts3D 발뼈 치수로 만든 합성 메시(CC BY-SA 2.1 JP 파생물)입니다.
 - 교육용 자료이며 진단·치료 결정을 대신하지 않는다는 안내를 남겨 두세요.

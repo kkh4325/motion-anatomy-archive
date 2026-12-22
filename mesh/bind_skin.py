@@ -33,6 +33,55 @@ for g,ids in BONE_GROUPS.items():
 bone_trees={g:cKDTree(trimesh.util.concatenate(ms).sample(60000 if g=='torso' else 30000)) for g,ms in bone_src.items()}
 print('bone trees built',round(time.time()-t0,1),'s',flush=True)
 # ---------------- muscles ----------------
+
+# ---------------- synthetic plantar aponeurosis (BodyParts3D has no plantar fascia mesh) ----------------
+def synth_plantar_fascia():
+    """Five slips from the plantar surface of the calcaneal tuberosity to the metatarsal heads and on to the proximal
+    phalanx bases (right foot, BodyParts3D frame after M: x forward, y up, z lateral). Each slip is a 1.5 mm slab laid
+    1.5 mm under the plantar envelope of the BodyParts3D foot bones and intrinsic muscles, so it hugs the sole like the real
+    aponeurosis (superficial to flexor digitorum brevis) and stretches when the toes extend (windlass) because its distal
+    part is skinned to the toes body. Dimensions follow the bones themselves; the geometry is schematic, not a scan."""
+    bone_ids=[24497,24528,24500,24521,24507,24509,24511,24513,24515,43253,32634,32636,32638,32640]
+    bones={k:load(k) for k in bone_ids}; soft=[load(k) for k in [37459,37461,37463,37471]]   # abd hal, FDB, abd dig min, FDMB
+    allv=np.vstack([m.vertices for m in list(bones.values())+soft]); tree=cKDTree(allv[:,[0,2]])
+    def env(x,z,r=0.006):
+        idx=tree.query_ball_point([x,z],r); return float(allv[idx,1].min()) if idx else None
+    cv=bones[24497].vertices; post=cv[cv[:,0]<cv[:,0].min()+0.030]; j=np.argmin(post[:,1])
+    O=np.array([post[j,0]+0.004,post[j,1],0.073])                     # medial calcaneal tubercle, plantar surface
+    heads=[]
+    for k in [24507,24509,24511,24513,24515]:
+        v=bones[k].vertices; h=v[v[:,0]>v[:,0].max()-0.012]; heads.append(h[np.argmin(h[:,1])])
+    heads=np.array(heads)
+    parts=[]; thk=0.0015; under=0.0015
+    for k in range(5):
+        zo0=O[2]-0.008+k*0.0032+0.0002; zo1=zo0+0.0028                 # contiguous 3.2 mm bands at the origin (0.4 mm gaps)
+        H=heads[k]; D=H+np.array([0.013,0.0,0.0])                      # on to the proximal phalanx base
+        rows=[]
+        for u in np.linspace(0,1,13):
+            c=(1-u)*O+u*H; w=(1-u)*0.0014+u*0.004; rows.append((c,w,zo0,zo1,u))
+        for u in (0.5,1.0):
+            c=(1-u)*H+u*D; w=0.004-u*0.001; rows.append((c,w,None,None,1+u))
+        V=[]
+        for c,w,za,zb,u in rows:
+            if za is not None and u<=1: zl=(1-u)*zo0+u*(c[2]-w); zr=(1-u)*zo1+u*(c[2]+w)
+            else: zl=c[2]-w; zr=c[2]+w
+            for s in (0.0,0.5,1.0):
+                z=zl+s*(zr-zl); x=c[0]; e=env(x,z); y=(e if e is not None else c[1])-under; V.append([x,y,z])
+        V=np.array(V).reshape(len(rows),3,3)
+        V[:,:,1]=np.array([np.convolve(np.pad(V[:,c,1],2,mode='edge'),np.ones(5)/5,mode='valid') for c in range(3)]).T   # smooth along the slip
+        R,C=V.shape[:2]; top=V.reshape(-1,3); bot=top-np.array([0,thk,0]); P=np.vstack([top,bot]); n=R*C; F=[]
+        q=lambda r,c:r*C+c
+        for r in range(R-1):
+            for c in range(C-1):
+                a,b,d,e=q(r,c),q(r,c+1),q(r+1,c),q(r+1,c+1)
+                F+=[[a,b,e],[a,e,d],[n+a,n+e,n+b],[n+a,n+d,n+e]]
+        edge=[(q(0,c),q(0,c+1)) for c in range(C-1)]+[(q(r,C-1),q(r+1,C-1)) for r in range(R-1)]+[(q(R-1,c+1),q(R-1,c)) for c in range(C-1)]+[(q(r+1,0),q(r,0)) for r in range(R-1)]
+        for a,b in edge: F+=[[a,n+b,b],[a,n+a,n+b]]
+        m=trimesh.Trimesh(P,np.array(F),process=True); m.fix_normals(); parts.append(m)
+    m=trimesh.util.concatenate(parts)
+    print(f'plantar fascia synthesized: origin {np.round(O,3)} heads x {heads[:,0].min():.3f}-{heads[:,0].max():.3f} z {heads[:,2].min():.3f}-{heads[:,2].max():.3f} faces {len(m.faces)} verts {len(m.vertices)} y {m.vertices[:,1].min():.4f}..{m.vertices[:,1].max():.4f}',flush=True)
+    return m
+
 GROUPS=[
  ('iliocost_lum','장늑근(요부)','iliocostalis lumborum',[22740],['pelvis','torso']),
  ('longissimus','최장근','longissimus thoracis',[22751],['pelvis','torso']),
@@ -108,6 +157,7 @@ GROUPS=[
  ('ehb','단무지신근','extensor hallucis brevis',[51144],['calcn_r','toes_r']),
  ('fdmb_foot','단소지굴근(발)','flexor digiti minimi brevis (foot)',[37471],['calcn_r','toes_r']),
  ('dors_int_foot','배측골간근(발)','dorsal interossei (foot)',[74140],['calcn_r','toes_r']),
+ ('plantar_fascia','족저근막','plantar aponeurosis (synthetic band)',['SYN:plantar_fascia'],['calcn_r','toes_r'],{'fascia'}),
 ]
 BODY_LIST=['pelvis','torso','humerus_r','ulna_r','radius_r','hand_r','humerus_l','ulna_l','radius_l','hand_l','femur_r','tibia_r','calcn_r','toes_r','femur_l','tibia_l','calcn_l','toes_l']
 def left(b): return b.replace('_r','_l') if b.endswith('_r') else b
@@ -115,10 +165,11 @@ PA=[];PB=[];NA_=[];NB_=[];WA=[];BA=[];BB=[];IDX=[];meshes=[];voff=0
 def q8(n): return np.clip(np.round(n*127),-127,127).astype(np.int8)
 for grp in GROUPS:
     gname,ko,en,fmas,bodies=grp[:5]; flags=grp[5] if len(grp)>5 else set()
-    m=trimesh.util.concatenate([load(f) for f in fmas])
+    m=synth_plantar_fascia() if 'fascia' in flags else trimesh.util.concatenate([load(f) for f in fmas])
     if gname=='intercost_ext':  # bilateral mesh: keep the right half (OpenSim +z = right)
         keep=m.vertices[:,2]>0.0; fmask=keep[m.faces].all(1); m=trimesh.Trimesh(m.vertices,m.faces[fmask],process=True); m.remove_unreferenced_vertices()
-    area=m.area; target=int(np.clip(area*22000,600,3200)); m=decimate(m,target)
+    area=m.area; target=int(np.clip(area*22000,600,3200))
+    if 'fascia' not in flags: m=decimate(m,target)
     V=m.vertices.copy(); nb=len(bodies)
     W=np.zeros((len(V),nb))
     for j,b in enumerate(bodies):
@@ -143,7 +194,7 @@ for grp in GROUPS:
         PA.append(pa.astype(np.float32)); PB.append(pb.astype(np.float32)); NA_.append(q8(na)); NB_.append(q8(nbv))
         WA.append(np.clip(np.round(wa*255),0,255).astype(np.uint8)); BA.append(np.array([BODY_LIST.index(b) for b in bodA],np.uint8)); BB.append(np.array([BODY_LIST.index(b) for b in bodB],np.uint8))
         IDX.append((faces+voff).astype(np.uint32))
-        meshes.append({'name':gname+'_'+side,'ko':ko,'en':en,'side':'m' if 'midline' in flags else side,'tendon':'tendon' in flags,'bodies':[left(b) for b in bodies] if side=='l' else bodies,'vOff':voff,'nV':len(Vs),'iOff':int(sum(len(x) for x in IDX[:-1]))*3,'nI':int(len(faces))*3})
+        meshes.append({'name':gname+'_'+side,'ko':ko,'en':en,'side':'m' if 'midline' in flags else side,'tendon':'tendon' in flags,'fascia':'fascia' in flags,'bodies':[left(b) for b in bodies] if side=='l' else bodies,'vOff':voff,'nV':len(Vs),'iOff':int(sum(len(x) for x in IDX[:-1]))*3,'nI':int(len(faces))*3})
         voff+=len(Vs)
     print(f'{gname:16s} faces {len(m.faces):5d} verts {len(V):5d} bodies {bodies} wA mean {wa.mean():.2f}  bbox y {Vg[:,1].min():.2f}-{Vg[:,1].max():.2f}',flush=True)
 PA=np.vstack(PA);PB=np.vstack(PB);NA_=np.vstack(NA_);NB_=np.vstack(NB_);WA=np.concatenate(WA);BA=np.concatenate(BA);BB=np.concatenate(BB);IDX=np.vstack(IDX).ravel()

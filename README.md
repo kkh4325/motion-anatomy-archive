@@ -2,7 +2,7 @@
 
 사람의 동작(걷기·달리기·계단 오르내리기)을 공개 데이터셋의 **마커·지면반력·표면 근전도**로 OpenSim 근골격 모델에 재현하고,
 실제 해부 메시(BodyParts3D) 위에 어느 근육이 언제 일하는지 색으로 보여 주는 환자 교육용 아카이브입니다.
-근전도는 측정값이고, 근육 색의 일부(CMC·정적 최적화)는 모델 추정입니다.
+근전도는 측정값이고, 근육 색의 일부(CMC·정적 최적화)는 모델 추정이며, 발 안쪽 근육·족저근막 색은 논문에 실린 다른 사람들의 평균 패턴(뷰어 v11, 문헌)입니다.
 
 **사이트**: https://kkh4325.github.io/motion-anatomy-archive/
 
@@ -21,12 +21,14 @@ viewer/, viewer_run/, viewer_stairs/, viewer_stairs2/, viewer_stairsup/, viewer_
 card_data_*.json            카드 데이터(관절각·모멘트·반력·CMC·EMG 비교)
 rajagopal_sim/              OpenSim 파이프라인 스크립트와 설정 파일(결과 .sto/.mot는 저장소에 없음, 재실행으로 생성)
 emg/ trunk/ stairs/ stairs_lencioni/ mesh/   EMG 처리, 체간 근다발 이식·정적 최적화, 계단 데이터 변환, 메시 정합·뷰어 패치·사이트 빌더
+mesh/literature_src/        발 안쪽 근육·족저근막 문헌 곡선(논문 그림에서 읽어 냄)과 디지타이저 — 뷰어의 발 색(문헌 패턴)의 원자료
 docs/                       만드는 법(methods.md), 자료 요청 목록, 참고 문헌
 .github/workflows/pages.yml push마다 사이트를 만들어 GitHub Pages에 배포
 ```
 
 ## 업데이트 방법
 1. 데이터·카드·뷰어를 다시 만듭니다(예: `python3 build_card_data.py` → `python3 build_cards.py`, 뷰어는 `python3 trunk/merge_motion.py <trial>`). 새 뷰어 기능은 템플릿 `viewer/index.html`에 패치(`mesh/patch_viewer_v*.py`)하고 여섯 동작 뷰어를 다시 생성(HTML만 바꿀 때는 `python3 trunk/merge_motion.py <trial> --html-only`)합니다.
+   카드를 다시 만든 뒤에는 `python3 build_card_foot_section.py`로 "발바닥은?" 절을 다시 끼웁니다. 발 문헌 곡선을 고치면 `python3 mesh/build_literature_foot.py`로 여섯 뷰어의 `literature_foot.json`을 다시 씁니다.
 2. `CHANGELOG.md` 맨 위에 날짜와 바뀐 내용을 적습니다(첫 화면 "최근 업데이트"에 자동으로 올라갑니다).
 3. 커밋하고 `main`에 push하면 GitHub Actions가 `mesh/build_offline.py`(오프라인 번들 6개)와 `mesh/build_site.py`를 실행해 사이트를 올립니다(2–3분). 로컬에서 미리 보려면 `python3 mesh/build_site.py` 뒤 `dist/site/`에서 `python3 -m http.server 8000`.
 

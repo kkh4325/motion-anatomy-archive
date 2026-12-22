@@ -141,6 +141,11 @@ footer{margin-top:40px;font-size:12px;color:var(--text-2);border-top:1px solid v
 <div class="tablewrap"><table id="trunkTable"></table></div>
 <div class="note"><b>읽는 법</b> · 달리기에서는 체간 활성도가 걷기의 4~6배다. 오른발 접지 직후(12~22%)에 <b>왼쪽</b> 최장근 0.34 · 장늑근 0.18 · 다열근 0.14 · 내복사근 0.46 · 복횡근 0.51이 켜지고, 왼발 접지 뒤(57~72%)에는 <b>오른쪽</b>이 켜지는 교대 패턴이다 — 땅을 딛는 다리의 반대쪽 허리·옆구리 근육이 더 크게 일한다(골반이 처지고 몸통이 돌아가는 것을 반대쪽에서 붙잡는 그림). 복직근은 공중기·말기 유각(57%, 93%)에 최대 0.50. 요추 모멘트는 신전 1.34 N·m/kg(17%), 측굴 1.08(13%), 회전 0.55로 걷기(0.40 / 0.33 / 0.19)의 3배 안팎이고, SO가 남긴 요추 예비 토크는 최대 8.8 N·m(회전)로 모멘트의 10% 수준. 문헌(Saunders 2005: 트레드밀 1~5 m/s, 세침+표면 EMG)에서도 속도가 빨라질수록 체간 근활성 진폭이 커지고 요추-골반 회전의 최대가 접지 전으로 당겨지며, Cappellini 2006에서 척추기립근은 걷기·달리기 모두 접지 부근에 봉우리를 둔다 — 크기 증가와 접지 타이밍은 일치하지만 <b>좌우 우세 패턴과 진폭은 EMG로 검증하지 않았다</b>. <b>한계</b> · 보행 카드와 같음(단일 요추 관절, 중립 자세 경로, 공동수축 과소추정, 광배근 제외, 극근은 최장근 값으로 대체, 대요근 중복) + 달리기 SO의 골반 잔차 모멘트 RMS 12~15 N·m(최대 45 N·m)가 체간 모멘트의 일부를 흡수했을 수 있음.</div>
 
+<!-- foot-lit:start -->
+<h2>발바닥은? — 발 안쪽 근육·족저근막 <span class="tag">문헌 평균 패턴 · 이 피험자 측정 아님 · 뷰어 v11</span></h2>
+<p class="sub">이 주자의 발 안쪽 근육 EMG는 없다. 뷰어 v11은 <b>Kelly 2015</b>의 맨발 트레드밀 달리기 3.89 m/s(이 주자는 3.82 m/s) 평균 곡선(9명, 미세 와이어 EMG)을 입혔다: 무지외전근 최대 86 %(입각기 60 %), 단지굴근 32 %(66 %), 족저방형근 66 %(65 %, 메시 없음) — 발이 땅에 닿아 아치가 눌리는 동안 켜져 아치를 버티고, 발을 떼기 전에 꺼진다(아치 스프링을 능동적으로 조절하는 근육; Farris 2019에서 이 근육들을 차단하면 발가락으로 미는 힘이 줄었다). 걷기(1.25 m/s)의 AH 33 %·FDB 7 %와 견주면 2.6~4.5배다. 족저근막 띠의 색은 <b>McDonald 2016</b>(18명, 신발, 2.7 m/s)의 변형률로, 앞발 착지와 뒤꿈치 착지 집단의 평균: 최대 약 1.9 %(입각기 58 %), 맨발이면 2.1 %, 아치 깔창을 넣으면 0.6 %. 이 주자는 중족 착지라 두 집단의 평균을 썼다. 공중기(유각기)는 0.</p>
+<div class="note"><b>읽는 법</b> · 이 절과 뷰어의 발 안쪽 근육·족저근막 색은 <b>이 피험자의 측정값이 아니라</b> 논문에 실린 다른 사람들의 평균 패턴을 이 피험자의 입각기·유각기 길이에 맞춰 펼친 것이다(개인차 큼, 논문 그림의 음영 띠가 표준편차). 발 안쪽 근육은 근육 속에 가는 전극을 꽂아야 잴 수 있어 공개 보행 데이터셋에는 없고, Rajagopal 모델에도 발 안쪽 근육·족저근막·중족부 관절이 없다. 뷰어 <code>설정 → 발 문헌 패턴</code>을 끄면 이전처럼 회갈색(자료 없음)으로 돌아간다. 곡선을 읽어 낸 방법과 오차(축 범위의 약 2~3 %)는 저장소 <code>mesh/literature_src/README.md</code>. 족저근막 띠는 BodyParts3D에 메시가 없어 발뼈 치수로 만든 합성 띠로, 발가락이 젖혀질 때 늘어나는 윈들러스가 보이도록 끝을 발가락 뼈에 묶었다.</div>
+<!-- foot-lit:end -->
 <h2>위상별 해부학 표</h2>
 <p class="sub">각 위상 중간 지점의 관절각(IK)과 CMC 상위 3개 근육군, 그리고 문헌 EMG 기반 주동근(Novacheck 1998의 달리기 근전도 타이밍, Cappellini 2006 요약)을 나란히 둠. 두 열이 다른 곳이 "시뮬레이션 한계" 또는 "이 피험자 특성"으로 읽을 지점.</p>
 <div class="tablewrap"><table id="phaseTable"></table></div>
@@ -173,6 +178,14 @@ footer{margin-top:40px;font-size:12px;color:var(--text-2);border-top:1px solid v
  <li>Perry J, Burnfield JM. <i>Gait Analysis: Normal and Pathological Function</i>. 2nd ed. SLACK; 2010. — 보행 위상 체계(보행 카드와 대조용).</li>
  <li>OpenSim 모델·데이터 저장소: <a href="https://github.com/opensim-org/opensim-models">github.com/opensim-org/opensim-models</a> (Pipelines/Rajagopal 폴더의 예제 달리기 시행: 마커·반력·EMG).</li>
  <li>BodyParts3D, The Database Center for Life Science (DBCLS). <a href="https://lifesciencedb.jp/bp3d/">lifesciencedb.jp/bp3d</a> · CC BY-SA 2.1 JP — 3D 뷰어의 근육·몸통·팔 뼈 메시. Mitsuhashi N, et al. BodyParts3D: 3D structure database for anatomical concepts. <i>Nucleic Acids Res</i>. 2009;37:D782-5.</li>
+<!-- foot-lit-refs:start -->
+ <li>Kelly LA, Lichtwark G, Cresswell AG. Active regulation of longitudinal arch compression and recoil during walking and running. <i>J R Soc Interface</i>. 2015;12(102):20141076. <a href="https://doi.org/10.1098/rsif.2014.1076">doi:10.1098/rsif.2014.1076</a> — 맨발 트레드밀 걷기 1.25·달리기 2.78·3.89 m/s, 9명, 미세 와이어 EMG(무지외전근·단지굴근·족저방형근). 뷰어 발 안쪽 근육 색의 출처(걷기·달리기).</li>
+ <li>Zelik KE, La Scaleia V, Ivanenko YP, Lacquaniti F. Coordination of intrinsic and extrinsic foot muscles during walking. <i>Eur J Appl Physiol</i>. 2015;115(4):691-701. <a href="https://doi.org/10.1007/s00421-014-3056-x">doi:10.1007/s00421-014-3056-x</a> — 걷기 4 km/h, 7명, 발등 짧은 폄근(단무지신근·단지신근) 포함. 걷기 뷰어의 발등 근육 색(근사 환산).</li>
+ <li>Riddick R, Farris DJ, Kelly LA. The foot is more than a spring: human foot muscles perform work to adapt to the energetic requirements of locomotion. <i>J R Soc Interface</i>. 2019;16(150):20180680. <a href="https://doi.org/10.1098/rsif.2018.0680">doi:10.1098/rsif.2018.0680</a> — 26 cm 한 단 올라서기·내려서기·제자리 디딤, 10명, 미세 와이어 EMG(입각기). 계단 뷰어의 발 안쪽 근육 색.</li>
+ <li>McDonald KA, Stearne SM, Alderson JA, North I, Pires NJ, Rubenson J. The Role of Arch Compression and Metatarsophalangeal Joint Dynamics in Modulating Plantar Fascia Strain in Running. <i>PLoS One</i>. 2016;11(4):e0152602. <a href="https://doi.org/10.1371/journal.pone.0152602">doi:10.1371/journal.pone.0152602</a> — 달리기 2.7 m/s, 18명, 운동학으로 계산한 족저근막 변형률(맨발 2.1 %, 신발 1.9 %, 아치 깔창 0.6 %). 달리기 뷰어 족저근막 띠 색.</li>
+ <li>Caravaggi P, Pataky T, Goulermas JY, Savage R, Crompton R. A dynamic model of the windlass mechanism of the foot: evidence for early stance phase preloading of the plantar aponeurosis. <i>J Exp Biol</i>. 2009;212(Pt 15):2491-9. <a href="https://doi.org/10.1242/jeb.025767">doi:10.1242/jeb.025767</a> — 걷기 중 윈들러스 모델 족저근막 장력(최대 1.5 BW, 입각기 약 80 %), 3명. 걷기 뷰어 족저근막 띠 색.</li>
+ <li>Farris DJ, Kelly LA, Cresswell AG, Lichtwark GA. The functional importance of human foot muscles for bipedal locomotion. <i>Proc Natl Acad Sci U S A</i>. 2019;116(5):1645-50. <a href="https://doi.org/10.1073/pnas.1812820116">doi:10.1073/pnas.1812820116</a> — 발 안쪽 근육을 신경 차단하면 걷기·달리기의 아치 압박은 거의 그대로이나 발가락으로 미는 힘(추진)이 줄어듦: 발 안쪽 근육의 역할 설명 근거.</li>
+<!-- foot-lit-refs:end -->
 </ol>
 
 <h2>이 카드를 다른 동작으로 복제하려면</h2>
