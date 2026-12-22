@@ -119,3 +119,39 @@ PubMed에서 서지·DOI를 확인한 목록입니다. 각 항목 뒤에 "왜 �
 2. 뷰어에 네 번째 활성도 소스 "문헌 EMG 패턴(다른 집단 평균)"을 추가(지금은 CMC·EMG·SO 추정의 세 소스). 체간 근육은 SO 추정과 문헌 패턴을 나란히 비교해 타이밍이 맞는지 검증하고, 상지 근육은 이 소스로만 색이 칠해진다. 범례와 호버에 "이 피험자 측정 아님"을 명시.
 3. 데이터셋(C3D/TRC+GRF)이 오면 지금의 파이프라인(Scale→IK→RRA→CMC→ID, 메시 바인딩)으로 새 동작 카드+뷰어를 만듭니다. 투구·타격은 상지 근육이 있는 모델이 필요하므로 체간·팔 근육은 BodyParts3D 메시를 뼈에 붙여 움직이고, 색은 3절의 위상별 %MVIC 표로 칠하는 방식(측정 EMG 대체)으로 시작합니다.
 4. **(2026-12-15 계획 → 2026-12-22 완료, 뷰어 v11)** 발 안쪽 근육(AH·FDB)은 2번의 "문헌 EMG 패턴" 소스로 넣고, 족저근막은 종골 결절→중족골두·기절골로 이어지는 띠 메시를 만들어(BodyParts3D에 없음) 문헌 변형률(달리기 McDonald 2016, 걷기 Caravaggi 2009)로 색칠합니다. 둘 다 "다른 피험자 평균(문헌)" 표시를 붙여 이 피험자의 CMC/EMG와 구분하고, 네모발바닥근(QP)은 메시가 없어 곡선만 보관합니다.
+
+## 6. 다음 요청 (2026-12-22, 뷰어 v11 뒤) — 받으면 바로 "문헌 패턴" 방식으로 반영
+PubMed에서 서지·DOI를 확인한 목록입니다(검색일 2026-12-22). 처리 방식은 5절과 같고, 발 근육(v11)처럼 모든 표시에 "문헌 평균 · 이 사람 측정 아님"을 붙입니다.
+
+### 6-1. 계단 네 뷰어의 족저근막 띠 색
+PubMed 검색("plantar fascia/aponeurosis" × "stair/step ascent/descent" × "strain/tension/force", "windlass × stair", 모델 논문 포함)에서 **계단 오르내리기 중 족저근막 장력·변형률을 직접 재거나 모델링한 논문은 없었습니다.** 대신:
+
+| 순위 | 자료 | DOI | 어떻게 쓰나 |
+|---|---|---|---|
+| 1 (새 논문 불필요) | **Riddick 2019 그림 4** — 한 단 내려서기·올라서기·제자리 디딤 중 발바닥 근건복합체(plantar MTU: 종골→중족지절) 길이 추정 곡선, 10명 (이미 받음) | 10.1098/rsif.2018.0680 | 입각기 길이 변화를 선 자세 길이 대비 변형률로 환산해 띠 색으로 사용. 족저근막 자체가 아니라 발바닥 근건복합체 길이(=아치 길이)의 대리치이므로 "아치 늘어남(근사)"으로 표기. |
+| 2 (요청) | Hageman ER, Hall M, Sterner EG, Mirka GA. Medial longitudinal arch deformation during walking and stair navigation while carrying loads. Foot Ankle Int 2011;32(6):623-629 | 10.3113/FAI.2011.0623 | 17명, 걷기·계단 오르기·내려가기 중 아치 길이 늘어남·주상골 하강(입각기). 1번의 계단/걷기 비율을 점검하고, 곡선이 있으면 그대로 디지털화. |
+| 3 (보조) | DiLiberto FE, Nawoczenski DA, Houck J. Ankle and midfoot power during walking and stair ascent in healthy adults. J Appl Biomech 2018;34(4):262-269 | 10.1123/jab.2017-0095 | 12명, 걷기 vs 표준 단·높은 단 오르기의 중족부 각도·파워(다분절 발). 올라서기 쪽 보강. |
+| 3 (보조) | Gerstle EE, O'Connor K, Keenan KG, Cobb SC. Foot and ankle kinematics during descent from varying step heights. J Appl Biomech 2017;33(6):453-459 | 10.1123/jab.2016-0301 | 5·15·25 cm 내려서기, 7분절 발 모델의 후족·중족·전족 각도. 내려서기 쪽 보강(단 높이 효과). |
+
+### 6-2. 걷기·달리기 뷰어의 체간·팔 색 (1절 ★★★ 그대로, 우선순위만 다시 정리)
+| 순위 | 논문 | DOI | 왜 |
+|---|---|---|---|
+| 1 | Cappellini G, Ivanenko YP, Poppele RE, Lacquaniti F. Motor patterns in human walking and running. J Neurophysiol 2006;95(6):3426-3437 | 10.1152/jn.00081.2006 | 한 편으로 걷기·달리기의 체간(기립근·복근)과 어깨(삼각근·승모근 등) 32근육을 덮음 → 두 뷰어의 체간·팔을 한 번에. |
+| 2 | Anders C, et al. Trunk muscle activation patterns during walking at different speeds. J Electromyogr Kinesiol 2007;17(2):245-252 (또는 2009 Eur J Appl Physiol 105:585, 106명) | 10.1016/j.jelekin.2006.01.002 · 10.1007/s00421-008-0938-9 | 체간 5근육 속도별 규준 곡선. 지금 뷰어의 정적 최적화(SO) 체간 색을 검증·보정. |
+| 3 | Kuhtz-Buschbeck JP, Jing B. Activity of upper limb muscles during human walking. J Electromyogr Kinesiol 2012;22(2):199-206 | 10.1016/j.jelekin.2011.08.014 | 팔 근육(삼각근 전·후부, 광배근, 승모근, 이두·삼두) 걷기 곡선 — 팔 색의 가장 자세한 근거. |
+| 4 | Saunders SW, Schache A, Rath D, Hodges PW. Changes in three dimensional lumbo-pelvic kinematics and trunk muscle activity with speed and mode of locomotion. Clin Biomech 2005;20(8):784-793 | 10.1016/j.clinbiomech.2005.04.004 | 달리기 2–5 m/s 체간(심부 포함) — 달리기 뷰어 체간 보강. |
+| 5 | White SG, McNair PJ. Abdominal and erector spinae muscle activity during gait. Clin Biomech 2002;17(3):177-184 | 10.1016/s0268-0033(02)00007-4 | %MVIC라 "얼마나 세게"의 절대 수준(색 1.0 기준값) 설정에 사용. |
+| 책 | Winter DA. Biomechanics and Motor Control of Human Gait, 2nd ed. 1991 — 부록 EMG 프로파일 표(척추기립근 포함) | — | 숫자 표라 디지털화 오차 없음. 해당 부록만 있어도 됨. |
+
+### 6-3. 계단 네 뷰어의 체간·팔 색 (지금은 회갈색) — PubMed에서 찾은 후보
+건강 성인의 계단 보행 중 체간·팔 EMG **시간 곡선**을 실은 논문은 드물고, 아래는 위상별 진폭이 대부분입니다(그 경우 위상별 평균값으로 거칠게 색칠).
+
+| 순위 | 논문 | DOI | 비고 |
+|---|---|---|---|
+| 1 | Lamont EV, Zehr EP. Task-specific modulation of cutaneous reflexes expressed at functionally relevant gait cycle phases during level and incline walking and stair climbing. Exp Brain Res 2006;173(1):185-192 | 10.1007/s00221-006-0586-4 | 스테핑 밀 계단 오르기·평지·경사 걷기 중 **팔·다리·체간 EMG**를 주기 위상별 배경 EMG로 제시(반사 연구). 계단 중 팔 근육까지 덮는 유일한 후보. |
+| 2 | Gou Y, et al. Spinal muscle characteristics during three different types of locomotion activities among college students with idiopathic scoliosis. BMC Musculoskelet Disord 2024;25:862 (OA) | 10.1186/s12891-024-07954-5 | 대조군 28명: 척추기립근 T6·T10·L3, 외복사근·복직근, 둔근 — 평지·계단 오르기·내려가기 %MVIC. 대조군 값만 사용. |
+| 3 | Lee AY, et al. Effects of abdominal hollowing during stair climbing on the activations of local trunk stabilizing muscles. Ann Rehabil Med 2013;37(6):804-813 (OA) | 10.5535/arm.2013.37.6.804 | 건강 남성 20명, 계단 오르기 체간 6근육 %MVC(진폭). 일반 조건 값만 사용. |
+| 4 | Vadez G, et al. Motor adaptations during stair ascent and descent in individuals with chronic primary low back pain. J Electromyogr Kinesiol 2026;86:103101 | 10.1016/j.jelekin.2025.103101 | 대조군 20명, 요추 고밀도 EMG를 오르기·내려가기 × 입각·유각으로 제시. 대조군 값만 사용. |
+
+### 6-4. 제가 직접 받을 수 있는지 확인할 것 (요청 아님)
+- Van Criekinge 2023 보행 데이터셋(등 근육 EMG 포함, 2절) — figshare에서 받을 수 있으면 걷기 체간 색을 "측정값"으로 바꾸는 별도 카드가 가능.
