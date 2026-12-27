@@ -3,7 +3,7 @@
 # BodyParts3D bindings for this trial's adjusted model. Times are read from stairs_up/stairsup_events.json (viewer window RFS1-0.01 .. RFS2+0.04 = the CMC window end).
 set -e
 cd /home/user/gait-card
-export GC_VIEWER=/home/user/gait-card/viewer_stairsup GC_REST=/home/user/gait-card/rajagopal_sim/rest_pose_stairsup.json GC_MESHDIR=/home/user/gait-card/mesh_stairsup
+export GC_ARM_REF=/home/user/gait-card/mesh GC_VIEWER=/home/user/gait-card/viewer_stairsup GC_REST=/home/user/gait-card/rajagopal_sim/rest_pose_stairsup.json GC_MESHDIR=/home/user/gait-card/mesh_stairsup
 mkdir -p $GC_VIEWER $GC_MESHDIR
 echo "== export scene/motion $(date +%T)"
 T0=$(python3 -c "import json;e=json.load(open('stairs_up/stairsup_events.json'));print(round(e['RFS1']-0.01,3))")
