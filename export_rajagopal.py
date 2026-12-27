@@ -68,8 +68,9 @@ ttrc,trc=read_trc(A.trc)
 gh,grf,_=read_sto(A.grf)
 def gcol(n): return np.interp(times,grf[:,0],grf[:,gh.index(n)]) if n in gh else np.zeros(len(times))
 grf_json={}
-for side,pre in (('r','ground_force_r_'),('l','ground_force_l_')):
+for side,pre in (('r','ground_force_r_'),('l','ground_force_l_'),('s','S_ground_force_')):   # s = reconstructed seat force (sit-to-stand only)
     if pre+'vy' not in gh and f'{side.upper()}_ground_force_vy' in gh: pre=f'{side.upper()}_ground_force_'   # Camargo-style column names
+    if f'{pre}vy' not in gh and side=='s': continue
     grf_json[side]={'F':np.stack([gcol(pre+'vx'),gcol(pre+'vy'),gcol(pre+'vz')],1).round(1).tolist(),'P':np.stack([gcol(pre+'px'),gcol(pre+'py'),gcol(pre+'pz')],1).round(4).tolist()}
 # ---------- per frame
 body_tf={n:[] for n in bnames}; mus_pts={n:[] for n in mnames}; model_mk={n:[] for n in mknames}; npts_stat=[]

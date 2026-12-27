@@ -29,6 +29,8 @@ def axis_rot(T,axis_pts,ang):
     a=axis_pts[1]-axis_pts[0]; a/=np.linalg.norm(a); c=axis_pts.mean(0)
     Rm=trimesh.transformations.rotation_matrix(ang,a,c); return T@Rm
 out={}
+# GC_ARM_REF: mesh dir whose arm registration is sound (mesh/ = walk). Free-scale ICP on the thin arm bones can collapse to scale ~0; with this set the arm bones are not fitted anew.
+AR=os.environ.get('GC_ARM_REF'); REF=(np.load(AR+'/rest_bones.npz'),json.load(open(AR+'/bone_transforms.json'))) if AR else None
 # torso: init from global similarity
 T,rms,mx,sc=fit('torso',Tg,n=12000,it=120); print(f'torso      ICP rms {1000*rms:5.1f} mm max {1000*mx:5.1f} scale {sc:.3f}',flush=True); out['torso']=T
 # arms: chain init; search rotations about the long axis
@@ -36,6 +38,11 @@ def long_axis(g):
     v=src[g].vertices; c=v.mean(0); u,s,vt=np.linalg.svd(v-c,full_matrices=False); a=vt[0]; return np.array([c-a*0.1,c+a*0.1])
 prev=out['torso']
 for g in ['humerus_r','ulna_r','radius_r','hand_r']:
+    if REF:   # same generic bone mesh in both subjects: carry the reference registration over with the vertex-to-vertex similarity, no ICP
+        from trimesh.registration import procrustes
+        A=REF[0][g+'_v']; B=R[g+'_v']; assert A.shape==B.shape; X,_,_=procrustes(A,B,reflection=False,scale=True); T=X@np.array(REF[1][g]); tr=trimesh.transform_points(src[g].sample(6000),T)
+        _,d,_=tgt[g].nearest.on_surface(tr); sc=float(np.cbrt(abs(np.linalg.det(T[:3,:3])))); assert 0.7<sc<1.4,(g,sc)
+        print(f'{g:10s} from reference: rms {1000*np.sqrt(np.mean(d**2)):5.1f} mm max {1000*d.max():5.1f} scale {sc:.3f}',flush=True); out[g]=T; prev=T; continue
     best=None
     for ang in np.deg2rad([0,45,90,135,180,225,270,315]):
         init=axis_rot(prev,long_axis(g if g!='hand_r' else 'radius_r'),ang) if g!='hand_r' else axis_rot(prev,long_axis('radius_r'),ang)

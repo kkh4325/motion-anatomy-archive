@@ -150,3 +150,12 @@ PC용 고정 패널(정보창·우측 수치 막대·하단 조작막대)이 휴
 - `literature_src/` — 논문 그림에서 읽어 낸 발 안쪽 근육 EMG·족저근막 곡선(`foot_literature_digitized.json`), 출처·방법(`README.md`), 디지타이저(`dig.py`, `run_dig.py`, `run_dig_part2.py`). 논문 PDF는 없음.
 - `build_literature_foot.py` — 위 곡선을 동작별(걷기 Kelly 2015+Zelik 2015 / 달리기 Kelly 2015 / 계단 Riddick 2019, 족저근막 Caravaggi 2009·McDonald 2016)로 골라 `viewer*/literature_foot.json`을 씀(입각기 101점·유각기 101점, 색 1.0 기준값 `full`, 출처·주의문 포함).
 - `patch_viewer_v11.py` — 템플릿 v10 → v11: `literature_foot.json`을 읽어 발 근육·족저근막 띠에 색을 입히고(활성도 소스가 CMC/EMG/SO일 때, 이 피험자 입각기 비율로 펼침, 왼발 반주기 뒤) 모든 표시에 "문헌 평균 · 이 사람 측정 아님"을 붙임. `발 문헌 패턴` 체크박스(토큰 `nolit`). 오프라인 번들은 `d_lit`로 인라인.
+
+## 의자에서 일어서기 (sts) · 뷰어 v12 (2026-12-27)
+순서: `sts/export_gait120.py`(원자료 → trc/mot) → `sts/make_scale_ik_sts.py` · `rajagopal_sim/run_pipeline_sts.py`(Scale → IK → `sts/reconstruct_seat_sts.py` → RRA ×3 → 근력 보정 → `refine_muscles_lai.py` → `sts/split_seat_load.py` → CMC → ID) → `sts/finish_sts.sh`(EMG 대조, 뷰어 내보내기·메시 묶기, 체간 SO, 카드 데이터) → `build_cards.py`.
+- **수동 장력**: 2016 근육 값으로는 엉덩이를 뗄 때 고관절을 펴는 수동 모멘트가 약 84 N·m → 대둔근 0, 대퇴직근 1.0, 발목 예비 토크 24.5 N·m. Lai 2017 값으로 약 41 N·m, 발목 예비 토크 0.
+- **의자 하중 분배**: 전부 골반에 걸면 앉아 있는 동안 대퇴직근이 1.0. 압력중심(고관절보다 3~9 cm 앞)에 따라 골반(고관절 3 cm 뒤)과 허벅지(20 cm 앞, 가정)로 나누면 0.7~0.8. 실측은 5 %MVC 미만이라 여전히 과대. EMG에 맞춰 조정하지 않았다.
+- **체간 다발**: 깊게 숙인 자세에서 최적 길이의 2.2배를 내내 넘는 다발 11개는 능동 힘이 거의 없고 평형을 풀 수 없어 뺐다(`trunk/transplant_trunk.py`, `trunk_transplant.json`의 `skipped`).
+- **팔뼈 정합**: 가는 팔뼈는 크기를 자유롭게 둔 ICP가 배율 0으로 무너질 수 있다. `GC_ARM_REF=mesh`를 주면 `register_torso.py`가 걷기의 정상 정합을 꼭짓점 대응으로 옮겨 쓴다(배율 0.96~1.05). 이 동작에만 적용했다.
+- **뷰어 v12**(`patch_viewer_v12.py`, v11 백업 `viewer/index_v11_backup.html`): `meta.oneshot`, `meta.stool`, `motion.grf.s`, `meta.cam_x/cam_y/cam_r`, 문구용 키. 키가 없으면 v11과 같다.
+- **EMG 색 기준**: 다른 동작은 채널마다 자기 최대값이 1이지만, 이 동작은 MVC가 있어 1 = 50 %MVC(`meta.emg_full_mvc`). 거의 쉬는 근육이 밝게 보이지 않게 하기 위함.

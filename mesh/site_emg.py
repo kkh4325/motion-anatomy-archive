@@ -8,15 +8,16 @@ import json, html
 MOTIONS=[('gait','걷기','card_data_walk.json','viewer','Rajagopal 2016 예제 피험자 · 자유 속도 1.26 m/s'),('run','달리기','card_data_run.json','viewer_run','Rajagopal 2016 예제 피험자(걷기와 다른 사람) · 트레드밀 약 3.8 m/s'),
          ('stairsup','계단 오르기 I','card_data_stairsup.json','viewer_stairsup','Camargo 2021, AB25 · 단 높이 18 cm · 몸통 고정 · 내려가기 I와 같은 사람·같은 시행'),
          ('stairsup2','계단 오르기 II','card_data_stairsup2.json','viewer_stairsup2','Lencioni 2019, Subject22 · 단 높이 18 cm · 몸통·팔 측정 · 내려가기 II와 같은 사람 · 두 단 계단에 올라서는 한 걸음'),
-         ('stairs','계단 내려가기 I','card_data_stairs.json','viewer_stairs','Camargo 2021, AB25 · 단 높이 18 cm · 몸통 고정'),('stairs2','계단 내려가기 II','card_data_stairs2.json','viewer_stairs2','Lencioni 2019, Subject22 · 단 높이 18 cm · 몸통·팔 측정')]
-CANON={'GMAX':'gmax','GMED':'gmed','RF':'rf','VM':'vm','VL':'vl','BF':'bf','MH':'mh','ST':'mh','GRAC':'grac','GAS':'gasmed','GASMED':'gasmed','GASLAT':'gaslat','SOL':'sol','PL':'pl','TA':'ta','EO':'eo'}
+         ('stairs','계단 내려가기 I','card_data_stairs.json','viewer_stairs','Camargo 2021, AB25 · 단 높이 18 cm · 몸통 고정'),('stairs2','계단 내려가기 II','card_data_stairs2.json','viewer_stairs2','Lencioni 2019, Subject22 · 단 높이 18 cm · 몸통·팔 측정'),
+         ('sts','의자에서 일어서기','card_data_sts.json','viewer_sts','Gait120 2025, S013 · 의자 49 cm · 몸통·팔 측정 · 한 번 하는 동작이라 0%=시작, 100%=끝')]
+CANON={'GMAX':'gmax','GMED':'gmed','RF':'rf','VM':'vm','VL':'vl','BF':'bf','MH':'mh','ST':'mh','GRAC':'grac','GAS':'gasmed','GASMED':'gasmed','GASLAT':'gaslat','SOL':'sol','PL':'pl','PB':'pb','SOLM':'sol','TA':'ta','EO':'eo'}
 ROWS=[('gmax','대둔근','Gluteus maximus','엉덩이'),('gmed','중둔근','Gluteus medius','엉덩이'),
       ('rf','대퇴직근','Rectus femoris','허벅지 앞'),('vm','내측광근','Vastus medialis','허벅지 앞'),('vl','외측광근','Vastus lateralis','허벅지 앞'),
       ('bf','대퇴이두근(장두)','Biceps femoris, long head','허벅지 뒤'),('mh','내측 슬괵근','Medial hamstrings','허벅지 뒤'),('grac','박근','Gracilis','허벅지 안쪽'),
-      ('gasmed','내측 비복근','Gastrocnemius medialis','종아리'),('gaslat','외측 비복근','Gastrocnemius lateralis','종아리'),('sol','가자미근','Soleus','종아리'),('pl','장비골근','Peroneus longus','종아리'),
+      ('gasmed','내측 비복근','Gastrocnemius medialis','종아리'),('gaslat','외측 비복근','Gastrocnemius lateralis','종아리'),('sol','가자미근','Soleus','종아리'),('pl','장비골근','Peroneus longus','종아리'),('pb','단비골근','Peroneus brevis','종아리'),
       ('ta','전경골근','Tibialis anterior','정강이'),('eo','외복사근','External oblique','몸통')]
 REGIONS=['엉덩이','허벅지 앞','허벅지 뒤','허벅지 안쪽','종아리','정강이','몸통']
-CH_NOTE={'GAS':'내·외측 합산 채널','ST':'반건양근 채널'}
+CH_NOTE={'GAS':'내·외측 합산 채널','ST':'반건양근 채널','SOLM':'가자미근 안쪽 채널(바깥쪽 채널 SOLL은 카드에)'}
 KOR_EXTRA={'EO':'외복사근'}
 SWING={'ISw','F1','LP'}
 KEYMAP={'glmax1_r':'glmax_r','glmax2_r':'glmax_r','glmax3_r':'glmax_r','glmed1_r':'glmed_r','glmed2_r':'glmed_r','glmed3_r':'glmed_r'}
@@ -59,6 +60,7 @@ def load(root):
         C=json.loads((root/cf).read_text(encoding='utf-8')); M=json.loads((root/vd/'motion.json').read_text(encoding='utf-8'))
         ph=C['phases']; stance=next((p['start'] for p in ph if p['abbr'] in SWING),None)
         if stance is None: stance=round(100*M['meta'].get('stance_frac',0.6))
+        oneshot=bool(M['meta'].get('oneshot'))   # sit-to-stand: the band is 'on the seat', not stance
         chans={}
         for ch,d in C['emg']['channels'].items():
             chans[ch]={'kor':d['kor'],'muscles':d['muscles'],'r':d['r'],'lag':d['lag_ms'],'onoff':d['onoff_agree'],'e':d['cycle_emg'],'c':d['cycle_cmc'],'cmc_peak':d['cmc_peak']}
@@ -68,7 +70,7 @@ def load(root):
             chans[ch]={'kor':KOR_EXTRA.get(ch,ch),'muscles':[],'r':None,'lag':None,'onoff':None,'e':resample(arr),'c':None,'cmc_peak':None}
         src=C.get('source',{})
         out.append({'key':key,'ko':ko,'phases':ph,'stance':stance,'chans':chans,'summary':C['emg']['summary'],'processing':C['emg']['processing'],
-                    'mass':src.get('subject_mass_kg'),'trial':src.get('gait_trial',''),'desc':desc})
+                    'mass':src.get('subject_mass_kg'),'trial':src.get('gait_trial',''),'desc':desc,'oneshot':oneshot})
     return out
 
 def viewer_link(m,ch,d,peak):
@@ -83,7 +85,7 @@ def viewer_link(m,ch,d,peak):
 def cell_svg(m,ch,d,cid):
     e=d['e']; c=d['c']; pe=argmax(e); pc=argmax(c) if c else None
     st=m['stance']; parts=[]
-    parts.append(f'<svg class="cell" viewBox="0 0 {W} {H}" data-id="{cid}" tabindex="0" role="img" aria-label="{html.escape(m["ko"])} {html.escape(d["kor"])}: 측정 EMG와 CMC 추정, 오른발 주기 0~100%">')
+    parts.append(f'<svg class="cell" viewBox="0 0 {W} {H}" data-id="{cid}" tabindex="0" role="img" aria-label="{html.escape(m["ko"])} {html.escape(d["kor"])}: 측정 EMG와 CMC 추정, {"동작" if m.get("oneshot") else "오른발 주기"} 0~100%">')
     parts.append(f'<rect class="stance" x="{PL}" y="{PT}" width="{X(st)-PL:.1f}" height="{PH}"/>')
     parts.append(f'<line class="grid" x1="{PL}" x2="{W-PR}" y1="{Y(0.5):.1f}" y2="{Y(0.5):.1f}"/><line class="grid" x1="{PL}" x2="{W-PR}" y1="{Y(1):.1f}" y2="{Y(1):.1f}"/>')
     parts.append(f'<line class="axis" x1="{PL}" x2="{W-PR}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/>')
@@ -92,7 +94,7 @@ def cell_svg(m,ch,d,cid):
     if pc is not None: parts.append(f'<circle class="dot cmc" cx="{X(pc):.1f}" cy="{Y(c[pc]):.1f}" r="4"/>')
     if pe is not None:
         parts.append(f'<circle class="dot emg" cx="{X(pe):.1f}" cy="{Y(e[pe]):.1f}" r="4"/>')
-    parts.append(f'<text class="tick" x="{PL}" y="{H-6}">0</text><text class="tick" x="{X(st):.1f}" y="{H-6}" text-anchor="middle">입각 끝 {st}%</text><text class="tick" x="{W-PR}" y="{H-6}" text-anchor="end">100%</text>')
+    parts.append(f'<text class="tick" x="{PL}" y="{H-6}">0</text><text class="tick" x="{X(st):.1f}" y="{H-6}" text-anchor="middle">{"엉덩이 뗌" if m.get("oneshot") else "입각 끝"} {st}%</text><text class="tick" x="{W-PR}" y="{H-6}" text-anchor="end">100%</text>')
     parts.append(f'<line class="cross" x1="0" x2="0" y1="{PT}" y2="{PT+PH}" visibility="hidden"/><circle class="cur emg" r="4" visibility="hidden"/><circle class="cur cmc" r="4" visibility="hidden"/>')
     parts.append('</svg>')
     return ''.join(parts),pe,pc
@@ -144,7 +146,7 @@ document.querySelectorAll('svg.cell').forEach(svg=>{
     const e=d.e[p],c=d.c?d.c[p]:null;
     if(e!=null){ce.setAttribute('cx',x);ce.setAttribute('cy',Y(e));ce.setAttribute('visibility','visible')}else ce.setAttribute('visibility','hidden');
     if(c!=null){cc.setAttribute('cx',x);cc.setAttribute('cy',Y(c));cc.setAttribute('visibility','visible')}else cc.setAttribute('visibility','hidden');
-    tip.innerHTML='<b>'+d.m+' · '+d.k+'</b><br>주기 '+p+'% · '+phaseOf(d,p)+(p<d.st?' · 입각기':' · 유각기')+'<br><span class="em">측정 EMG '+(e==null?'–':e.toFixed(2))+'</span>'+(d.c?' · <span class="cm">CMC '+(c==null?'–':c.toFixed(2))+'</span>':' · CMC 없음(모델에 근육 없음)');
+    tip.innerHTML='<b>'+d.m+' · '+d.k+'</b><br>'+(d.os?'동작 ':'주기 ')+p+'% · '+phaseOf(d,p)+(d.os?(p<d.st?' · 앉음':' · 엉덩이 뗌'):(p<d.st?' · 입각기':' · 유각기'))+'<br><span class="em">측정 EMG '+(e==null?'–':e.toFixed(2))+'</span>'+(d.c?' · <span class="cm">CMC '+(c==null?'–':c.toFixed(2))+'</span>':' · CMC 없음(모델에 근육 없음)');
     tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;let lx=cx+14,ly=cy+14;if(lx+tw>innerWidth-8)lx=cx-tw-14;if(ly+th>innerHeight-8)ly=cy-th-14;tip.style.left=lx+'px';tip.style.top=ly+'px';}
   function hide(){cross.setAttribute('visibility','hidden');ce.setAttribute('visibility','hidden');cc.setAttribute('visibility','hidden');tip.style.display='none';cur=-1}
   function pctFromEvent(ev){const r=svg.getBoundingClientRect();const x=(ev.clientX-r.left)/r.width*W;return Math.round((x-PL)/PW*100)}
@@ -171,7 +173,7 @@ def build(root):
                 cells.append(f'<td class="none" data-m="{html.escape(m["ko"])}">이 자료에는 채널 없음</td>'); continue
             present=True; d=m['chans'][ch]; cid=f'{m["key"]}:{ch}'
             svg,pe,pc=cell_svg(m,ch,d,cid)
-            data[cid]={'m':m['ko'],'k':d['kor'],'e':d['e'],'c':d['c'],'st':m['stance'],'pe':pe,'ph':[[p['abbr'],p['ko'],p['start'],p['end']] for p in m['phases']]}
+            data[cid]={'m':m['ko'],'k':d['kor'],'e':d['e'],'c':d['c'],'st':m['stance'],'os':m['oneshot'],'pe':pe,'ph':[[p['abbr'],p['ko'],p['start'],p['end']] for p in m['phases']]}
             note=CH_NOTE.get(ch); link=viewer_link(m,ch,d,pe if pe is not None else 0)
             if d['r'] is None:
                 cap=f'<b>{ch}</b>{" · "+note if note else ""} · 측정만(모델에 근육 없음) · EMG 최대 {pe}%'
@@ -181,16 +183,18 @@ def build(root):
             table_rows.append((ko,m['ko'],ch,d['r'],d['lag'],d['onoff'],pe,pc,d['cmc_peak']))
         if present:
             rows_html.append(f'<tr data-region="{html.escape(region)}"><td class="mus"><b>{html.escape(ko)}</b><i>{html.escape(en)}</i><em>{html.escape(region)}</em></td>'+''.join(cells)+'</tr>')
-    head=''.join(f'<th>{html.escape(m["ko"])}<small>{html.escape(m["desc"])}<br>{"체중 %.0f kg · " % m["mass"] if m["mass"] else ""}입각기 {m["stance"]}% · 채널 {len(m["chans"])}개</small></th>' for m in MS)
-    tiles=''.join(f'<div class="tile"><div class="lab">{html.escape(m["ko"])} · EMG–CMC 상관 r 평균</div><div class="val">{m["summary"]["r_mean"]:.2f}</div><div class="sub">채널 {m["summary"].get("n",len([c for c in m["chans"].values() if c["r"] is not None]))}개 중 r ≥ 0.5 {m["summary"]["n_r_ge_0_5"]}개 · on/off 일치 평균 {m["summary"]["onoff_mean"]*100:.0f}%</div></div>' for m in MS)
+    head=''.join(f'<th>{html.escape(m["ko"])}<small>{html.escape(m["desc"])}<br>{"체중 %.0f kg · " % m["mass"] if m["mass"] else ""}{"엉덩이 뗌" if m["oneshot"] else "입각기"} {m["stance"]}% · 채널 {len(m["chans"])}개</small></th>' for m in MS)
+    flat=lambda m: [c for c in m['chans'].values() if m['key']=='sts' and c.get('cmc_peak') is not None and c['cmc_peak']<0.05]   # one-shot trial: CMC stays at its minimum, r has no meaning
+    good5=lambda m: m['summary']['n_r_ge_0_5']-sum(1 for c in flat(m) if (c['r'] or 0)>=0.5)
+    tiles=''.join(f'<div class="tile"><div class="lab">{html.escape(m["ko"])} · EMG–CMC 상관 r 평균</div><div class="val">{m["summary"]["r_mean"]:.2f}</div><div class="sub">채널 {m["summary"].get("n",len([c for c in m["chans"].values() if c["r"] is not None]))}개 중 r ≥ 0.5 {good5(m)}개{f" (CMC가 거의 0이라 판단 불가 {len(flat(m))}개)" if flat(m) else ""} · on/off 일치 평균 {m["summary"]["onoff_mean"]*100:.0f}%</div></div>' for m in MS)
     proc='\n'.join(f'<li><b>{html.escape(m["ko"])}</b>: {html.escape(m["processing"])}</li>' for m in MS)
     filt='<div class="filters"><button class="on" data-region="all">전체</button>'+''.join(f'<button data-region="{html.escape(r)}">{html.escape(r)}</button>' for r in REGIONS)+'</div>'
     trs=''.join(f'<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td><td>{c}</td><td class="n">{"–" if r is None else f"{r:.2f}"}</td><td class="n">{"–" if lag is None else f"{lag:+d}"}</td><td class="n">{"–" if oo is None else f"{oo*100:.0f}%"}</td><td class="n">{pe if pe is not None else "–"}%</td><td class="n">{pc if pc is not None else "–"}{"%" if pc is not None else ""}</td><td class="n">{"–" if cp is None else f"{cp:.2f}"}</td></tr>' for a,b,c,r,lag,oo,pe,pc,cp in table_rows)
     body=f'''
 <div class="emgwrap">
-<p class="lead">여섯 동작에서 잰 <b>표면 근전도(오른쪽 다리)</b>를 근육별로 나란히 놓고, 같은 시행을 OpenSim으로 푼 <b>CMC 활성도 추정</b>을 겹쳤습니다. 가로축은 오른발이 닿는 순간을 0 %로 한 한 주기, 회색 띠는 입각기입니다. 마우스를 올리거나 칸을 선택하고 ←/→ 키를 누르면 그 시점의 값과 위상이 나옵니다.</p>
+<p class="lead">일곱 동작에서 잰 <b>표면 근전도(오른쪽 다리)</b>를 근육별로 나란히 놓고, 같은 시행을 OpenSim으로 푼 <b>CMC 활성도 추정</b>을 겹쳤습니다. 가로축은 오른발이 닿는 순간을 0 %로 한 한 주기, 회색 띠는 입각기입니다(일어서기는 주기가 아니라서 동작 시작이 0 %, 다 선 때가 100 %이고 회색 띠는 의자에 앉아 있는 동안). 마우스를 올리거나 칸을 선택하고 ←/→ 키를 누르면 그 시점의 값과 위상이 나옵니다.</p>
 <div class="tiles">{tiles}</div>
-<div class="legend"><span><i class="sw emg"></i>측정 EMG (면 + 선)</span><span><i class="sw cmc"></i>CMC 추정 (선)</span><span><i class="sw band"></i>입각기</span><span>● 최대 시점</span></div>
+<div class="legend"><span><i class="sw emg"></i>측정 EMG (면 + 선)</span><span><i class="sw cmc"></i>CMC 추정 (선)</span><span><i class="sw band"></i>입각기 (일어서기는 앉아 있는 동안)</span><span>● 최대 시점</span></div>
 {filt}
 <table class="grid"><thead><tr><th class="mus">근육</th>{head}</tr></thead><tbody>
 {''.join(rows_html)}
@@ -201,7 +205,7 @@ def build(root):
 <h2>읽을 때 주의</h2>
 <ul>
 <li><b>크기는 동작끼리 비교하지 마세요.</b> 채널마다 그 시행 안의 최대값으로 정규화했으므로(최대 수의적 수축 아님) 0~1은 "그 동작에서의 상대 크기"입니다. 동작 간에는 <b>타이밍과 모양</b>만 비교할 수 있습니다.</li>
-<li>동작마다 <b>다른 사람</b>입니다(걷기·달리기: Rajagopal 2016 예제 피험자 두 명, 계단 I: Camargo 2021 AB25, 계단 II: Lencioni 2019 Subject22). 근육 한 명의 한 시행이라 규준치가 아닙니다.</li>
+<li>동작마다 <b>다른 사람</b>입니다(걷기·달리기: Rajagopal 2016 예제 피험자 두 명, 계단 I: Camargo 2021 AB25, 계단 II: Lencioni 2019 Subject22, 일어서기: Gait120 S013). 근육 한 명의 한 시행이라 규준치가 아닙니다.</li>
 <li>CMC는 측정이 아니라 모델 추정입니다. r이 낮은 칸(예: 계단 I의 종아리, 달리기의 대퇴직근·슬괵근)은 뷰어 색을 믿지 말고 EMG 모드(<code>srcemg</code>)로 보세요. 각 칸의 "뷰어에서 보기"는 그 근육만 남기고 EMG 색으로 최대 시점에 멈춘 장면을 엽니다.</li>
 <li>외복사근(계단 I)은 측정값만 있습니다. 다리 모델에 그 근육이 없어 CMC와 비교하지 않았고, 허리·배 근육의 뷰어 색은 별도의 정적 최적화 추정입니다.</li>
 </ul>

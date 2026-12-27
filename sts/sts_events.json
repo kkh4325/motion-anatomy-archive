@@ -1,0 +1,147 @@
+{
+ "trial": "S013_SitToStand_Trial04",
+ "dataset": "Boo, Seo, Kim & Koo 2025, Sci Data, doi 10.1038/s41597-025-05391-0 (Gait120; figshare 10.6084/m9.figshare.27677016, CC BY 4.0)",
+ "subject": {
+  "id": "S013",
+  "sex": "M",
+  "height_m": 1.78,
+  "mass_kg": 80.6,
+  "age": 26,
+  "leg_length_m": 0.945,
+  "knee_width_m": 0.113,
+  "ankle_width_m": 0.0662,
+  "shoulder_offset_m": 0.06025,
+  "elbow_width_m": 0.0851,
+  "wrist_width_m": 0.0398
+ },
+ "rates": {
+  "kin_hz": 100,
+  "grf_hz": 2000,
+  "emg_hz": 2000
+ },
+ "t_source_start_s": 0.55,
+ "RFS1": 0.0,
+ "RFS2": 1.58,
+ "cycle_s": 1.58,
+ "window": [
+  0.0,
+  1.58
+ ],
+ "data_end": 1.58,
+ "height_m": 1.78,
+ "mass": {
+  "kg": 80.6,
+  "method": "reported body mass"
+ },
+ "hjc_regression": {
+  "PW_mm": 301.9,
+  "PD_mm": 163.3,
+  "harrington": [
+   -0.0491,
+   -0.1015,
+   0.1069
+  ],
+  "davis": [
+   -0.0509,
+   -0.1027,
+   0.1062
+  ]
+ },
+ "foot_marker_travel_m": {
+  "LHEE": [
+   0.0023,
+   0.0033
+  ],
+  "RHEE": [
+   0.0035,
+   0.0028
+  ],
+  "LTOE": [
+   0.0051,
+   0.0061
+  ],
+  "RTOE": [
+   0.0061,
+   0.0052
+  ]
+ },
+ "transform": "x_w = -z_lab - Ox, y_w = y_lab, z_w = x_lab - Oz (subject faces -z in the lab)",
+ "stool": {
+  "height_m": 0.49,
+  "note": "backless stool, 490 mm (paper); plan position not reported",
+  "center_x": -0.292,
+  "center_z": -0.013
+ },
+ "seat_reconstruction": {
+  "method": "pelvis wrench left by inverse dynamics (IK 6 Hz, measured foot forces) before seat-off; 50 ms cosine fade to zero at seat-off",
+  "seat_off_s": 0.65,
+  "seat_off_pct": 41.1,
+  "seat_Fy_start_BW": 0.84,
+  "foot_Fy_start_BW": 0.16,
+  "foot_Fy_peak_BW": 1.24,
+  "foot_Fy_peak_pct": 44.6,
+  "foot_Fy_end_BW": 0.99,
+  "seat_cop_x_from_pelvis_origin_m": [
+   -0.024,
+   -0.009,
+   0.222
+  ],
+  "selfcheck_after_seat_off": {
+   "window_s": [
+    0.68,
+    1.58
+   ],
+   "force_rms_pctBW": [
+    1.5,
+    1.7,
+    0.4
+   ],
+   "force_bias_pctBW": [
+    -0.1,
+    -0.4,
+    0.1
+   ],
+   "moment_rms_Nm": [
+    6.0,
+    5.7,
+    15.3
+   ]
+  },
+  "foot_split": {
+   "method": "lateral lever rule of the single-plate centre of pressure between the two foot mid-lines (assumed equal fore-aft centre of pressure)",
+   "right_share_start_median_end": [
+    0.47,
+    0.46,
+    0.54
+   ],
+   "right_share_range_after_seat_off": [
+    0.43,
+    0.54
+   ]
+  },
+  "thigh_split": {
+   "method": "lever rule between an ischial contact 3 cm behind and a thigh contact 20 cm in front of the hip centre (assumed), equal left/right",
+   "thigh_share_start_min_median_max": [
+    0.38,
+    0.26,
+    0.35,
+    0.92
+   ],
+   "thigh_force_each_start_N": 126,
+   "pelvis_torque_added_max_Nm": 7.3
+  }
+ },
+ "seat_off_s": 0.65,
+ "seat_off_pct": 41.1,
+ "r_TO": [],
+ "l_TO": [],
+ "l_HS": [],
+ "r_HS": [
+  0.0,
+  1.58
+ ],
+ "cmc_window": [
+  0.01,
+  1.568
+ ]
+}

@@ -17,6 +17,7 @@ pct=np.arange(0,101); tc=RFS1+pct/100*period
 def cyc(v):
     out=[]
     for tt in tc:
+        if trial=='sts': out.append(round(float(np.interp(np.clip(tt,t[0],t[-1]),t,v)),3)); continue   # not cyclic: hold the first/last value, never wrap
         if tt<t[0]-1e-9 and tt+period<=t[-1]+1e-9: tt+=period
         if tt>t[-1]+1e-9 and tt-period>=t[0]-1e-9: tt-=period
         if tt<t[0]-0.03*period or tt>t[-1]+0.03*period: out.append(None); continue
