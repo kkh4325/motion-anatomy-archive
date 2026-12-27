@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Card 05: sit-to-stand — Gait120 S013, SitToStand trial 04. Executed from build_cards.py (shares its namespace: css, JS, trunk_section,
 # TRUNK_NOTE, REF_TRUNK, WALK_CARD, RUN_CARD, STAIRS_CARD, STAIRSUP2_CARD, HOME, json, re).
-STS_CARD='https://kkh4325.github.io/motion-anatomy-archive/sts/index.html'; STS_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/sts/viewer/index.html'
+STS_CARD='https://kkh4325.github.io/motion-anatomy-archive/sts/index.html'; STS_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/sts/viewer/index.html'; SIT_CARD_URL='https://kkh4325.github.io/motion-anatomy-archive/sit/index.html'
 Q=json.load(open(HOME/'card_data_sts.json')); QS=Q['simulation']; QC=Q['source']['cycle']; QT=Q['sts']; QE=Q['emg']; QMV=QE['mvc']; QO=Q.get('trunk_so'); QSUB=QT['subject']; QST=QT['stool']; QR=QT['seat_reconstruction']; QK=QT['kinematics']; QFS=QR['foot_split']; QCK=QR['selfcheck_after_seat_off']
 QKM=json.load(open(HOME/'viewer_sts/motion.json'))['meta']['km']; so=round(QT['seat_off_pct'])
 _sp=QR['thigh_split']; SPL=f". 이 힘은 압력중심 위치에 따라 골반(엉덩이뼈)과 두 허벅지에 지렛대 원리로 나눠 실었다(허벅지 몫 {_sp['thigh_share_start_min_median_max'][1]*100:.0f}~{_sp['thigh_share_start_min_median_max'][3]*100:.0f} %, 접촉 위치는 가정). 전부 골반에 걸면 모델이 허벅지 무게까지 고관절 굴곡근으로 들고 있게 된다."
@@ -28,6 +28,13 @@ TR5=trunk_section('sts') if QO else ''
 if QO:
     n5=lambda g: sum(TQ[g][s]['n_fascicles'] for s in 'rl'); a5='다발 166개(장늑근 24 · 최장근 34 · 다열근 38 · 내복사근 12 · 외복사근 6 · 복직근 2 · 복횡근 2 · 요방형근 26 · 대요근 요추부 22)'; G5=[('장늑근','erector_il'),('최장근','erector_lt'),('다열근','multifidus'),('내복사근','int_obl'),('외복사근','ext_obl'),('복직근','rect_abd'),('복횡근','trans_abd'),('요방형근','quad_lumb'),('대요근 요추부','psoas_lumbar')]; N5=sum(n5(g) for _,g in G5)
     assert TR5.count(a5)==1; TR5=TR5.replace(a5,f"다발 {N5}개("+' · '.join(f'{k} {n5(g)}' for k,g in G5)+f"; 다른 카드의 166개 중 깊게 숙인 자세에서 지나치게 늘어나 힘을 낼 수 없는 {166-N5}개는 뺌)")
+# literature check for the unmeasured muscles: time each curve first passes 20 % of its peak and stays above it until the peak, relative to seat-off
+def on20(a):
+    v=[0 if x is None else x for x in a]; k=max(range(len(v)),key=v.__getitem__); i=k
+    while i>0 and v[i-1]>=0.2*v[k]: i-=1
+    return (i-QT['seat_off_pct'])/100*QC['duration_s']
+gmm=(lambda v: sum(v)/len(v))([x for x in Q['activation']['glut_max'][so:] if x is not None]); _w=lambda t: f'{abs(t):.2f}초 '+('전' if t<0 else '뒤')
+ONTXT=f"이 카드에서 최대의 20 %를 넘는 때로 재면 외측광근 EMG는 {_w(on20(QMV['VL']['cycle_mvc_pct']))}, 최장근(모델 추정)은 {_w(on20(QO['groups']['erector_lt']['r']['cycle']))}이다(켜짐을 정하는 기준이 논문과 다름)." if QO else ''
 STS_HTML=f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -45,7 +52,7 @@ STS_HTML=f'''<!DOCTYPE html>
   <h1>의자에서 일어서기 (Sit-to-stand)</h1>
   <p class="sub">공개 데이터셋(Gait120, Sci Data 2025, CC BY 4.0) + OpenSim 공개 모델로 만든 동작 해부학 카드 · 높이 {QST['height_m']*100:.0f} cm 의자에 앉았다가 일어서는 <b>한 번의 동작</b>(시작 0 % → 다 선 때 100 %) · 머리·몸통·팔까지 측정 · 다리 근활성은 같은 시행의 EMG {QE['summary']['n']}채널과 대조(광근·전경골근은 일치, 대퇴직근·대퇴이두근은 불일치, 나머지는 판단 불가) · <b>의자가 받치는 힘은 재구성</b></p>
  </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STS_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><a class="btn" href="{STAIRSUP2_CARD}" style="text-decoration:none">계단 오르기 II 카드</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 내려가기 I 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{STS_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{SIT_CARD_URL}" style="text-decoration:none">앉기 카드</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{RUN_CARD}" style="text-decoration:none">달리기 카드</a><a class="btn" href="{STAIRSUP2_CARD}" style="text-decoration:none">계단 오르기 II 카드</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 내려가기 I 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
 </header>
 
 <div class="src">
@@ -102,6 +109,7 @@ STS_HTML=f'''<!DOCTYPE html>
 <h3>최대 수의 수축 대비 크기 (%MVC)</h3>
 <p class="sub">같은 날 잰 근육별 최대 수의 수축(MVC)으로 나눈 값. {mvrow('VM')}, {mvrow('VL')}, {mvrow('TA')}, {mvrow('BF')} 순으로 크다. 피험자가 MVC를 얼마나 최대로 냈는지, 전극 위치와 관절 각도가 달라지는 영향이 있어 근력의 몇 %를 썼다는 뜻으로 바로 읽지 말 것.</p>
 <div class="tablewrap"><table id="mvcTable"></table></div>
+<div class="note"><b>다른 연구와 견주면</b> · Goulart 1999(건강한 성인 20명, 팔짱)에서 허리 척추세움근은 엉덩이가 떨어지기 평균 0.19초 전, 대퇴사두근은 0.10초 전, 햄스트링은 0.05초 전에 켜졌고 가자미근은 0.13초 뒤에 켜졌다. {ONTXT} Bryanton 2018의 젊은 성인 11명에서는 엉덩이를 뗀 뒤 대둔근의 평균 활동이 최대 수축의 약 13 %였다(그림에서 읽은 값). 이 카드의 대둔근은 EMG가 없는 모델 추정이고 같은 구간 평균이 {gmm:.2f}이다. 활성도와 %MVC는 같은 단위가 아니므로 크기 차례 정도만 견줄 수 있다.</div>
 
 {TR5}<h2>위상별 해부학 표</h2>
 <p class="sub">각 위상 중간 지점의 관절각(IK)과 CMC 상위 3개 근육군, 문헌 요약을 나란히 둠. 문헌은 다른 대상(노인 10명)과 다른 모델의 결과라 순서와 역할만 비교한다.</p>
@@ -136,6 +144,8 @@ STS_HTML=f'''<!DOCTYPE html>
  <li>Roy G, Nadeau S, Gravel D, Piotte F, Malouin F, McFadyen BJ. Side difference in the hip and knee joint moments during sit-to-stand and stand-to-sit tasks in individuals with hemiparesis. <i>Clin Biomech (Bristol)</i>. 2007;22(7):795-804. <a href="https://doi.org/10.1016/j.clinbiomech.2007.03.007">doi:10.1016/j.clinbiomech.2007.03.007</a></li>
  <li>Capobianco RA, Feeney DF, Jeffers JR, Nelson-Wong E, Morreale J, Grabowski AM, Enoka RM. Patients with sacroiliac joint dysfunction exhibit altered movement strategies when performing a sit-to-stand task. <i>Spine J</i>. 2018;18(8):1434-40. <a href="https://doi.org/10.1016/j.spinee.2018.03.008">doi:10.1016/j.spinee.2018.03.008</a> — 환자 6명, 대조군 6명.</li>
  <li>Harrington ME, et al. Prediction of the hip joint centre in adults, children and patients with cerebral palsy based on magnetic resonance imaging. <i>J Biomech</i>. 2007;40(3):595-602. <a href="https://doi.org/10.1016/j.jbiomech.2006.02.003">doi:10.1016/j.jbiomech.2006.02.003</a> — 고관절 중심 회귀식.</li>
+ <li>Goulart FR, Valls-Solé J. Patterned electromyographic activity in the sit-to-stand movement. <i>Clin Neurophysiol</i>. 1999;110(9):1634-40. <a href="https://doi.org/10.1016/S1388-2457(99)00109-1">doi:10.1016/S1388-2457(99)00109-1</a> — 허리·다리 근육이 켜지는 시각.</li>
+ <li>Bryanton MA, Bilodeau M. The influence of knee extensor fatigue on lower extremity muscle activity during chair rise in young and older adults. <i>Eur J Appl Physiol</i>. 2019;119(1):61-71. <a href="https://doi.org/10.1007/s00421-018-3999-4">doi:10.1007/s00421-018-3999-4</a> — 대둔근 크기(%MVC).</li>
  <li>Rajagopal A, Dembia CL, DeMers MS, Delp DD, Hicks JL, Delp SL. Full-Body Musculoskeletal Model for Muscle-Driven Simulation of Human Gait. <i>IEEE Trans Biomed Eng</i>. 2016;63(10):2068-79. <a href="https://doi.org/10.1109/TBME.2016.2586891">doi:10.1109/TBME.2016.2586891</a> — 근골격 모델.</li>
  <li>Lai AKM, Arnold AS, Wakeling JM. Why are Antagonist Muscles Co-activated in My Simulation? A Musculoskeletal Model for Analysing Human Locomotor Tasks. <i>Ann Biomed Eng</i>. 2017;45(12):2762-74. <a href="https://doi.org/10.1007/s10439-017-1920-7">doi:10.1007/s10439-017-1920-7</a> — 깊은 굽힘에서 수동 장력을 줄인 개정 근육 값.</li>
  <li>Uhlrich SD, Jackson RW, Seth A, Kolesar JA, Delp SL. Muscle coordination retraining inspired by musculoskeletal simulations reduces knee contact force. <i>Sci Rep</i>. 2022;12:9842. <a href="https://doi.org/10.1038/s41598-022-13386-9">doi:10.1038/s41598-022-13386-9</a> — 공개된 개정 모델 파일(RajagopalLaiUhlrich2023)의 두 번째 출처.</li>
@@ -146,7 +156,7 @@ STS_HTML=f'''<!DOCTYPE html>
 
 <h2>이 카드를 다른 동작으로 복제하려면</h2>
 <ol style="font-size:14px">
- <li><b>시행 고르기</b>: 마커 빈칸, 엉덩이가 떨어지는 시점, 발 움직임, EMG 상태로 후보를 거른다(sts/survey_sts.py). 같은 데이터셋에 <b>앉기(stand-to-sit)</b> 시행이 있어 같은 사람의 반대 방향 카드를 만들 수 있다.</li>
+ <li><b>시행 고르기</b>: 마커 빈칸, 엉덩이가 떨어지는 시점, 발 움직임, EMG 상태로 후보를 거른다(sts/survey_sts.py). 같은 사람이 같은 의자에 앉는 반대 방향 동작은 <a href="{SIT_CARD_URL}">앉기 카드</a>(Card 06)에 있다.</li>
  <li><b>내보내기·Scale·IK</b>: sts/export_gait120.py → sts/make_scale_ik_sts.py → sts/check_ik_sts.py(데이터 제공자의 관절각과 비교).</li>
  <li><b>재지 않은 힘</b>: 의자나 손잡이처럼 반력판이 없는 접촉은 역동역학의 남는 힘으로 재구성하고, 접촉이 없는 구간의 남는 힘으로 스스로 검사해 카드에 적는다(sts/reconstruct_seat_sts.py).</li>
  <li><b>파이프라인</b>: sts/make_dynamics_sts.py → rajagopal_sim/run_pipeline_sts.py(RRA ×3 → 근력 보정 → 근육 값 개정 rajagopal_sim/refine_muscles_lai.py → CMC → ID) → sts/finish_sts.sh → build_cards.py.</li>

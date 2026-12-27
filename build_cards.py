@@ -21,7 +21,7 @@ WD=json.load(open(HOME/'card_data_walk.json')); RD=json.load(open(HOME/'card_dat
 # ------------------------------------------------------------------ shared script
 JS=r'''<script>
 const D=JSON.parse(document.getElementById('data').textContent);
-const RUN=D.trial==='run',STAIRSUP=(D.trial==='stairsup'||D.trial==='stairsup2'),STAIRS=(D.trial==='stairs'||D.trial==='stairs2'||STAIRSUP),STS=D.trial==='sts',SO=STS?D.sts.seat_off_pct:null;
+const RUN=D.trial==='run',STAIRSUP=(D.trial==='stairsup'||D.trial==='stairsup2'),STAIRS=(D.trial==='stairs'||D.trial==='stairs2'||STAIRSUP),SIT=D.trial==='sit',STS=D.trial==='sts',ONE=STS||SIT,OS=D.sts||D.sit||null,SO=STS?D.sts.seat_off_pct:SIT?D.sit.seat_contact_pct:null;
 const S=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
 const tip=document.getElementById('tip');
 const f1=x=>x==null?'–':(Math.round(x*10)/10).toLocaleString();
@@ -39,14 +39,16 @@ else if(STAIRS){const [gmax,gi]=pk(g);const ke=D.moments_Nm_per_kg.knee_extensio
  const hf=D.moments_Nm_per_kg.hip_flexion_moment.filter(v=>v!=null);const heMax=-Math.min(...hf);
  tiles=STAIRSUP?[['계단 오르기 주기',C.duration_s.toFixed(2),'s'],['입각기',st,'%'],['양발 지지 (두 번 합계)',ds==null?'–':ds.toFixed(1),'%'],['무릎 굴곡 최대 (유각)',f1(maxKnee),'°'],['무릎 신전 모멘트 최대',keMax.toFixed(2),'N·m/kg'],['고관절 신전 모멘트 최대',heMax.toFixed(2),'N·m/kg'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 최대',gmax.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']]
  :[['계단 내리기 주기',C.duration_s.toFixed(2),'s'],['입각기',st,'%'],['양발 지지 (두 번 합계)',ds==null?'–':ds.toFixed(1),'%'],['무릎 굴곡 최대',f1(maxKnee),'°'],['무릎 신전 모멘트 최대',keMax.toFixed(2),'N·m/kg'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 최대',gmax.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
+else if(SIT){const sc=Math.round(SO),K=OS.kinematics;const [ke]=pk(D.moments_Nm_per_kg.knee_extension_moment.slice(0,sc+1));const [ff]=pk(D.grf_BW.feet_vertical);const he=-Math.min(...D.moments_Nm_per_kg.hip_flexion_moment.slice(0,sc+1).filter(v=>v!=null));
+ tiles=[['앉기 시간',C.duration_s.toFixed(2),'s'],['의자에 닿는 순간',SO.toFixed(0),'%'],['내려가는 속도 최대',(-K.pelvis_vy_min_m_s).toFixed(2),'m/s'],['몸통 숙임 최대',K.trunk_lean_max_deg.toFixed(0),'°'],['무릎 신전 모멘트 최대 (한 다리)',ke.toFixed(2),'N·m/kg'],['고관절 신전 모멘트 최대 (한 다리)',he.toFixed(2),'N·m/kg'],['지면반력 최대 (두 발 합)',ff.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
 else if(STS){const mn=a=>-Math.min(...a.filter(v=>v!=null));const [ke,kei]=pk(D.moments_Nm_per_kg.knee_extension_moment);const [ff]=pk(D.grf_BW.feet_vertical);const K=D.sts.kinematics;
  tiles=[['일어서기 시간',C.duration_s.toFixed(2),'s'],['엉덩이 떼는 순간',SO.toFixed(0),'%'],['몸통 숙임 최대',K.trunk_lean_max_deg.toFixed(0),'°'],['고관절 굴곡 최대',f1(pk(D.angles.hip_flexion)[0]),'°'],['무릎 신전 모멘트 최대 (한 다리)',ke.toFixed(2),'N·m/kg'],['고관절 신전 모멘트 최대 (한 다리)',mn(D.moments_Nm_per_kg.hip_flexion_moment.slice(Math.round(SO))).toFixed(2),'N·m/kg'],['지면반력 최대 (두 발 합)',ff.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
 else{const grf1=Math.max(...g.slice(0,30));const grf2=Math.max(...g.slice(30,67));
  tiles=[['보행주기',C.duration_s.toFixed(2),'s'],['입각기',st,'%'],['무릎 굴곡 최대',f1(maxKnee),'°'],['발목 저측굴곡 모멘트 최대',(-pfMax).toFixed(2),'N·m/kg'],['지면반력 1·2봉',grf1.toFixed(2)+' / '+grf2.toFixed(2),'BW'],['근육 파라미터',D.rajagopal_muscles.length,'개']];}
 document.getElementById('tiles').innerHTML=tiles.map(t=>`<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}<span class="u">${t[2]}</span></div></div>`).join('');
 const ko=Object.fromEntries(D.phases.map(p=>[p.abbr,p.ko]));
-const swingStart=STS?SO:(RUN||STAIRS)?st:62;
-{const el=document.getElementById('phases');el.style.setProperty('--cols',D.phases.map((p,i)=>i===0&&D.trial!=='sts'?'minmax(64px,3fr)':Math.max(3,p.end-p.start)+'fr').join(' '));
+const swingStart=ONE?SO:(RUN||STAIRS)?st:62;
+{const el=document.getElementById('phases');el.style.setProperty('--cols',D.phases.map((p,i)=>i===0&&!ONE?'minmax(64px,3fr)':Math.max(3,p.end-p.start)+'fr').join(' '));
  el.innerHTML=D.phases.map(p=>`<div class="ph ${p.start>=swingStart-0.5?'sw':''}"><b>${p.abbr}</b>${p.ko}<br><span>${p.start}–${p.end}%</span></div>`).join('');}
 // ---- chart
 function lineChart(el,{title,desc,series,unit,yLabel,ymin,ymax,pad,mark,markLabel}){
@@ -89,7 +91,7 @@ function lineChart(el,{title,desc,series,unit,yLabel,ymin,ymax,pad,mark,markLabe
 function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r||1)));const n=r/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
 function phaseAt(p){const ph=D.phases.find(q=>p>=q.start&&p<=q.end)||D.phases[D.phases.length-1];return ph.abbr}
 function card(parent){const d=document.createElement('div');d.className='chart';parent.appendChild(d);return d}
-const A=D.angles,M=D.moments_Nm_per_kg,Ac=D.activation,stitch=STS?null:D.simulation.id_stitch_pct||null,stitchC=STS?null:D.simulation.cmc_stitch_pct||null;
+const A=D.angles,M=D.moments_Nm_per_kg,Ac=D.activation,stitch=ONE?null:D.simulation.id_stitch_pct||null,stitchC=ONE?null:D.simulation.cmc_stitch_pct||null;
 const ac=document.getElementById('angleCharts');
 lineChart(card(ac),{title:'고관절 굴곡',desc:'hip_flexion_r',unit:'도(°)',series:[{name:'hip',v:A.hip_flexion}]});
 lineChart(card(ac),{title:'무릎 굴곡',desc:'knee_angle_r',unit:'도(°)',series:[{name:'knee',v:A.knee_flexion}]});
@@ -97,7 +99,7 @@ lineChart(card(ac),{title:'발목 배측굴곡',desc:'ankle_angle_r',unit:'도(�
 lineChart(card(ac),{title:'골반 경사',desc:'pelvis_tilt (모델 좌표 부호 그대로)',unit:'도(°)',series:[{name:'pelvis',v:A.pelvis_tilt}]});
 lineChart(card(ac),{title:'고관절 내전',desc:'hip_adduction_r',unit:'도(°)',series:[{name:'hip add',v:A.hip_adduction}]});
 const fc=document.getElementById('forceCharts');
-if(STS){lineChart(card(ac),{title:'몸통 기울기',desc:'수직 기준 앞으로 숙임(+) · 골반 경사 + 요추 각도',unit:'도(°)',series:[{name:'trunk',v:D.sts.kinematics.trunk_pitch_deg}]});
+if(ONE){lineChart(card(ac),{title:'몸통 기울기',desc:'수직 기준 앞으로 숙임(+) · 골반 경사 + 요추 각도',unit:'도(°)',series:[{name:'trunk',v:OS.kinematics.trunk_pitch_deg}]});
  lineChart(card(fc),{title:'수직 반력의 교대',desc:'두 발 합은 측정, 의자는 재구성',unit:'BW',series:[{name:'두 발',v:D.grf_BW.feet_vertical},{name:'의자',v:D.grf_BW.seat_vertical}]});
  lineChart(card(fc),{title:'좌우 발 수직 반력',desc:'반력판 1개를 압력중심으로 나눈 값(가정)',unit:'BW',series:[{name:'오른발',v:D.grf_BW.vertical},{name:'왼발',v:D.grf_BW.left_vertical}]});
  lineChart(card(fc),{title:'전후 반력',desc:'두 발 합 · 앞(+) / 뒤(−)',unit:'BW',series:[{name:'전후',v:D.grf_BW.feet_anteroposterior}]});}
@@ -124,7 +126,7 @@ if(D.emg){const E=D.emg,chs=Object.keys(E.channels);const norm=a=>{const mx=Math
  chs.slice().sort((a,b)=>E.channels[b].r-E.channels[a].r).forEach(c=>{const d=E.channels[c];h+=`<tr><td><b>${c}</b></td><td>${d.kor}</td><td class="muted">${d.muscles.map(m=>m.replace(/_r$/,'')).join(', ')}</td><td class="num">${d.r.toFixed(2)}</td><td class="num">${d.lag_ms>0?'+':''}${d.lag_ms}</td><td class="num">${Math.round(d.onoff_agree*100)}%</td><td class="num">${d.cmc_peak.toFixed(2)}</td><td class="num">${d.emg_peak_in_window.toFixed(2)}</td><td>${flat.includes(c)?'<span class="muted">판단 불가</span>':verdict(d.r)}</td></tr>`});
  document.getElementById('emgTable').innerHTML=h;
  const good=chj.filter(c=>E.channels[c].r>=0.6),part=chj.filter(c=>E.channels[c].r>=0.3&&E.channels[c].r<0.6),poor=chj.filter(c=>E.channels[c].r<0.3);const kn=c=>`${E.channels[c].kor}(${E.channels[c].r.toFixed(2)})`;
- document.getElementById('emgNote').innerHTML=`<b>읽는 법</b> · 타이밍이 잘 맞는 근육: ${good.length?good.map(kn).join(', '):'없음'}. 부분적으로 맞는 근육: ${part.length?part.map(kn).join(', '):'없음'}. 맞지 않는 근육: ${poor.length?poor.map(kn).join(', '):'없음'}. ${flat.length?`<b>판단 불가</b>: ${flat.map(c=>E.channels[c].kor).join(', ')} — CMC 활성도가 최소값(0.02) 근처에서 거의 움직이지 않아 r이 높아도 낮아도 뜻이 없다. `:''}이 표는 시뮬레이션이 옳다는 증명이 아니라 <b>어느 근육의 CMC 값을 믿어도 되는지</b> 알려주는 신뢰도 표다. EMG 처리: ${E.processing}. EMG는 시행 최대값 기준이라 진폭은 CMC 활성도와 직접 비교하지 않는다. 3D 뷰어의 근육 색은 기본이 이 CMC 값이고, '활성도: EMG' 모드에서는 측정값 자체(오른쪽 ${chs.length}근육, 왼쪽은 ${STS?'오른쪽과 같은 값을 그대로 — 대칭 가정':'반주기 이동'})를, '활성도: SO' 모드에서는 체간을 포함한 정적 최적화 추정값을 보여준다.`;}
+ document.getElementById('emgNote').innerHTML=`<b>읽는 법</b> · 타이밍이 잘 맞는 근육: ${good.length?good.map(kn).join(', '):'없음'}. 부분적으로 맞는 근육: ${part.length?part.map(kn).join(', '):'없음'}. 맞지 않는 근육: ${poor.length?poor.map(kn).join(', '):'없음'}. ${flat.length?`<b>판단 불가</b>: ${flat.map(c=>E.channels[c].kor).join(', ')} — CMC 활성도가 최소값(0.02) 근처에서 거의 움직이지 않아 r이 높아도 낮아도 뜻이 없다. `:''}이 표는 시뮬레이션이 옳다는 증명이 아니라 <b>어느 근육의 CMC 값을 믿어도 되는지</b> 알려주는 신뢰도 표다. EMG 처리: ${E.processing}. EMG는 시행 최대값 기준이라 진폭은 CMC 활성도와 직접 비교하지 않는다. 3D 뷰어의 근육 색은 기본이 이 CMC 값이고, '활성도: EMG' 모드에서는 측정값 자체(오른쪽 ${chs.length}근육, 왼쪽은 ${ONE?'오른쪽과 같은 값을 그대로 — 대칭 가정':'반주기 이동'})를, '활성도: SO' 모드에서는 체간을 포함한 정적 최적화 추정값을 보여준다.`;}
 // ---- trunk (static optimization with transplanted lumbar/abdominal fascicles)
 if(D.trunk_so){const T=D.trunk_so,G=T.groups,TM=D.trunk_moments_Nm_per_kg;const sd=s=>s==='r'?'R':'L';
  const short={erector_lt:'최장근',erector_il:'장늑근',multifidus:'다열근',quad_lumb:'요방형근',rect_abd:'복직근',int_obl:'내복사근',ext_obl:'외복사근',trans_abd:'복횡근',psoas_lumbar:'대요근(요추부)'};
@@ -141,7 +143,7 @@ if(D.trunk_so){const T=D.trunk_so,G=T.groups,TM=D.trunk_moments_Nm_per_kg;const 
  const res=T.lumbar_reserve_Nm;const maxRes=Math.max(res.lumbar_ext.max,res.lumbar_bend.max,res.lumbar_rot.max);
  const rs=T.leg_so_vs_cmc.map(x=>x.r).filter(x=>x!=null).sort((a,b)=>a-b);const med=rs[Math.floor(rs.length/2)];
  const nf=rows.reduce((a,r)=>a+r.n_fascicles,0);const ab=rows.filter(r=>['rect_abd','int_obl','ext_obl','trans_abd'].includes(r.gk))[0];
- const tt=[['최장근 최대 (R / L)',G.erector_lt.r.peak.toFixed(2)+' / '+G.erector_lt.l.peak.toFixed(2),`${STS?'동작':'주기'} ${G.erector_lt.r.peak_pct}% / ${G.erector_lt.l.peak_pct}%`],['가장 큰 복근',short[ab.gk]+' '+sd(ab.s)+' '+ab.peak.toFixed(2),`${STS?'동작':'주기'} ${ab.peak_pct}%`],['요추 신전 모멘트 최대',pk(TM.lumbar_extension_moment)[0].toFixed(2),'N·m/kg'],['요추 예비 토크 최대 (SO)',maxRes.toFixed(1),'N·m'],['이식한 근육 다발',nf,'개'],['다리 근육 SO–CMC 상관 중앙값',med.toFixed(2),`n=${rs.length}`]];
+ const tt=[['최장근 최대 (R / L)',G.erector_lt.r.peak.toFixed(2)+' / '+G.erector_lt.l.peak.toFixed(2),`${ONE?'동작':'주기'} ${G.erector_lt.r.peak_pct}% / ${G.erector_lt.l.peak_pct}%`],['가장 큰 복근',short[ab.gk]+' '+sd(ab.s)+' '+ab.peak.toFixed(2),`${ONE?'동작':'주기'} ${ab.peak_pct}%`],['요추 신전 모멘트 최대',pk(TM.lumbar_extension_moment)[0].toFixed(2),'N·m/kg'],['요추 예비 토크 최대 (SO)',maxRes.toFixed(1),'N·m'],['이식한 근육 다발',nf,'개'],['다리 근육 SO–CMC 상관 중앙값',med.toFixed(2),`n=${rs.length}`]];
  document.getElementById('trunkTiles').innerHTML=tt.map(t=>`<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}<span class="u">${t[2]}</span></div></div>`).join('');
  let h='<tr><th>근육군</th><th>쪽</th><th class="num">최대 활성도</th><th class="num">최대 지점</th><th class="num">다발 수</th><th class="num">Fmax 합 (N)</th></tr>';
  rows.forEach(r=>{h+=`<tr><td><b>${short[r.gk]||r.gk}</b> <span class="muted">${r.gk}</span></td><td>${sd(r.s)}</td><td class="num">${r.peak.toFixed(3)}</td><td class="num">${r.peak_pct}%</td><td class="num">${r.n_fascicles}</td><td class="num">${Math.round(r.sum_fmax).toLocaleString()}</td></tr>`});
@@ -153,9 +155,10 @@ const runref={IC:'hamstrings·glut max (접지 전부터 켜짐), tib ant, vasti
 const stairref={WA:'gastroc·soleus (원심성, 발끝 접지 뒤 뒤꿈치 내리기), vasti (원심성), glut med',FCN:'soleus·gastroc, glut med·TFL (골반 안정), vasti 낮음',CL:'vasti (원심성, 내려가기의 주된 에너지 흡수), rect fem, gastroc·soleus 감소',LP:'tib ant (발끝 들기), hamstrings·gracilis (무릎 굽힘), iliopsoas',FP:'rect fem·vasti (무릎 폄), gastroc·soleus 선행 활성(발끝 닿기 준비), hamstrings'};
 const stairupref={WA:'vasti·glut max (굽힌 무릎·엉덩이로 체중 받기, 폄 시작), hamstrings (접지 전후), tib ant (접지 때 발 잡기)',PU:'vasti (구심성 — 오르기의 주된 에너지 생성), glut max·hamstrings (엉덩이 폄), soleus 시작',FCN:'soleus·gastroc (구심성, 밀어 올리기), glut med·TFL (골반 안정), vasti 종료',FCL:'tib ant (발끝 들기), iliopsoas·rect fem (다리 들기), hamstrings·bifem SH (무릎 굽힘)',FP:'hamstrings (다리 감속), tib ant (발끝 유지), glut max·vasti 시작 (접지 준비)'};
 const stsref={FM:'erector spinae → rect fem → vastus medialis 순서로 켜지기 시작',MT:'biceps femoris → glut max → rectus abdominis 순서로 켜지기 시작',EX:'모델 연구: glut max가 몸 중심을 앞으로, soleus가 위·앞으로 가속하는 데 크게 기여',ST:'위 두 문헌에 단계별 요약 없음'};
-const textbook=STS?stsref:RUN?runref:STAIRSUP?stairupref:STAIRS?stairref:perry;
+const sitref={ST:'gastroc가 짧게 켜지고 erector spinae가 잠깐 꺼짐 (몸통 풀기) · 이어서 hamstrings·erector spinae',LO:'vastus medialis·tib ant가 의자에 닿을 때까지 점점 커짐 (원심성)',SL:'엉덩이가 최대로 굽혀지는 때와 의자에 닿는 때가 거의 같음 · vastus medialis 꺼짐',TU:'erector spinae가 더 켜져 몸통을 세움'};
+const textbook=SIT?sitref:STS?stsref:RUN?runref:STAIRSUP?stairupref:STAIRS?stairref:perry;
 const nm={glut_max:'glut max',glut_med:'glut med',iliopsoas:'iliopsoas',rect_fem:'rect fem',vasti:'vasti',hamstrings:'hamstrings',bifemsh:'bifem SH',gastroc:'gastroc',soleus:'soleus',tib_ant:'tib ant',tib_post:'tib post',peroneals:'peroneals',add_mag:'add mag',tfl:'TFL'};
-let ph='<tr><th>위상</th><th>구간</th><th class="num">고관절</th><th class="num">무릎</th><th class="num">발목</th><th>CMC 상위 근육군 (활성도)</th><th>'+(RUN?'문헌 EMG 주동근 (Novacheck 1998 · Cappellini 2006 요약)':STAIRS?'문헌 EMG 주동근 (McFadyen & Winter 1988 요약)':STS?'문헌 (Millington 1992 EMG 켜지는 순서 · Caruthers 2016 모델)':'교과서 EMG 주동근 (Perry)')+'</th></tr>';
+let ph='<tr><th>위상</th><th>구간</th><th class="num">고관절</th><th class="num">무릎</th><th class="num">발목</th><th>CMC 상위 근육군 (활성도)</th><th>'+(RUN?'문헌 EMG 주동근 (Novacheck 1998 · Cappellini 2006 요약)':STAIRS?'문헌 EMG 주동근 (McFadyen & Winter 1988 요약)':SIT?'문헌 EMG (Hase 2004, 건강한 남성 12명 · 40 cm 의자)':STS?'문헌 (Millington 1992 EMG 켜지는 순서 · Caruthers 2016 모델)':'교과서 EMG 주동근 (Perry)')+'</th></tr>';
 D.phases.forEach(p=>{const mid=Math.round((p.start+p.end)/2);const top=Object.entries(D.phase_activation[p.abbr]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${nm[k]} ${v.toFixed(2)}`).join(', ');
  ph+=`<tr><td><b>${p.abbr}</b><br><span class="muted">${p.ko}</span></td><td>${p.start}–${p.end}%</td><td class="num">${f1(A.hip_flexion[mid])}°</td><td class="num">${f1(A.knee_flexion[mid])}°</td><td class="num">${f1(A.ankle_dorsiflexion[mid])}°</td><td>${top}</td><td>${textbook[p.abbr]||''}</td></tr>`});
 document.getElementById('phaseTable').innerHTML=ph;
@@ -499,3 +502,4 @@ else: print('stairsup card skipped (card_data_stairsup.json / viewer_stairsup mi
 if (HOME/'card_data_stairsup2.json').exists() and (HOME/'viewer_stairsup2/motion.json').exists(): exec(open(HOME/'build_card_stairsup2_section.py',encoding='utf-8').read())
 else: print('stairsup2 card skipped (card_data_stairsup2.json / viewer_stairsup2 missing)')
 if (HOME/'card_data_sts.json').exists() and (HOME/'viewer_sts/motion.json').exists(): exec(open(HOME/'build_card_sts_section.py',encoding='utf-8').read())
+if (HOME/'card_data_sit.json').exists() and (HOME/'viewer_sit/motion.json').exists(): exec(open(HOME/'build_card_sit_section.py',encoding='utf-8').read())

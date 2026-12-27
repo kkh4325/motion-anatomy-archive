@@ -159,3 +159,10 @@ PC용 고정 패널(정보창·우측 수치 막대·하단 조작막대)이 휴
 - **팔뼈 정합**: 가는 팔뼈는 크기를 자유롭게 둔 ICP가 배율 0으로 무너질 수 있다. `GC_ARM_REF=mesh`를 주면 `register_torso.py`가 걷기의 정상 정합을 꼭짓점 대응으로 옮겨 쓴다(배율 0.95~1.11). 달리기·계단 네 뷰어도 손 배율이 0.01~0.28로 무너져 있어 `fix_arm_registration.py`(팔뼈 네 개의 정합만 교체) → `bind_skin.py` → `splice_arm_skin.py`(팔 관련 메시만 기존 파일에 넣음)로 고쳤다. 허리·배·발 메시는 그대로다.
 - **뷰어 v12**(`patch_viewer_v12.py`, v11 백업 `viewer/index_v11_backup.html`): `meta.oneshot`, `meta.stool`, `motion.grf.s`, `meta.cam_x/cam_y/cam_r`, 문구용 키. 키가 없으면 v11과 같다.
 - **EMG 색 기준**: 다른 동작은 채널마다 자기 최대값이 1이지만, 이 동작은 MVC가 있어 1 = 50 %MVC(`meta.emg_full_mvc`). 거의 쉬는 근육이 밝게 보이지 않게 하기 위함.
+
+## 의자에 앉기 (sit) (2026-12-27)
+순서: `sit/export_gait120_sit.py` → `sit/make_ik_sit.py`(일어서기의 `Scale/subject_scaled_sts.osim`을 그대로 사용) → `sit/reconstruct_seat_sit.py` → `sit/make_dynamics_sit.py` → `rajagopal_sim/run_pipeline_sit.py`(RRA ×3 → 근력 보정 → `refine_muscles_lai.py` → `sit/split_seat_load_sit.py` → CMC → ID) → `sit/finish_sit.sh` → `build_cards.py`.
+- 뷰어 템플릿은 v12 그대로다. `trunk/build_sit_viewer.sh`가 `GC_ARM_REF=mesh`를 켜서 팔뼈 정합이 무너지지 않게 한다.
+- 의자 가운데 위치는 앉기와 일어서기에서 따로 재구성했고, 앞뒤 차이는 5 mm였다.
+- `sit/compare_trials.py`: 일어서기 5회와 앉기 5회의 최대 %MVC(`sit/rise_vs_sit_mvc.json`).
+- `sit/ref/`: Hase 2004 그림 1A에서 읽은 한 사람의 EMG 곡선과 읽는 코드(논문 PDF는 없음).

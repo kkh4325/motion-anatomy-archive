@@ -1,0 +1,409 @@
+{
+ "source": "RajagopalLaiUhlrich2023.osim (opensim-org/opensim-models)",
+ "changes": {
+  "addbrev_r": [
+   "strain_at_zero_force -0.18",
+   "strain_at_one_norm_force 0.51"
+  ],
+  "addlong_r": [
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.50"
+  ],
+  "addmagIsch_r": [
+   "strain_at_zero_force 0.01"
+  ],
+  "bflh_r": [
+   "ten x1.022",
+   "strain_at_zero_force 0.14",
+   "strain_at_one_norm_force 0.71",
+   "point tibia_r moved 11 mm",
+   "point tibia_r moved 5 mm"
+  ],
+  "bfsh_r": [
+   "strain_at_zero_force 0.04",
+   "point tibia_r moved 9 mm"
+  ],
+  "edl_r": [
+   "strain_at_zero_force 0.10",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "ehl_r": [
+   "strain_at_zero_force 0.08",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "fdl_r": [
+   "strain_at_zero_force -0.01"
+  ],
+  "fhl_r": [
+   "strain_at_zero_force 0.01"
+  ],
+  "gaslat_r": [
+   "opt x1.173",
+   "ten x0.994",
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.66",
+   "point femur_r moved 7 mm",
+   "wrap Gastroc_at_condyles_r->GasLat_at_condyles_r"
+  ],
+  "gasmed_r": [
+   "opt x1.157",
+   "ten x0.971",
+   "strain_at_zero_force 0.15",
+   "strain_at_one_norm_force 0.55",
+   "point femur_r moved 6 mm",
+   "wrap Gastroc_at_condyles_r->GasMed_at_condyles_r"
+  ],
+  "glmax1_r": [
+   "ten x1.787"
+  ],
+  "glmax2_r": [
+   "ten x1.606"
+  ],
+  "glmax3_r": [
+   "ten x1.477",
+   "strain_at_zero_force 0.04"
+  ],
+  "glmed1_r": [
+   "opt x1.048",
+   "ten x1.048",
+   "point pelvis moved 5 mm",
+   "point femur_r moved 8 mm"
+  ],
+  "glmed2_r": [
+   "opt x1.151",
+   "ten x1.156",
+   "strain_at_zero_force -0.13",
+   "strain_at_one_norm_force 0.69",
+   "point pelvis moved 23 mm",
+   "point femur_r moved 4 mm"
+  ],
+  "glmed3_r": [
+   "opt x1.070",
+   "ten x1.070",
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.66",
+   "point pelvis moved 23 mm"
+  ],
+  "glmin1_r": [
+   "opt x1.196",
+   "ten x1.196",
+   "point pelvis moved 16 mm",
+   "point femur_r moved 12 mm"
+  ],
+  "glmin2_r": [
+   "opt x1.227",
+   "ten x1.227",
+   "strain_at_zero_force 0.00",
+   "point pelvis moved 24 mm",
+   "point femur_r moved 14 mm"
+  ],
+  "glmin3_r": [
+   "opt x0.929",
+   "ten x0.928",
+   "strain_at_zero_force -0.04",
+   "point femur_r moved 10 mm"
+  ],
+  "grac_r": [
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.72"
+  ],
+  "iliacus_r": [
+   "strain_at_zero_force -0.16",
+   "strain_at_one_norm_force 0.50"
+  ],
+  "perbrev_r": [
+   "strain_at_zero_force -0.03"
+  ],
+  "perlong_r": [
+   "strain_at_zero_force -0.09",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "piri_r": [
+   "strain_at_zero_force -0.18",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "psoas_r": [
+   "strain_at_zero_force -0.08",
+   "strain_at_one_norm_force 0.50"
+  ],
+  "recfem_r": [
+   "ten x1.004",
+   "strain_at_zero_force 0.20",
+   "strain_at_one_norm_force 0.90"
+  ],
+  "sart_r": [
+   "strain_at_zero_force -0.07",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "semimem_r": [
+   "opt x1.246",
+   "ten x0.964",
+   "strain_at_zero_force 0.15",
+   "strain_at_one_norm_force 0.70",
+   "point tibia_r moved 2 mm"
+  ],
+  "semiten_r": [
+   "strain_at_zero_force 0.11",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "soleus_r": [
+   "ten x1.017",
+   "strain_at_zero_force 0.04",
+   "strain_at_one_norm_force 0.77"
+  ],
+  "tfl_r": [
+   "opt x0.981",
+   "ten x0.981",
+   "strain_at_zero_force 0.16",
+   "strain_at_one_norm_force 0.64",
+   "point pelvis moved 11 mm"
+  ],
+  "tibant_r": [
+   "strain_at_zero_force 0.16",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "tibpost_r": [
+   "strain_at_zero_force -0.07",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "vasint_r": [
+   "opt x1.178",
+   "ten x1.014",
+   "strain_at_zero_force 0.18",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "vaslat_r": [
+   "opt x1.177",
+   "ten x1.002",
+   "strain_at_zero_force 0.19",
+   "strain_at_one_norm_force 0.71",
+   "wrap KnExt_at_fem_r->KnExtVL_at_fem_r"
+  ],
+  "vasmed_r": [
+   "opt x1.136",
+   "ten x1.040",
+   "strain_at_zero_force 0.18",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "addbrev_l": [
+   "strain_at_zero_force -0.18",
+   "strain_at_one_norm_force 0.51"
+  ],
+  "addlong_l": [
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.50"
+  ],
+  "addmagIsch_l": [
+   "strain_at_zero_force 0.01"
+  ],
+  "bflh_l": [
+   "ten x1.022",
+   "strain_at_zero_force 0.14",
+   "strain_at_one_norm_force 0.71",
+   "point tibia_l moved 11 mm",
+   "point tibia_l moved 5 mm"
+  ],
+  "bfsh_l": [
+   "strain_at_zero_force 0.04",
+   "point tibia_l moved 9 mm"
+  ],
+  "edl_l": [
+   "strain_at_zero_force 0.10",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "ehl_l": [
+   "strain_at_zero_force 0.08",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "fdl_l": [
+   "strain_at_zero_force -0.01"
+  ],
+  "fhl_l": [
+   "strain_at_zero_force 0.01"
+  ],
+  "gaslat_l": [
+   "opt x1.173",
+   "ten x0.994",
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.66",
+   "point femur_l moved 7 mm",
+   "wrap Gastroc_at_condyles_l->GasLat_at_condyles_l"
+  ],
+  "gasmed_l": [
+   "opt x1.157",
+   "ten x0.971",
+   "strain_at_zero_force 0.15",
+   "strain_at_one_norm_force 0.55",
+   "point femur_l moved 6 mm",
+   "wrap Gastroc_at_condyles_l->GasMed_at_condyles_l"
+  ],
+  "glmax1_l": [
+   "ten x1.787"
+  ],
+  "glmax2_l": [
+   "ten x1.606"
+  ],
+  "glmax3_l": [
+   "ten x1.477",
+   "strain_at_zero_force 0.04"
+  ],
+  "glmed1_l": [
+   "opt x1.048",
+   "ten x1.048",
+   "point pelvis moved 5 mm",
+   "point femur_l moved 8 mm"
+  ],
+  "glmed2_l": [
+   "opt x1.151",
+   "ten x1.156",
+   "strain_at_zero_force -0.13",
+   "strain_at_one_norm_force 0.69",
+   "point pelvis moved 23 mm",
+   "point femur_l moved 4 mm"
+  ],
+  "glmed3_l": [
+   "opt x1.070",
+   "ten x1.070",
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.66",
+   "point pelvis moved 23 mm"
+  ],
+  "glmin1_l": [
+   "opt x1.196",
+   "ten x1.196",
+   "point pelvis moved 16 mm",
+   "point femur_l moved 12 mm"
+  ],
+  "glmin2_l": [
+   "opt x1.227",
+   "ten x1.227",
+   "strain_at_zero_force 0.00",
+   "point pelvis moved 24 mm",
+   "point femur_l moved 14 mm"
+  ],
+  "glmin3_l": [
+   "opt x0.929",
+   "ten x0.928",
+   "strain_at_zero_force -0.04",
+   "point femur_l moved 10 mm"
+  ],
+  "grac_l": [
+   "strain_at_zero_force -0.19",
+   "strain_at_one_norm_force 0.72"
+  ],
+  "iliacus_l": [
+   "strain_at_zero_force -0.16",
+   "strain_at_one_norm_force 0.50"
+  ],
+  "perbrev_l": [
+   "strain_at_zero_force -0.03"
+  ],
+  "perlong_l": [
+   "strain_at_zero_force -0.09",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "piri_l": [
+   "strain_at_zero_force -0.18",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "psoas_l": [
+   "strain_at_zero_force -0.08",
+   "strain_at_one_norm_force 0.50"
+  ],
+  "recfem_l": [
+   "ten x1.004",
+   "strain_at_zero_force 0.20",
+   "strain_at_one_norm_force 0.90"
+  ],
+  "sart_l": [
+   "strain_at_zero_force -0.07",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "semimem_l": [
+   "opt x1.246",
+   "ten x0.964",
+   "strain_at_zero_force 0.15",
+   "strain_at_one_norm_force 0.70",
+   "point tibia_l moved 2 mm"
+  ],
+  "semiten_l": [
+   "strain_at_zero_force 0.11",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "soleus_l": [
+   "ten x1.017",
+   "strain_at_zero_force 0.04",
+   "strain_at_one_norm_force 0.77"
+  ],
+  "tfl_l": [
+   "opt x0.981",
+   "ten x0.981",
+   "strain_at_zero_force 0.16",
+   "strain_at_one_norm_force 0.64",
+   "point pelvis moved 11 mm"
+  ],
+  "tibant_l": [
+   "strain_at_zero_force 0.16",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "tibpost_l": [
+   "strain_at_zero_force -0.07",
+   "strain_at_one_norm_force 0.70"
+  ],
+  "vasint_l": [
+   "opt x1.178",
+   "ten x1.014",
+   "strain_at_zero_force 0.18",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "vaslat_l": [
+   "opt x1.177",
+   "ten x1.002",
+   "strain_at_zero_force 0.19",
+   "strain_at_one_norm_force 0.71",
+   "wrap KnExt_at_fem_l->KnExtVL_at_fem_l"
+  ],
+  "vasmed_l": [
+   "opt x1.136",
+   "ten x1.040",
+   "strain_at_zero_force 0.18",
+   "strain_at_one_norm_force 0.71"
+  ],
+  "GasLat_at_condyles_r": [
+   "wrap added (femur_r)"
+  ],
+  "GasMed_at_condyles_r": [
+   "wrap added (femur_r)"
+  ],
+  "KnExtVL_at_fem_r": [
+   "wrap added (femur_r)"
+  ],
+  "GasMed_at_shank_r": [
+   "wrap changed (tibia_r)"
+  ],
+  "SM_at_condyles_r": [
+   "wrap changed (tibia_r)"
+  ],
+  "BF_at_gastroc_r": [
+   "wrap changed (tibia_r)"
+  ],
+  "GasLat_at_condyles_l": [
+   "wrap added (femur_l)"
+  ],
+  "GasMed_at_condyles_l": [
+   "wrap added (femur_l)"
+  ],
+  "KnExtVL_at_fem_l": [
+   "wrap added (femur_l)"
+  ],
+  "GasMed_at_shank_l": [
+   "wrap changed (tibia_l)"
+  ],
+  "SM_at_condyles_l": [
+   "wrap changed (tibia_l)"
+  ],
+  "BF_at_gastroc_l": [
+   "wrap changed (tibia_l)"
+  ]
+ }
+}

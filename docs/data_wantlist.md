@@ -88,7 +88,7 @@ PubMed에서 서지·DOI를 확인한 목록입니다. 각 항목 뒤에 "왜 �
 | 계단·경사 | Camargo J, Ramanathan A, Flanagan W, Young A. A comprehensive, open-source dataset of lower limb biomechanics in multiple conditions of stairs, ramps, and level-ground ambulation and transitions. J Biomech 2021;119:110320 | 10.1016/j.jbiomech.2021.110320 | 22명, 마커·GRF·EMG 11근육(하지). 계단 오르기/내리기 카드 1순위. **사용함**(Card 03, AB25 계단 내려가기). 남은 요청: 몸통 마커(또는 체간 EMG)가 있는 계단 데이터 — 지금은 몸통·팔을 고정해 체간 수치가 참고용이고, 반력판이 없는 단의 반력을 재구성해야 했음. |
 | 계단·발끝/뒤꿈치 걷기 | Lencioni T, Carpinella I, Rabuffetti M, Marzegan A, Ferrarin M. Human kinematic, kinetic and EMG data during different walking and stair ascending and descending tasks. Sci Data 2019;6:309 | 10.1038/s41597-019-0323-z | 50명(6–72세), 마커·GRF·하지 EMG. **2026-12-13 채택**: figshare 컬렉션 10.6084/m9.figshare.c.4494755에서 받아 계단 내려가기 II 카드(Card 03b, Subject22, 몸통·팔 마커 포함)를 만들었다. |
 | 걷기·달리기·계단·앉았다 일어서기 전환 | Reznick E, et al. Lower-limb kinematics and kinetics during continuously varying human locomotion. Sci Data 2021;8:282 | 10.1038/s41597-021-01057-9 | 10명. EMG 없음. 앉기-서기 전환 포함. |
-| 일어서기·앉기·경사·계단 | Boo J, Seo D, Kim M, Koo S. Comprehensive human locomotion and electromyography dataset: Gait120. Sci Data 2025;12:1023 | 10.1038/s41597-025-05391-0 | 건강한 남성 120명, 마커 + 반력판 1개 + EMG 12채널(오른쪽)과 최대 수의 수축. **사용함**(Card 05, S013 일어서기). 남은 후보: 같은 사람의 **앉기**(stand-to-sit), 경사 오르내리기. |
+| 일어서기·앉기·경사·계단 | Boo J, Seo D, Kim M, Koo S. Comprehensive human locomotion and electromyography dataset: Gait120. Sci Data 2025;12:1023 | 10.1038/s41597-025-05391-0 | 건강한 남성 120명, 마커 + 반력판 1개 + EMG 12채널(오른쪽)과 최대 수의 수축. **사용함**(Card 05 S013 일어서기, Card 06 같은 사람 앉기). 남은 후보: 경사 오르내리기. |
 | 보행 모드·앉았다 일어서기 + HD-EMG | Dimitrov H, Bull AMJ, Farina D. High-density EMG, IMU, kinetic, and kinematic open-source data for comprehensive locomotion activities. Sci Data 2023;10:789 | 10.1038/s41597-023-02679-x | 10명, 고밀도 EMG + 마커 + 힘. |
 | 스쿼트·앉았다 일어서기·점프 | Uhlrich SD, et al. OpenCap: Human movement dynamics from smartphone videos. PLoS Comput Biol 2023;19(10):e1011462 | 10.1371/journal.pcbi.1011462 · simtk.org/projects/opencap | 검증 데이터셋에 마커·GRF·OpenSim 결과 포함(스쿼트, 앉았다 일어서기, 드롭 점프, 걷기). EMG 없음. |
 | **야구 투구·타격** | Driveline OpenBiomechanics Project (github.com/drivelineresearch/openbiomechanics, GitHub Release `dataset-v1`) | 라이선스 CC BY-NC-SA 4.0 | 투구 411시행/100명, 타격 677스윙/98명. C3D(마커 + 반력판 3장), 관절각·모멘트 CSV. EMG 없음. 전체 1.1 GB. 제 환경에서는 GitHub 인증이 막혀 못 받습니다 → 선생님이 `pitching_c3d.zip`(또는 hitting)과 `metadata.csv`를 받아 **선수 1–2명 폴더(정적 시행 포함)**만 올려주시면 됩니다. 주의: **비영리(NonCommercial) 조건** — 유료 진료의 환자 교육 자료에 쓰려면 Driveline에 문의가 안전합니다. |
@@ -156,3 +156,15 @@ PubMed 검색("plantar fascia/aponeurosis" × "stair/step ascent/descent" × "st
 
 ### 6-4. 제가 직접 받을 수 있는지 확인할 것 (요청 아님)
 - Van Criekinge 2023 보행 데이터셋(등 근육 EMG 포함, 2절) — figshare에서 받을 수 있으면 걷기 체간 색을 "측정값"으로 바꾸는 별도 카드가 가능.
+
+## 일어서기·앉기 논문 (2026-12-27 원문 확인)
+| 논문 | DOI | 쓸 수 있는 것 |
+|---|---|---|
+| Hase K, et al. Exp Brain Res 2004;158:18-27 | 10.1007/s00221-004-1875-4 | **앉기** 시작의 근육 순서(12명), 척추기립근·내측광근·햄스트링·전경골근·비복근의 한 사람 곡선(그림 1A, mV). 카드 06에서 척추기립근 모양 비교에 **사용함**(`sit/ref/`). |
+| Goulart FR, Valls-Solé J. Clin Neurophysiol 1999;110:1634-40 | 10.1016/s1388-2457(99)00109-1 | 일어서기에서 복근·요추 척추세움근·흉쇄유돌근·승모근까지 켜지는 시각(20명). 곡선과 %MVC는 없음. |
+| Bryanton MA, Bilodeau M. Eur J Appl Physiol 2019;119:61-71 | 10.1007/s00421-018-3999-4 | 일어서기에서 **대둔근**을 포함한 %MVC와 시점(젊은 성인 11명). 일어서기 카드의 대둔근 추정을 견줄 기준. |
+| Ullah S, et al. Bioengineering 2026;13:836 | 10.3390/bioengineering13070836 | 일어서기와 앉기의 대둔근·중둔근·광근·대퇴이두근 크기(최대 수축 대비, 대조군 15명). 카드 06에서 **사용함**. |
+| Roldán-Jiménez C, et al. PLoS One 2015;10:e0141675 | 10.1371/journal.pone.0141675 | 5·10·30회 연속 일어서기에서 척추기립근·복직근 포함 8근육 %MVC 표(30명). 연속 동작 전체의 값이라 시점은 알 수 없음. |
+| Burnett DR, et al. J Electromyogr Kinesiol 2011;21:610-5 | 10.1016/j.jelekin.2011.03.006 | 좌우 대칭 지수만 있음(곡선·크기 없음). |
+
+아직 없는 것: 건강한 사람의 **앉기** 동안 척추기립근·대둔근 EMG를 여러 명 평균한 %MVC 곡선.

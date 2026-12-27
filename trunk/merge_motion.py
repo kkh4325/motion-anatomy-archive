@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Inject trunk static-optimization activation (skin_act per BodyParts3D mesh), leg SO activation and viewer meta into motion.json.
-usage: python3 trunk/merge_motion.py walk|run|stairs|stairs2|stairsup|stairsup2|sts
+usage: python3 trunk/merge_motion.py walk|run|stairs|stairs2|stairsup|stairsup2|sts|sit
+sit: Gait120 stand-to-sit (one-shot, like sts; meta in sit/viewer_meta_sit.py)
 sts: Gait120 sit-to-stand (one-shot movement): viewer v12 meta (oneshot, stool, fixed camera x, bar_spans), seat force arrow from motion.grf.s, SOL channel = mean of the two soleus channels.
 stairsup2: Lencioni 2019 step-ASCENT trial of the stairs2 subject (measured trunk/arms): trunk SO painted, staircase meta with dir=-1, no synthetic upper body.
 stairsup: Camargo stair ASCENT (same subject/trial as stairs): handled like stairs (leg SO only, synthetic upper body), staircase meta with dir=-1 (steps rise toward +x).
@@ -9,15 +10,17 @@ stairs: leg SO activations only (the torso was locked to the pelvis for lack of 
 but not painted in the viewer); staircase geometry and camera meta for viewer v8."""
 import json,sys,numpy as np,pathlib,shutil,re
 trial=sys.argv[1]; HOME=pathlib.Path('/home/user/gait-card'); HTML_ONLY='--html-only' in sys.argv   # --html-only: only re-derive viewer_<trial>/index.html from the template (viewer/index.html)
-VD=HOME/{'walk':'viewer','run':'viewer_run','stairs':'viewer_stairs','stairs2':'viewer_stairs2','stairsup':'viewer_stairsup','stairsup2':'viewer_stairsup2','sts':'viewer_sts'}[trial]; mp=VD/'motion.json'
+VD=HOME/{'walk':'viewer','run':'viewer_run','stairs':'viewer_stairs','stairs2':'viewer_stairs2','stairsup':'viewer_stairsup','stairsup2':'viewer_stairsup2','sts':'viewer_sts','sit':'viewer_sit'}[trial]; mp=VD/'motion.json'
 bk=VD/'motion_pre_so.json'
 def write_viewer_html():
     """viewer_<trial>/index.html = the walking template with the title strings swapped (all viewers share one template)."""
-    if trial not in ('run','stairs','stairs2','stairsup','stairsup2','sts'): return
-    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기'),'stairsup':('계단 오르기 3D 뷰어','계단 오르기 한 주기'),'stairsup2':('계단 오르기 3D 뷰어 II','계단 오르기 한 주기'),'sts':('일어서기 3D 뷰어','의자에서 일어서기')}[trial]
+    if trial not in ('run','stairs','stairs2','stairsup','stairsup2','sts','sit'): return
+    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기'),'stairsup':('계단 오르기 3D 뷰어','계단 오르기 한 주기'),'stairsup2':('계단 오르기 3D 뷰어 II','계단 오르기 한 주기'),'sts':('일어서기 3D 뷰어','의자에서 일어서기'),'sit':('앉기 3D 뷰어','의자에 앉기')}[trial]
     src=(HOME/'viewer/index.html').read_text(encoding='utf-8')
     assert src.count('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>')==1 and src.count('<span id="h1t">보행 3D 뷰어</span>')==1 and src.count('<h2 id="tTitle">걷기 한 걸음</h2>')==1
     src=src.replace('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>',f'<title>{TT[0]} · Rajagopal 2016 + EMG</title>').replace('<span id="h1t">보행 3D 뷰어</span>',f'<span id="h1t">{TT[0]}</span>').replace('<h2 id="tTitle">걷기 한 걸음</h2>',f'<h2 id="tTitle">{TT[1]}</h2>')
+    if trial=='sit':
+        src=re.sub(r'(<meta name="claude:search" content=")[^"]*"',r'\1서 있다가 의자에 앉는 한 번의 동작을 실제 측정 데이터로 OpenSim 근골격 모델에 재현해 3D로 재생하는 뷰어. 의자, 발의 지면반력, 재구성한 의자 반력 화살표가 나오고, 근육 색을 CMC 추정·EMG 측정값(%MVC)·정적 최적화로 바꿀 수 있다. 재생·속도·시점, 핵심 순간 버튼, 근육 고르기, 쉬운 말로 된 환자 설명 모드가 있다. stand-to-sit 3D viewer, sitting down."',src,count=1)
     if trial=='sts':
         import re as _re
         src=_re.sub(r'(<meta name="claude:search" content=")[^"]*"',r'\1의자에서 일어서는 한 번의 동작을 실제 측정 데이터로 OpenSim 근골격 모델에 재현해 3D로 재생하는 뷰어. 의자, 발의 지면반력, 재구성한 의자 반력 화살표가 나오고, 근육 색을 CMC 추정·EMG 측정값(%MVC)·정적 최적화로 바꿀 수 있다. 재생·속도·시점, 핵심 순간 버튼, 근육 고르기, 쉬운 말로 된 환자 설명 모드가 있다. sit-to-stand 3D viewer, chair rise."',src,count=1)
@@ -44,7 +47,9 @@ STAIRS2_CARD=_AU['card']; STAIRS2_VIEWER=_AU['viewer']
 STAIRSUP_CARD='https://kkh4325.github.io/motion-anatomy-archive/stairsup/index.html'; STAIRSUP_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/stairsup/viewer/index.html'
 STAIRSUP2_CARD='https://kkh4325.github.io/motion-anatomy-archive/stairsup2/index.html'; STAIRSUP2_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/stairsup2/viewer/index.html'
 STS_CARD='https://kkh4325.github.io/motion-anatomy-archive/sts/index.html'; STS_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/sts/viewer/index.html'
-if trial=='sts': exec(open(HOME/'sts/viewer_meta_sts.py',encoding='utf-8').read())
+SIT_CARD='https://kkh4325.github.io/motion-anatomy-archive/sit/index.html'; SIT_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/sit/viewer/index.html'
+if trial=='sit': exec(open(HOME/'sit/viewer_meta_sit.py',encoding='utf-8').read())
+elif trial=='sts': exec(open(HOME/'sts/viewer_meta_sts.py',encoding='utf-8').read())
 elif trial=='walk':
     M['meta']={'title':'보행 3D 뷰어','doc_title':'보행 3D 뷰어 · Rajagopal 2016 + EMG','card_url':WALK_CARD,'card_label':'보행 카드로','self_url':WALK_VIEWER,
       'foot_data':'자료: Rajagopal 2016 모델 + 피험자 1명의 측정 보행 · 다리 근육 색은 CMC(같은 시행 EMG 10채널로 타이밍 검증), 허리·배 근육 색은 정적 최적화 추정(측정 아님) · 근육 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP)'}
