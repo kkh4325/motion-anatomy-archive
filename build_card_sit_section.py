@@ -25,7 +25,9 @@ _ms=lambda x: f'{x[0]:.0f} ± {x[1]:.0f}'
 rows_rs=''.join(f'<tr><td><b>{KOQ[c]}</b></td><td class="num">{_ms(RS6["rise"][c])}</td><td class="num">{_ms(RS6["sit"][c])}</td></tr>\n' for c in KOQ if c in RS6['rise'])
 CMPTXT=f"<b>대퇴직근은 앉을 때 더 컸고</b>({RS6['rise']['RF'][0]:.0f} → {RS6['sit']['RF'][0]:.0f}), <b>대퇴이두근은 앉을 때 훨씬 작았다</b>({RS6['rise']['BF'][0]:.0f} → {RS6['sit']['BF'][0]:.0f}); 두 근육은 5회 값이 서로 겹치지 않는다. 외측광근과 내측광근의 최대값은 두 동작에서 비슷했다."
 assert max(RSJ['rise']['RF'])<min(RSJ['sit']['RF']) and max(RSJ['sit']['BF'])<min(RSJ['rise']['BF'])
-RFNOTE=(f"<li><b>앉은 뒤 대퇴직근 색을 믿지 말 것</b>: 의자에 닿은 뒤 CMC는 대퇴직근을 최대 {max(rfs6):.2f}까지 켜지만 같은 구간의 측정 EMG는 {rfe6:.0f} %MVC 이하였다. 일어서기 카드의 앉은 구간과 같은 문제로, 재구성한 의자 반력과 허벅지 접촉 위치 가정에서 나온다. EMG에 맞춰 조정하지 않았다.</li>" if max(rfs6)>=0.3 and max(rfs6)>3*rfe6/100 else f"<li><b>앉은 뒤의 활성은 참고만</b>: 의자에 닿은 뒤 CMC 대퇴직근은 최대 {max(rfs6):.2f}, 같은 구간의 측정 EMG는 {rfe6:.0f} %MVC 이하였다. 이 구간의 고관절 근육 값은 재구성한 의자 반력에 좌우된다.</li>")
+_ch=lambda c: D6['emg']['channels'][c]; rfd=max((x,i) for i,x in enumerate(D6['activation']['rect_fem'][:sc-14]) if x is not None); rfde=V6['RF']['cycle_mvc_pct'][rfd[1]]; _so6={x['name']:x['so_peak'] for x in O6['leg_so_vs_cmc']}
+assert max(rfs6)>=0.3 and rfd[0]>=0.3 and _ch('BF')['cmc_peak']>=0.5 and V6['BF']['peak_mvc_pct']<7   # the wording below states these mismatches as facts
+RFNOTE=(f"<li><b>대퇴직근과 대퇴이두근의 CMC 크기는 믿지 말 것</b>: 계산은 내려가는 동안 두 근육을 함께 크게 켠다(대퇴직근 {rfd[1]}%에서 {rfd[0]:.2f}, 대퇴이두근 최대 {_ch('BF')['cmc_peak']:.2f}). 그런데 측정 EMG는 바로 그때 대퇴직근이 {rfde:.0f} %MVC였고, 대퇴이두근은 가장 클 때도 {V6['BF']['peak_mvc_pct']:.0f} %MVC였다. 대퇴이두근은 켜지는 모양만 맞고(r {_ch('BF')['r']:.2f}) 크기는 맞지 않는다. 같은 힘과 움직임을 근육의 수동 장력 없이 푼 다른 계산(SO)에서는 대퇴직근이 최대 {_so6['recfem_r']:.2f}이고 앉은 뒤에는 거의 꺼져 측정과 더 가깝다. 그래서 깊게 굽힌 자세에서 모델의 수동 장력이 큰 것과 CMC가 두 근육을 함께 켜는 풀이가 원인으로 보인다. SO에서도 대퇴이두근은 {_so6['bflh_r']:.2f}로 측정보다 크다. 실제로는 대둔근이나 내전근이 더 맡았을 수 있으나 이 근육들은 EMG가 없어 확인할 수 없다. 의자에 닿은 뒤에도 대퇴직근 CMC가 {max(rfs6):.2f}까지 오르지만 측정은 끝까지 {rfe6:.0f} %MVC 이하였다. EMG에 맞춰 조정하지 않았다. 뷰어에서 이 두 근육은 활성도를 EMG로 바꿔서 볼 것.</li>\n <li><b>고관절 회전은 근육이 다 만들지 못했다</b>: 엉덩이를 깊게 굽힌 자세에서 보조 토크(예비 토크)가 최대 {RV6[rvk6]:.0f} N·m까지 쓰였다(일어서기 카드도 {max(QS['cmc_reserve_max_Nm'].values()):.0f} N·m). 무릎과 발목은 보조 토크 없이 풀렸지만, 고관절을 벌리고 돌리는 근육의 CMC 값은 쓰지 말 것.</li>")
 if O6:
     G6=O6['groups']; e6=G6['erector_lt']; i6=G6['erector_il']; u6=G6['multifidus']; ab6=max((G6[g][s]['peak'],g,s,G6[g][s]['peak_pct']) for g in ('rect_abd','int_obl','ext_obl','trans_abd') for s in 'rl'); LR6=O6['lumbar_reserve_Nm']; lr6=max(LR6[k]['max'] for k in ('lumbar_ext','lumbar_bend','lumbar_rot'))
     HJ=json.load(open(HOME/'sit/ref/hase2004_fig1A.json')); _ht=np.array(HJ['time_s_from_cue']); _he=np.array(HJ['channels']['ES']); _ev=HJ['events_read_off_s']
@@ -37,6 +39,9 @@ if O6:
       "<b>이 자료에는 체간 EMG가 없어 같은 시행으로는 검증하지 못했다.</b> "+HTXT+" <b>한계</b> · 단일 요추 관절, 중립 자세 근육 경로(깊게 숙인 자세에서 오차가 커짐), 공동수축 과소추정, 광배근 제외.")
 TR6=trunk_section('sit') if O6 else ''
 if O6:
+    _md=lambda L: sorted(x['r'] for x in L)[len(L)//2]   # same convention as the tile
+    _L=[x for x in O6['leg_so_vs_cmc'] if x['r'] is not None]; _B=[x for x in _L if max(x['so_peak'],x['cmc_peak'])>=0.1]; _a='같은 SO로 계산한 다리 근육과 CMC의 상관(아래 타일)은 두 방법이 대체로 같은 그림을 그린다는 뜻이지 EMG 검증이 아니다.'
+    assert TR6.count(_a)==1; TR6=TR6.replace(_a,f"같은 SO로 계산한 다리 근육과 CMC의 상관(아래 타일)은 전체 중앙값이 {_md(_L):.2f}로 낮다. 두 계산에서 모두 거의 꺼진 근육이 많기 때문이고, 어느 한쪽이라도 활성도 0.1을 넘은 {len(_B)}개만 보면 {_md(_B):.2f}이다. 이 상관은 EMG 검증이 아니다.")
     n6=lambda g: sum(G6[g][s]['n_fascicles'] for s in 'rl'); N6=sum(n6(g) for _,g in G5)
     assert TR6.count(a5)==1; TR6=TR6.replace(a5,f"다발 {N6}개("+' · '.join(f'{k} {n6(g)}' for k,g in G5)+(f"; 다른 카드의 166개 중 깊게 숙인 자세에서 지나치게 늘어나 힘을 낼 수 없는 {166-N6}개는 뺌)" if N6<166 else ")"))
 SIT_HTML=f'''<!DOCTYPE html>
@@ -73,7 +78,7 @@ SIT_HTML=f'''<!DOCTYPE html>
  <li><b>좌우 발 분배는 가정</b>: 두 발이 반력판 하나에 있어서, 합력의 압력중심이 두 발 사이 어디에 있는지로 나눴다. 오른발 몫은 의자에 닿기 전 {F6['right_share_range_before_seat_contact'][0]*100:.0f}~{F6['right_share_range_before_seat_contact'][1]*100:.0f} %였다. 좌우 차이를 근거로 비대칭을 해석하지 말 것.</li>
  <li><b>근육 값은 일어서기 카드와 같은 개정판</b>: 깊은 굽힘에서 수동 장력이 지나치게 커지는 문제 때문에 두 카드만 Lai 2017 개정값을 쓴다. <b>일어서기와 앉기의 CMC는 서로 견줄 수 있지만, 걷기·달리기·계단 카드와는 비교하지 말 것.</b></li>
  {RFNOTE}
- <li><b>손</b>: 내려가는 동안 두 손이 허벅지 위로 옮겨 간다. 손으로 짚은 힘은 재지 않았으므로 0으로 두었다. 실제로 짚었다면 다리와 허리의 모멘트는 이 카드 값보다 작다.</li>
+ <li><b>손</b>: 내려가는 동안 두 손이 허벅지 위로 옮겨 간다. 손으로 짚은 힘은 재지 않았으므로 0으로 두었다. 실제로 짚었다면 고관절과 허리의 모멘트는 이 카드 값보다 작다(무릎과 발목은 바닥 반력으로 정해지므로 바뀌지 않는다).</li>
  <li><b>%MVC</b>: 근육별 최대 수의 수축 자료가 있어 크기를 읽을 수 있다. 다만 {kl(quiet6)}은 최대가 7 %MVC도 되지 않아 거의 쉬는 상태이고, 이런 채널의 상관 r은 잡음의 영향을 크게 받는다. 대둔근·중둔근·몸통 EMG는 이 자료에 없다.</li>
  <li><b>건강한 젊은 남성 1명의 한 번</b>이다. 규준치가 아니며 노인·환자와 비교하는 기준값으로 쓰지 말 것.</li>
 </ul>
@@ -110,7 +115,7 @@ SIT_HTML=f'''<!DOCTYPE html>
 <div class="note"><b>다른 연구와 견주면</b> · Ullah 2026의 건강한 대조군(평균 59세, 15명)에서는 외측광근이 일어설 때 최대 수축의 약 37 %, 앉을 때 약 28 %였고, 대둔근은 14 %와 11 %였다. 이 사람의 외측광근은 앉을 때 조금 작아 방향은 같지만, 시행 사이의 편차와 비슷한 크기의 차이다. 그러나 <b>대퇴이두근은 반대</b>다: 그 연구에서는 앉을 때 더 컸고(19 % → 26 %), 이 사람은 앉을 때 훨씬 작았다({RS6['rise']['BF'][0]:.0f} % → {RS6['sit']['BF'][0]:.0f} %). 나이, 의자, 정규화 방법이 모두 달라 이유는 이 자료로 알 수 없다. 햄스트링에 대해서는 이 카드 하나로 일반화하지 말 것.</div>
 
 <h2>관절 운동학 (IK)</h2>
-<p class="sub">선 자세에서 고관절 {a6['hip_flexion'][0]:.0f}°·무릎 {a6['knee_flexion'][0]:.0f}°로 시작한다. 고관절이 무릎보다 먼저, 더 깊게 굽혀져 {hf6:.0f}°({hfi6}%)에서 최대가 되고, 발목은 {ad6:.0f}° 배측굴곡({adi6}%)까지 굽혀졌다가 앉으면서 되돌아온다. 끝에서 무릎 {a6['knee_flexion'][-1]:.0f}°, 고관절 {a6['hip_flexion'][-1]:.0f}°, 발목 {a6['ankle_dorsiflexion'][-1]:.0f}°. 데이터 제공자가 계산해 둔 관절각과 견주면 고관절·무릎·발목 r은 모두 0.99 이상이었다(좌표 정의가 달라 절대값은 몇 도씩 다름). 굴곡/배측굴곡 양(+). 호버로 값 확인.</p>
+<p class="sub">선 자세에서 고관절 {a6['hip_flexion'][0]:.0f}°·무릎 {a6['knee_flexion'][0]:.0f}°로 시작한다. 고관절이 무릎보다 더 빨리, 더 깊게 굽혀져 {hf6:.0f}°({hfi6}%)에서 최대가 되고, 발목은 {ad6:.0f}° 배측굴곡({adi6}%)까지 굽혀졌다가 앉으면서 되돌아온다. 끝에서 무릎 {a6['knee_flexion'][-1]:.0f}°, 고관절 {a6['hip_flexion'][-1]:.0f}°, 발목 {a6['ankle_dorsiflexion'][-1]:.0f}°. 데이터 제공자가 계산해 둔 관절각과 견주면 고관절·무릎·발목 r은 모두 0.99 이상이었다(좌표 정의가 달라 절대값은 몇 도씩 다름). 굴곡/배측굴곡 양(+). 호버로 값 확인.</p>
 <div class="grid3" id="angleCharts"></div>
 
 <h2>지면반력과 관절 모멘트 (ID)</h2>
@@ -123,7 +128,7 @@ SIT_HTML=f'''<!DOCTYPE html>
 <div class="grid3" id="actCharts"></div>
 
 <h2>EMG 대조 (검증) <span class="tag">같은 피험자 · 같은 시행 · 오른쪽 12채널</span></h2>
-<p class="sub">표면 EMG 포락선(측정)과 CMC 활성도(추정)를 겹쳤다. 두 신호는 <b>각각 자기 최대값으로 정규화</b>해 타이밍·모양만 비교한다. r = 피어슨 상관, 지연 = 교차상관 최대 지연(+면 CMC가 늦음), on/off 일치 = 각 신호 최대의 20 % 기준. r ≥ 0.5: {kl(good6)}. 0.2 ≤ r &lt; 0.5: {kl(mid6)}. r &lt; 0.2: {kl(poor6)}. 판단 불가: {kl(flat6)}(CMC가 0.05 미만으로 거의 일정해 r에 뜻이 없음). 짧은 동작 한 번이라 r은 한두 개의 봉우리가 겹치는지로 정해진다.</p>
+<p class="sub">표면 EMG 포락선(측정)과 CMC 활성도(추정)를 겹쳤다. 두 신호는 <b>각각 자기 최대값으로 정규화</b>해 타이밍·모양만 비교한다. r = 피어슨 상관, 지연 = 교차상관 최대 지연(+면 CMC가 늦음), on/off 일치 = 각 신호 최대의 20 % 기준. r ≥ 0.5: {kl(good6)}. 0.2 ≤ r &lt; 0.5: {kl(mid6)}. r &lt; 0.2: {kl(poor6)}. 판단 불가: {kl(flat6)}(CMC가 0.05 미만으로 거의 일정해 r에 뜻이 없음). 대퇴이두근은 모양만 맞고 크기는 맞지 않는다(위 특이사항). 짧은 동작 한 번이라 r은 한두 개의 봉우리가 겹치는지로 정해진다.</p>
 <div class="tiles" id="emgTiles"></div>
 <div class="grid3" id="emgCharts"></div>
 <div class="tablewrap"><table id="emgTable"></table></div>

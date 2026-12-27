@@ -184,7 +184,7 @@ def build(root):
             table_rows.append((ko,m['ko'],ch,d['r'],d['lag'],d['onoff'],pe,pc,d['cmc_peak']))
         if present:
             rows_html.append(f'<tr data-region="{html.escape(region)}"><td class="mus"><b>{html.escape(ko)}</b><i>{html.escape(en)}</i><em>{html.escape(region)}</em></td>'+''.join(cells)+'</tr>')
-    head=''.join(f'<th>{html.escape(m["ko"])}<small>{html.escape(m["desc"])}<br>{"체중 %.0f kg · " % m["mass"] if m["mass"] else ""}{m["evt"] if m["oneshot"] else "입각기"} {m["stance"]}% · 채널 {len(m["chans"])}개</small></th>' for m in MS)
+    head=''.join(f'<th>{html.escape(m["ko"])}<small>{html.escape(m["desc"])}<br>{"체중 %d kg · " % int(m["mass"]+0.5) if m["mass"] else ""}{m["evt"] if m["oneshot"] else "입각기"} {m["stance"]}% · 채널 {len(m["chans"])}개</small></th>' for m in MS)
     flat=lambda m: [c for c in m['chans'].values() if m['key'] in ('sts','sit') and c.get('cmc_peak') is not None and c['cmc_peak']<0.05]   # one-shot trial: CMC stays at its minimum, r has no meaning
     good5=lambda m: m['summary']['n_r_ge_0_5']-sum(1 for c in flat(m) if (c['r'] or 0)>=0.5)
     tiles=''.join(f'<div class="tile"><div class="lab">{html.escape(m["ko"])} · EMG–CMC 상관 r 평균</div><div class="val">{m["summary"]["r_mean"]:.2f}</div><div class="sub">채널 {m["summary"].get("n",len([c for c in m["chans"].values() if c["r"] is not None]))}개 중 r ≥ 0.5 {good5(m)}개{f" (CMC가 거의 0이라 판단 불가 {len(flat(m))}개)" if flat(m) else ""} · on/off 일치 평균 {m["summary"]["onoff_mean"]*100:.0f}%</div></div>' for m in MS)

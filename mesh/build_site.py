@@ -356,7 +356,7 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
  </div>
  <div style="font-size:14px;color:var(--text2)">핵심 순간으로 바로 가기:</div>
  <div class="chips">{sikml}</div>
- <div class="note">{SI6['source']['cycle']['duration_s']:.2f} s 동안 몸통을 {_siK['trunk_lean_max_deg']:.0f}°까지 숙이며 내려가 {_sc}%에 엉덩이가 의자에 닿습니다. 내려가는 속도는 최대 {-_siK['pelvis_vy_min_m_s']:.2f} m/s이고 두 발은 체중의 최대 {_sif:.2f}배를 받습니다. 의자에 닿기 전 한 다리 무릎 신전 모멘트 최대 {_sik:.2f}, 고관절 신전 {_sih:.2f} N·m/kg. 측정 EMG는 내측광근 {_sim['VM']['peak_mvc_pct']:.0f}%MVC, 외측광근 {_sim['VL']['peak_mvc_pct']:.0f}%MVC로, 허벅지 앞 근육이 늘어나면서 몸을 천천히 내려 줍니다. 서 있는 때가 0%, 앉아 몸통을 세운 때가 100%입니다.</div>
+ <div class="note">{SI6['source']['cycle']['duration_s']:.2f} s 동안 몸통을 {_siK['trunk_lean_max_deg']:.0f}°까지 숙이며 내려가 {_sc}%에 엉덩이가 의자에 닿습니다. 내려가는 속도는 최대 {-_siK['pelvis_vy_min_m_s']:.2f} m/s이고 두 발은 체중의 최대 {_sif:.2f}배를 받습니다. 의자에 닿기 전 한 다리 무릎 신전 모멘트 최대 {_sik:.2f}, 고관절 신전 {_sih:.2f} N·m/kg. 측정 EMG는 내측광근 {_sim['VM']['peak_mvc_pct']:.0f}%MVC, 외측광근 {_sim['VL']['peak_mvc_pct']:.0f}%MVC로, 허벅지 앞 근육이 늘어나면서 몸을 천천히 내려 줍니다. 서 있는 때가 0%, 앉은 때가 100%입니다. 대퇴직근과 대퇴이두근의 CMC 크기는 EMG와 맞지 않아 환자 설명에는 EMG 모드를 쓰는 편이 낫습니다.</div>
 </div>
 
 <h2>EMG 아카이브</h2>
