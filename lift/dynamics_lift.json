@@ -1,0 +1,75 @@
+{
+ "mass_kg": 65.13300000000001,
+ "force_factor": 0.9009994332602418,
+ "lowpass_hz": 5.0,
+ "torso_com_shift_m": [
+  0.03,
+  0.0018
+ ],
+ "residuals": {
+  "stoop": {
+   "pelvis_tx_force": {
+    "rms": 6.2,
+    "max": 21.7,
+    "rms_before": 6.6
+   },
+   "pelvis_ty_force": {
+    "rms": 5.6,
+    "max": 19.0,
+    "rms_before": 5.7
+   },
+   "pelvis_tz_force": {
+    "rms": 2.8,
+    "max": 6.7,
+    "rms_before": 2.9
+   },
+   "pelvis_tilt_moment": {
+    "rms": 3.8,
+    "max": 8.4,
+    "rms_before": 8.2
+   },
+   "pelvis_list_moment": {
+    "rms": 0.9,
+    "max": 3.6,
+    "rms_before": 0.9
+   },
+   "pelvis_rotation_moment": {
+    "rms": 0.7,
+    "max": 2.8,
+    "rms_before": 0.7
+   }
+  },
+  "squat": {
+   "pelvis_tx_force": {
+    "rms": 5.8,
+    "max": 14.1,
+    "rms_before": 5.9
+   },
+   "pelvis_ty_force": {
+    "rms": 6.3,
+    "max": 23.9,
+    "rms_before": 6.3
+   },
+   "pelvis_tz_force": {
+    "rms": 2.9,
+    "max": 7.3,
+    "rms_before": 3.0
+   },
+   "pelvis_tilt_moment": {
+    "rms": 3.9,
+    "max": 9.6,
+    "rms_before": 9.0
+   },
+   "pelvis_list_moment": {
+    "rms": 2.2,
+    "max": 4.9,
+    "rms_before": 2.3
+   },
+   "pelvis_rotation_moment": {
+    "rms": 1.2,
+    "max": 3.0,
+    "rms_before": 1.2
+   }
+  }
+ }
+}

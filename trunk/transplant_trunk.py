@@ -3,7 +3,7 @@ ross-wilkinson/opensim-model-fullBodyMuscleActuated, MIT) onto the subject's sca
 lumbar joint (pelvis -> torso). Only fascicles that cross the pelvis/sacrum -> spine/rib boundary are kept; their path
 points are frozen at the neutral pose, expressed in the pelvis / torso frames, scaled with the subject's Scale factors,
 and fiber/tendon lengths are scaled with the path-length ratio (as the Scale tool does). Then Static Optimization is run.
-usage: python3 transplant_trunk.py walk|run|stairs|stairs2|stairsup|stairsup2|sts|sit|pitch|pitch2  (pitch, pitch2: OpenBiomechanics pitch, no CMC solution, so legs and trunk both come from the static optimization, run in parallel windows by pitch/run_so_pitch.py; sit: Gait120 stand-to-sit, like sts; sts = Gait120 sit-to-stand, handled like stairs2, third external force = reconstructed seat force; stairsup = Camargo stair ascent, handled like stairs; stairsup2 = Lencioni step-up, handled like stairs2)
+usage: python3 transplant_trunk.py walk|run|stairs|stairs2|stairsup|stairsup2|sts|sit|pitch|pitch2|stoop|squat  (stoop, squat: MMH lifts, no RRA/CMC, static optimization on filtered IK angles run in parallel windows by lift/run_so_lift.py; pitch, pitch2: OpenBiomechanics pitch, no CMC solution, so legs and trunk both come from the static optimization, run in parallel windows by pitch/run_so_pitch.py; sit: Gait120 stand-to-sit, like sts; sts = Gait120 sit-to-stand, handled like stairs2, third external force = reconstructed seat force; stairsup = Camargo stair ascent, handled like stairs; stairsup2 = Lencioni step-up, handled like stairs2)
 stairs2 (Lencioni 2019): trunk and arms measured, lumbar coordinates free with the model's own 10 N·m lumbar actuators as reserves (as walk/run).
 stairs: the Camargo 2021 trial has no torso markers, so the lumbar coordinates were locked (0 deg) for RRA/CMC; for SO they are
 unlocked (the RRA kinematics hold them at 0) and weak lumbar reserve actuators (optimal force 10 N·m, as in the generic model) are
@@ -33,7 +33,7 @@ if trial in ('stairs','stairsup'):
         ca=osim.CoordinateActuator(cn); ca.setName(an); ca.setOptimalForce(10.0); ca.setMinControl(-1e9); ca.setMaxControl(1e9); tm.addForce(ca)
     print('[stairs] lumbar coordinates unlocked for SO; lumbar_ext/bend/rot reserve actuators (10 N·m) added')
 mass=sum(tm.getBodySet().get(i).getMass() for i in range(tm.getBodySet().getSize()))
-H={'walk':1.83,'run':1.78,'stairs':1.671,'stairs2':1.74,'stairsup':1.671,'stairsup2':1.74,'sts':1.78,'sit':1.78,**{k:json.load(open('/home/user/gait-card/pitch/trials.json'))[k]['height_m'] for k in ('pitch','pitch2')}}[trial]; fs=(47.05*mass*H+1289.6)/(47.05*mass*1.70+1289.6)
+H={'walk':1.83,'run':1.78,'stairs':1.671,'stairs2':1.74,'stairsup':1.671,'stairsup2':1.74,'sts':1.78,'sit':1.78,'stoop':1.73,'squat':1.73,**{k:json.load(open('/home/user/gait-card/pitch/trials.json'))[k]['height_m'] for k in ('pitch','pitch2')}}[trial]; fs=(47.05*mass*H+1289.6)/(47.05*mass*1.70+1289.6)
 GROUP=[('IL_','erector_il'),('LTpL_','erector_lt'),('LTpT_','erector_lt'),('MF_','multifidus'),('E0_','ext_obl'),('IO','int_obl'),('QL_','quad_lumb'),('Ps_','psoas_lumbar'),('rect_abd','rect_abd'),('TR','trans_abd')]
 def group_of(n):
     if n.startswith('TRI'): return None
@@ -81,35 +81,38 @@ print('added',len(added),'skipped',{k:len(v) for k,v in skipped.items()})
 for (g,s),v in sorted(G.items()):
     F=np.array([a['fmax'] for a in v]); w=F/F.sum()
     print(f'  {g:14s} {s} n={len(v):3d} sumFmax={F.sum():7.0f} N  moment arm (Fmax-weighted, m): ext {np.dot(w,[a["ma_ext"] for a in v]):+.4f} bend {np.dot(w,[a["ma_bend"] for a in v]):+.4f} rot {np.dot(w,[a["ma_rot"] for a in v]):+.4f}')
-if trial in ('sts','sit'):   # deep trunk flexion at the single lumbar joint: fascicles that stay beyond 2.2 optimal fibre lengths during the whole movement have no active force left (Gaussian f-l < 0.04) and their initial equilibrium cannot be solved -> leave them out
+if trial in ('sts','sit','stoop','squat'):   # deep trunk flexion at the single lumbar joint: fascicles that stay beyond 2.2 optimal fibre lengths during the whole movement have no active force left (Gaussian f-l < 0.04) and their initial equilibrium cannot be solved -> leave them out (MF_m5s: no equilibrium only in the bent phase of the stoop lift, lift/scan_windows.py; left out of both lifts; transversus abdominis TR5 also left out of both: its straight neutral-pose path crosses behind the lumbar joint beyond ~50 deg flexion, moment arm -3 cm -> +2.4 cm, and the optimization then uses it as a back extensor at full activation)
     import math
-    KQ=open(f'{SIM}/RRA/{trial}/results_rra_3/rra_{trial}_3_Kinematics_q.sto').read().split('\n'); kh=[k for k,l in enumerate(KQ) if l.startswith('time')][-1]; kn=[h.strip() for h in KQ[kh].split('\t')]; kd=np.array([[float(x) for x in l.split()] for l in KQ[kh+1:] if l.strip()])
-    low={a['name']:9.0 for a in added}
-    for r in kd[::50]:
-        for k,h in enumerate(kn[1:],1):
-            if cset.contains(h) and not cset.get(h).getDefaultLocked(): cset.get(h).setValue(st,math.radians(r[k]) if cset.get(h).getMotionType()==1 else r[k],False)
-        tm.assemble(st); tm.realizePosition(st)
-        for a in added: mu_=tm.getMuscles().get(a['name']); low[a['name']]=min(low[a['name']],(mu_.getLength(st)-a['tsl'])/a['ofl'])
-    drop=[n for n,v in low.items() if v>2.2]; skipped['overstretched_no_active_force']=drop; added=[a for a in added if a['name'] not in drop]; fst=tm.updForceSet()
+    low={a['name']:0.0 for a in added}
+    for KF in ([f'{SIM}/CMC/{k}/kinematics_{k}.sto' for k in ('stoop','squat')] if trial in ('stoop','squat') else [f'{SIM}/RRA/{trial}/results_rra_3/rra_{trial}_3_Kinematics_q.sto']):   # the two lifts are compared, so a fascicle left out in one is left out in both
+        KQ=open(KF).read().split('\n'); kh=[k for k,l in enumerate(KQ) if l.startswith('time')][-1]; kn=[h.strip() for h in KQ[kh].split('\t')]; kd=np.array([[float(x) for x in l.split()] for l in KQ[kh+1:] if l.strip()])
+        lw={a['name']:9.0 for a in added}
+        for r in kd[::50]:
+            for k,h in enumerate(kn[1:],1):
+                if cset.contains(h) and not cset.get(h).getDefaultLocked(): cset.get(h).setValue(st,math.radians(r[k]) if cset.get(h).getMotionType()==1 else r[k],False)
+            tm.assemble(st); tm.realizePosition(st)
+            for a in added: mu_=tm.getMuscles().get(a['name']); lw[a['name']]=min(lw[a['name']],(mu_.getLength(st)-a['tsl'])/a['ofl'])
+        for n_ in low: low[n_]=max(low[n_],lw[n_])
+    drop=[n for n,v in low.items() if v>2.2 or (trial in ('stoop','squat') and n in ('MF_m5s_r','MF_m5s_l'))]; drop+=[x['name'] for x in added if x['group']=='trans_abd' and trial in ('stoop','squat')]; skipped['overstretched_no_active_force']=drop; added=[a for a in added if a['name'] not in drop]; fst=tm.updForceSet()
     for n in drop: fst.remove(fst.getIndex(n))
     tm.finalizeConnections(); tm.initSystem(); print(f'left out {len(drop)} overstretched fascicles:',drop)
 out=f'{SIM}/CMC/{trial}/subject_{trial}_trunk.osim'; tm.printToXML(out)
 json.dump({'trial':trial,'added':added,'skipped':skipped,'force_factor':fs,'scale':{k:v.tolist() for k,v in SC.items()},'mass_kg':mass,'source_model':'cyclistFullBodyMuscle.osim (ross-wilkinson, MIT; trunk from Bruno 2015 / Allaire 2020)'},open(f'{SIM}/CMC/{trial}/trunk_transplant.json','w'),indent=1)
 print('model ->',out)
 # ---------------- Static Optimization
-kin={**{k:f'../../RRA/{k}/results_rra_2/rra_{k}_2_Kinematics_q.sto' for k in ('pitch','pitch2')},'sts':'../../RRA/sts/results_rra_3/rra_sts_3_Kinematics_q.sto','sit':'../../RRA/sit/results_rra_3/rra_sit_3_Kinematics_q.sto','walk':'../../RRA/walk/results_rra_2/rra_walk_2_Kinematics_q.sto','run':'../../RRA/run/results_rra_3/rra_run_3_Kinematics_q.sto','stairs':'../../RRA/stairs/results_rra_3/rra_stairs_3_Kinematics_q.sto','stairs2':'../../RRA/stairs2/results_rra_3/rra_stairs2_3_Kinematics_q.sto','stairsup':'../../RRA/stairsup/results_rra_3/rra_stairsup_3_Kinematics_q.sto','stairsup2':'../../RRA/stairsup2/results_rra_3/rra_stairsup2_3_Kinematics_q.sto'}[trial]
+kin={**{k:f'kinematics_{k}.sto' for k in ('stoop','squat')},**{k:f'../../RRA/{k}/results_rra_2/rra_{k}_2_Kinematics_q.sto' for k in ('pitch','pitch2')},'sts':'../../RRA/sts/results_rra_3/rra_sts_3_Kinematics_q.sto','sit':'../../RRA/sit/results_rra_3/rra_sit_3_Kinematics_q.sto','walk':'../../RRA/walk/results_rra_2/rra_walk_2_Kinematics_q.sto','run':'../../RRA/run/results_rra_3/rra_run_3_Kinematics_q.sto','stairs':'../../RRA/stairs/results_rra_3/rra_stairs_3_Kinematics_q.sto','stairs2':'../../RRA/stairs2/results_rra_3/rra_stairs2_3_Kinematics_q.sto','stairsup':'../../RRA/stairsup/results_rra_3/rra_stairsup_3_Kinematics_q.sto','stairsup2':'../../RRA/stairsup2/results_rra_3/rra_stairsup2_3_Kinematics_q.sto'}[trial]
 cmcdir=f'{SIM}/CMC/{trial}'; os.chdir(cmcdir)
 L=open(kin).read().split('\n'); i=[k for k,l in enumerate(L) if l.strip()=='endheader'][0]+1
 while not L[i].strip(): i+=1
 rows=[l.split() for l in L[i+1:] if l.strip()]; tk=np.array([float(r[0]) for r in rows]); dt=float(np.median(np.diff(tk)))
-t0,t1={**{k:(tuple(json.load(open(f'/home/user/gait-card/pitch/{k}_events.json'))['cmc_window']) if trial==k else None) for k in ('pitch','pitch2')},'sit':(tuple(json.load(open('/home/user/gait-card/sit/sit_events.json'))['cmc_window']) if trial=='sit' else None),'sts':(tuple(json.load(open('/home/user/gait-card/sts/sts_events.json'))['cmc_window']) if trial=='sts' else None),'walk':(0.45,1.80),'run':(0.83,1.546),'stairs':(84.823,86.013),'stairs2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairs2_events.json'))['cmc_window']),'stairsup':tuple(json.load(open('/home/user/gait-card/stairs_up/stairsup_events.json'))['cmc_window']),'stairsup2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairsup2_events.json'))['cmc_window'])}[trial]; t0=max(t0,tk[0]); t1=min(t1,tk[-1]); step=max(1,int(round(0.01/dt)))
+t0,t1={**{k:((0.0,json.load(open('/home/user/gait-card/lift/lift_events.json'))['trials'][k]['duration_s']-0.01) if trial==k else None) for k in ('stoop','squat')},**{k:(tuple(json.load(open(f'/home/user/gait-card/pitch/{k}_events.json'))['cmc_window']) if trial==k else None) for k in ('pitch','pitch2')},'sit':(tuple(json.load(open('/home/user/gait-card/sit/sit_events.json'))['cmc_window']) if trial=='sit' else None),'sts':(tuple(json.load(open('/home/user/gait-card/sts/sts_events.json'))['cmc_window']) if trial=='sts' else None),'walk':(0.45,1.80),'run':(0.83,1.546),'stairs':(84.823,86.013),'stairs2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairs2_events.json'))['cmc_window']),'stairsup':tuple(json.load(open('/home/user/gait-card/stairs_up/stairsup_events.json'))['cmc_window']),'stairsup2':tuple(json.load(open('/home/user/gait-card/stairs_lencioni/stairsup2_events.json'))['cmc_window'])}[trial]; t0=max(t0,tk[0]); t1=min(t1,tk[-1]); step=max(1,int(round(0.01/dt)))
 print(f'SO window {t0:.3f}-{t1:.3f} s, kinematics dt {dt:.4f} s -> step_interval {step}')
 setup=f'''<?xml version="1.0" encoding="UTF-8" ?>
 <OpenSimDocument Version="40600">
 <AnalyzeTool name="so_{trial}">
  <model_file>subject_{trial}_trunk.osim</model_file>
  <replace_force_set>false</replace_force_set>
- <force_set_files>{'cmc_actuators_stairs.xml' if trial=='stairs' else 'cmc_actuators_stairsup.xml' if trial=='stairsup' else 'cmc_actuators_stairs2.xml' if trial=='stairs2' else 'cmc_actuators_stairsup2.xml' if trial=='stairsup2' else f'cmc_actuators_{trial}.xml' if trial in ('sts','sit','pitch','pitch2') else 'cmc_actuators.xml'}</force_set_files>
+ <force_set_files>{'cmc_actuators_stairs.xml' if trial=='stairs' else 'cmc_actuators_stairsup.xml' if trial=='stairsup' else 'cmc_actuators_stairs2.xml' if trial=='stairs2' else 'cmc_actuators_stairsup2.xml' if trial=='stairsup2' else f'cmc_actuators_{trial}.xml' if trial in ('sts','sit','pitch','pitch2','stoop','squat') else 'cmc_actuators.xml'}</force_set_files>
  <results_directory>results_so</results_directory>
  <output_precision>8</output_precision>
  <initial_time>{t0}</initial_time>
@@ -135,6 +138,6 @@ setup=f'''<?xml version="1.0" encoding="UTF-8" ?>
 </AnalyzeTool>
 </OpenSimDocument>'''
 open(f'so_setup_{trial}.xml','w').write(setup)
-if trial.startswith('pitch'): print('setup written; run pitch/run_so_pitch.py'); sys.exit(0)
+if trial.startswith('pitch') or trial in ('stoop','squat'): print('setup written; run','lift/run_so_lift.py' if trial in ('stoop','squat') else 'pitch/run_so_pitch.py'); sys.exit(0)
 osim.Logger.removeFileSink(); osim.Logger.addFileSink(f'{cmcdir}/so_{trial}.log')
 tt=time.time(); osim.AnalyzeTool(f'so_setup_{trial}.xml').run(); print(f'SO done in {(time.time()-tt)/60:.1f} min ->',os.listdir('results_so'))

@@ -9,10 +9,10 @@ assert h.count('<script src="three.min.js"></script>')==1
 h=h.replace('<script src="three.min.js"></script>','<script>'+three.replace('</script','<\\/script')+'</script>')
 def tag(i,f):
     p=V.joinpath(f)
-    if not p.exists(): return ''   # optional files (literature_foot.json)
+    if not p.exists(): return ''   # optional files (literature_foot.json, the second movement of the lifting viewer)
     s=p.read_text(encoding='utf-8').replace('</','<\\/')
     return f'<script type="application/json" id="{i}">{s}</script>\n'
-inj=''.join(tag(i,f) for i,f in [('d_scene','scene.json'),('d_motion','motion.json'),('d_mm','muscles_mesh.json'),('d_ms','muscles_skin.json'),('d_co','collision.json'),('d_lit','literature_foot.json')])
+inj=''.join(tag(i,f) for i,f in [('d_scene','scene.json'),('d_motion','motion.json'),('d_motion_squat','motion_squat.json'),('d_mm','muscles_mesh.json'),('d_ms','muscles_skin.json'),('d_co','collision.json'),('d_lit','literature_foot.json')])
 marker='<script>\n(async function(){'
 assert h.count(marker)==1
 h=h.replace(marker,inj+marker)

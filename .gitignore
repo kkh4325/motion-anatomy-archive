@@ -28,3 +28,10 @@ viewer/index_v[3-8]_backup.html
 data_camargo/
 # external model files fetched at build time (ross-wilkinson cyclistFullBodyMuscle.osim, MIT): see docs/methods.md
 data_external/
+# lifting: intermediate models rebuilt by lift/*.py
+rajagopal_sim/Scale/tmp_generic_lift.osim
+rajagopal_sim/Scale/subject_scaled_lift_raw.osim
+rajagopal_sim/CMC/s[tq]*/base2016.osim
+rajagopal_sim/CMC/s[tq]*/com.osim
+rajagopal_sim/CMC/s[tq]*/refined.osim
+rajagopal_sim/CMC/s[tq]*/final.osim

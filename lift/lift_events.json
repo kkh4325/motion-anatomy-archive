@@ -1,0 +1,112 @@
+{
+ "dataset": "MMH dataset: Mohseni M, Hulleck AA, El Rich M, Arjmand N. bioRxiv 2026, doi 10.64898/2026.04.22.718747 (CC BY 4.0)",
+ "file": "S04/L1.c3d",
+ "subject": {
+  "id": "S04",
+  "sex": "M",
+  "height_m": 1.73,
+  "mass_kg": 64.5,
+  "age": 25,
+  "leg_length_m": 0.9,
+  "knee_width_m": 0.0915,
+  "ankle_width_m": 0.066,
+  "elbow_width_m": 0.087,
+  "wrist_width_m": 0.0555,
+  "shoulder_offset_m": 0.072
+ },
+ "height_m": 1.73,
+ "mass": {
+  "kg": 65.133,
+  "method": "mean plate force while standing still before both lifts",
+  "reported_kg": 64.5
+ },
+ "object": {
+  "mass_kg": 2.0,
+  "plates_kg": 1.61,
+  "hand_load": "not measured: weight + inertia from hand-marker acceleration, half to each hand"
+ },
+ "rates": {
+  "kin_hz": 120.0,
+  "grf_hz": 1200.0
+ },
+ "static_source_s": [
+  32.6,
+  33.4
+ ],
+ "hjc_regression": {
+  "PW_mm": 253.9,
+  "PD_mm": 164.4,
+  "harrington": [
+   -0.0494,
+   -0.0871,
+   0.0911
+  ],
+  "davis": [
+   -0.0468,
+   -0.0966,
+   0.0847
+  ]
+ },
+ "transform": "x_w = y_lab - Ox, y_w = z_lab, z_w = x_lab - Oz",
+ "origin_lab_m": [
+  0.0536,
+  0.0,
+  0.4777
+ ],
+ "trials": {
+  "stoop": {
+   "window_source_s": [
+    12.9,
+    17.6
+   ],
+   "duration_s": 4.7,
+   "liftoff_s": 2.375,
+   "liftoff_pct": 50.5,
+   "hand_height_min_m": 0.273,
+   "hand_height_end_m": 1.418,
+   "hand_start_m": [
+    0.182,
+    0.75,
+    0.002
+   ],
+   "hand_low_m": [
+    0.525,
+    0.273,
+    -0.017
+   ],
+   "hand_end_m": [
+    0.494,
+    1.418,
+    0.01
+   ],
+   "heel_rise_max_m": 0.004
+  },
+  "squat": {
+   "window_source_s": [
+    33.9,
+    38.3
+   ],
+   "duration_s": 4.4,
+   "liftoff_s": 2.15,
+   "liftoff_pct": 48.9,
+   "hand_height_min_m": 0.279,
+   "hand_height_end_m": 1.43,
+   "hand_start_m": [
+    -0.039,
+    0.781,
+    -0.01
+   ],
+   "hand_low_m": [
+    0.517,
+    0.279,
+    -0.006
+   ],
+   "hand_end_m": [
+    0.41,
+    1.43,
+    0.01
+   ],
+   "heel_rise_max_m": 0.01
+  }
+ }
+}

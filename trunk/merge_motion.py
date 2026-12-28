@@ -11,18 +11,20 @@ stairs: leg SO activations only (the torso was locked to the pelvis for lack of 
 but not painted in the viewer); staircase geometry and camera meta for viewer v8."""
 import json,sys,numpy as np,pathlib,shutil,re
 trial=sys.argv[1]; HOME=pathlib.Path('/home/user/gait-card'); HTML_ONLY='--html-only' in sys.argv   # --html-only: only re-derive viewer_<trial>/index.html from the template (viewer/index.html)
-VD=HOME/{'walk':'viewer','run':'viewer_run','stairs':'viewer_stairs','stairs2':'viewer_stairs2','stairsup':'viewer_stairsup','stairsup2':'viewer_stairsup2','sts':'viewer_sts','sit':'viewer_sit','pitch':'viewer_pitch','pitch2':'viewer_pitch2'}[trial]; mp=VD/'motion.json'
-bk=VD/'motion_pre_so.json'
+VD=HOME/{'walk':'viewer','run':'viewer_run','stairs':'viewer_stairs','stairs2':'viewer_stairs2','stairsup':'viewer_stairsup','stairsup2':'viewer_stairsup2','sts':'viewer_sts','sit':'viewer_sit','pitch':'viewer_pitch','pitch2':'viewer_pitch2','stoop':'viewer_lift','squat':'viewer_lift'}[trial]; mp=VD/('motion_squat.json' if trial=='squat' else 'motion.json')
+bk=VD/(mp.stem+'_pre_so.json')
 def write_viewer_html():
     """viewer_<trial>/index.html = the walking template with the title strings swapped (all viewers share one template)."""
-    if trial not in ('run','stairs','stairs2','stairsup','stairsup2','sts','sit','pitch','pitch2'): return
-    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기'),'stairsup':('계단 오르기 3D 뷰어','계단 오르기 한 주기'),'stairsup2':('계단 오르기 3D 뷰어 II','계단 오르기 한 주기'),'sts':('일어서기 3D 뷰어','의자에서 일어서기'),'sit':('앉기 3D 뷰어','의자에 앉기'),'pitch':('투구 3D 뷰어 (오타니형)','투구 (오른손, 직구)'),'pitch2':('투구 3D 뷰어 (야마모토형)','투구 (오른손, 직구)')}[trial]
+    if trial not in ('run','stairs','stairs2','stairsup','stairsup2','sts','sit','pitch','pitch2','stoop','squat'): return
+    TT={'run':('달리기 3D 뷰어','달리기 한 주기'),'stairs':('계단 내려가기 3D 뷰어','계단 내려가기 한 주기'),'stairs2':('계단 내려가기 3D 뷰어 II','계단 내려가기 한 주기'),'stairsup':('계단 오르기 3D 뷰어','계단 오르기 한 주기'),'stairsup2':('계단 오르기 3D 뷰어 II','계단 오르기 한 주기'),'sts':('일어서기 3D 뷰어','의자에서 일어서기'),'sit':('앉기 3D 뷰어','의자에 앉기'),'pitch':('투구 3D 뷰어 (오타니형)','투구 (오른손, 직구)'),'pitch2':('투구 3D 뷰어 (야마모토형)','투구 (오른손, 직구)'),**{k:('들어올리기 3D 뷰어','바닥의 물건 들어올리기') for k in ('stoop','squat')}}[trial]
     src=(HOME/'viewer/index.html').read_text(encoding='utf-8')
     assert src.count('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>')==1 and src.count('<span id="h1t">보행 3D 뷰어</span>')==1 and src.count('<h2 id="tTitle">걷기 한 걸음</h2>')==1
     src=src.replace('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>',f'<title>{TT[0]} · Rajagopal 2016 + EMG</title>').replace('<span id="h1t">보행 3D 뷰어</span>',f'<span id="h1t">{TT[0]}</span>').replace('<h2 id="tTitle">걷기 한 걸음</h2>',f'<h2 id="tTitle">{TT[1]}</h2>')
     if trial.startswith('pitch'):
         who={'pitch':'오타니 쇼헤이의 공개 수치와 비슷한 투수를 골랐으며 오타니','pitch2':'야마모토 요시노부의 공개 수치와 비슷한 투수를 골랐으며 야마모토'}[trial]
         src=re.sub(r'(<meta name="claude:search" content=")[^"]*"',r'\1'+f'야구 투구 동작 한 번을 OpenBiomechanics 공개 자료의 익명 대학 투수 측정값으로 재현해 3D로 재생하는 뷰어. 팔 각도가 {who} 선수의 측정값은 아니다. 다리·몸통 근육은 정적 최적화 추정, 던지는 팔·어깨는 문헌 구간 평균 근전도(DiGiovine 1992). baseball pitching 3D viewer."',src,count=1)
+    if trial in ('stoop','squat'):
+        src=re.sub(r'(<meta name="claude:search" content=")[^"]*"',r'\1바닥에 놓인 2 kg 물건을 허리 굽혀 들기와 쪼그려 앉아 들기로 든 두 동작을 실제 측정 데이터로 OpenSim 근골격 모델에 재현해 버튼 하나로 바꿔 가며 비교하는 3D 뷰어. 발의 지면반력, 근육 색(정적 최적화 추정·근전도 측정), 핵심 순간 버튼, 근육 고르기, 쉬운 말로 된 환자 설명 모드가 있다. stoop lift vs squat lift 3D viewer."',src,count=1)
     if trial=='sit':
         src=re.sub(r'(<meta name="claude:search" content=")[^"]*"',r'\1서 있다가 의자에 앉는 한 번의 동작을 실제 측정 데이터로 OpenSim 근골격 모델에 재현해 3D로 재생하는 뷰어. 의자, 발의 지면반력, 재구성한 의자 반력 화살표가 나오고, 근육 색을 CMC 추정·EMG 측정값(%MVC)·정적 최적화로 바꿀 수 있다. 재생·속도·시점, 핵심 순간 버튼, 근육 고르기, 쉬운 말로 된 환자 설명 모드가 있다. stand-to-sit 3D viewer, sitting down."',src,count=1)
     if trial=='sts':
@@ -38,7 +40,7 @@ def onto(a): a=np.array([np.nan if x is None else x for x in a],float); return [
 M['activation_so']={name:onto(d['act_t']) for name,d in S['legs'].items()}
 SKIN={'iliocost_lum':'erector_il','longissimus':'erector_lt','spinalis':'erector_lt','multifidus':'multifidus','quad_lumb':'quad_lumb','rect_abd':'rect_abd','ext_obl':'ext_obl','int_obl':'int_obl','trans_abd':'trans_abd'}
 if trial not in ('stairs','stairsup'):
-    M['skin_act']={f'{base}_{side}':onto(S['trunk'][g][side]['act_t']) for base,g in SKIN.items() for side in ('r','l')}
+    M['skin_act']={f'{base}_{side}':onto(S['trunk'][g][side]['act_t']) for base,g in SKIN.items() if g in S['trunk'] for side in ('r','l')}   # the lifts have no transversus abdominis
     M['skin_act_note']={'spinalis_r':'극근은 모델에 없어 최장근 값으로 대체','spinalis_l':'극근은 모델에 없어 최장근 값으로 대체'}
 else:
     M.pop('skin_act',None); M.pop('skin_act_note',None)
@@ -53,7 +55,9 @@ STAIRSUP2_CARD='https://kkh4325.github.io/motion-anatomy-archive/stairsup2/index
 STS_CARD='https://kkh4325.github.io/motion-anatomy-archive/sts/index.html'; STS_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/sts/viewer/index.html'
 SIT_CARD='https://kkh4325.github.io/motion-anatomy-archive/sit/index.html'; SIT_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/sit/viewer/index.html'
 PITCH_CARD=f'https://kkh4325.github.io/motion-anatomy-archive/{trial}/index.html'; PITCH_VIEWER=f'https://kkh4325.github.io/motion-anatomy-archive/{trial}/viewer/index.html'
-if trial.startswith('pitch'): exec(open(HOME/'pitch/viewer_meta_pitch.py',encoding='utf-8').read())
+LIFT_CARD='https://kkh4325.github.io/motion-anatomy-archive/lift/index.html'; LIFT_VIEWER='https://kkh4325.github.io/motion-anatomy-archive/lift/viewer/index.html'
+if trial in ('stoop','squat'): exec(open(HOME/'lift/viewer_meta_lift.py',encoding='utf-8').read())
+elif trial.startswith('pitch'): exec(open(HOME/'pitch/viewer_meta_pitch.py',encoding='utf-8').read())
 elif trial=='sit': exec(open(HOME/'sit/viewer_meta_sit.py',encoding='utf-8').read())
 elif trial=='sts': exec(open(HOME/'sts/viewer_meta_sts.py',encoding='utf-8').read())
 elif trial=='walk':

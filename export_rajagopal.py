@@ -70,6 +70,7 @@ def gcol(n): return np.interp(times,grf[:,0],grf[:,gh.index(n)]) if n in gh else
 grf_json={}
 for side,pre in (('r','ground_force_r_'),('l','ground_force_l_'),('s','S_ground_force_')):   # s = reconstructed seat force (sit-to-stand only)
     if pre+'vy' not in gh and f'{side.upper()}_ground_force_vy' in gh: pre=f'{side.upper()}_ground_force_'   # Camargo-style column names
+    if pre+'vy' not in gh and f'{side}_ground_force_vy' in gh: pre=f'{side}_ground_force_'   # lifts: also hand forces in the file (not shown)
     if f'{pre}vy' not in gh and side=='s': continue
     grf_json[side]={'F':np.stack([gcol(pre+'vx'),gcol(pre+'vy'),gcol(pre+'vz')],1).round(1).tolist(),'P':np.stack([gcol(pre+'px'),gcol(pre+'py'),gcol(pre+'pz')],1).round(4).tolist()}
 # ---------- per frame

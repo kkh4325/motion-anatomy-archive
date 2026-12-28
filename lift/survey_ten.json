@@ -1,0 +1,593 @@
+{
+ "summary": {
+  "lumbar_Nm_per_kg": {
+   "stoop_mean": 2.0,
+   "stoop_range": [
+    1.4,
+    2.56
+   ],
+   "squat_mean": 1.85,
+   "squat_range": [
+    1.63,
+    2.14
+   ],
+   "n_stoop_larger": 8,
+   "n": 10
+  },
+  "knee_flexion": {
+   "stoop_mean": 14.8,
+   "stoop_range": [
+    9.0,
+    22.0
+   ],
+   "squat_mean": 99.9,
+   "squat_range": [
+    76.0,
+    117.0
+   ],
+   "n_stoop_larger": 0,
+   "n": 10
+  },
+  "trunk_lean": {
+   "stoop_mean": 98.0,
+   "stoop_range": [
+    90.0,
+    109.0
+   ],
+   "squat_mean": 49.4,
+   "squat_range": [
+    42.0,
+    64.0
+   ],
+   "n_stoop_larger": 10,
+   "n": 10
+  },
+  "emg_VL": {
+   "stoop_mean": 0.09,
+   "stoop_range": [
+    0.03,
+    0.17
+   ],
+   "squat_mean": 0.7,
+   "squat_range": [
+    0.55,
+    0.97
+   ],
+   "n_stoop_larger": 0,
+   "n": 9
+  },
+  "emg_RF": {
+   "stoop_mean": 0.09,
+   "stoop_range": [
+    0.05,
+    0.15
+   ],
+   "squat_mean": 0.64,
+   "squat_range": [
+    0.42,
+    0.77
+   ],
+   "n_stoop_larger": 0,
+   "n": 9
+  },
+  "emg_MH": {
+   "stoop_mean": 0.68,
+   "stoop_range": [
+    0.44,
+    0.89
+   ],
+   "squat_mean": 0.3,
+   "squat_range": [
+    0.17,
+    0.49
+   ],
+   "n_stoop_larger": 9,
+   "n": 9
+  },
+  "emg_GC-M": {
+   "stoop_mean": 0.6,
+   "stoop_range": [
+    0.12,
+    0.94
+   ],
+   "squat_mean": 0.37,
+   "squat_range": [
+    0.13,
+    0.75
+   ],
+   "n_stoop_larger": 7,
+   "n": 9
+  },
+  "emg_GC-L": {
+   "stoop_mean": 0.45,
+   "stoop_range": [
+    0.01,
+    0.67
+   ],
+   "squat_mean": 0.36,
+   "squat_range": [
+    0.02,
+    0.78
+   ],
+   "n_stoop_larger": 6,
+   "n": 9
+  },
+  "emg_TA": {
+   "stoop_mean": 0.12,
+   "stoop_range": [
+    0.03,
+    0.28
+   ],
+   "squat_mean": 0.55,
+   "squat_range": [
+    0.16,
+    0.93
+   ],
+   "n_stoop_larger": 0,
+   "n": 9
+  },
+  "check_S04": {
+   "stoop": {
+    "simple": 144.9,
+    "model": 131.6
+   },
+   "squat": {
+    "simple": 117.9,
+    "model": 110.6
+   }
+  }
+ },
+ "participants": {
+  "S01": {
+   "mass_kg": 63.8,
+   "emg_range": {
+    "LRF": 9.7,
+    "LTA": 11.3,
+    "LMH": 3.6,
+    "LGC-L": 107.0,
+    "RRF": 14.9,
+    "RTA": 15.9,
+    "RMH": 5.9,
+    "RGC-L": 8.7,
+    "LVL": 25.3,
+    "RVL": 24.4,
+    "LGC-M": 68.5,
+    "RGC-M": 39.4
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 136.6,
+    "lumbar_peak_Nm_per_kg": 2.14,
+    "knee_flexion": 22,
+    "trunk_lean": 97,
+    "emg": {
+     "VL": 0.04,
+     "RF": 0.08,
+     "MH": 0.52,
+     "GC-M": 0.12,
+     "GC-L": 0.25,
+     "TA": 0.13
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 115.6,
+    "lumbar_peak_Nm_per_kg": 1.81,
+    "knee_flexion": 110,
+    "trunk_lean": 43,
+    "emg": {
+     "VL": 0.55,
+     "RF": 0.7,
+     "MH": 0.32,
+     "GC-M": 0.75,
+     "GC-L": 0.51,
+     "TA": 0.57
+    }
+   }
+  },
+  "S02": {
+   "mass_kg": 73.8,
+   "emg_range": {
+    "LRF": 13.0,
+    "LTA": 219.3,
+    "LMH": 5.9,
+    "LGC-L": 78.1,
+    "RRF": 69.8,
+    "RTA": 72.9,
+    "RMH": 5.3,
+    "RGC-L": 55.6,
+    "RGC-M": 69.3,
+    "LGC-M": 6.0,
+    "RVL": 124.5,
+    "LVL": 38.5
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 150.5,
+    "lumbar_peak_Nm_per_kg": 2.04,
+    "knee_flexion": 11,
+    "trunk_lean": 94,
+    "emg": {
+     "VL": 0.03,
+     "RF": 0.05,
+     "MH": 0.89,
+     "GC-M": 0.81,
+     "GC-L": 0.52,
+     "TA": 0.03
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 129.9,
+    "lumbar_peak_Nm_per_kg": 1.76,
+    "knee_flexion": 99,
+    "trunk_lean": 42,
+    "emg": {
+     "VL": 0.59,
+     "RF": 0.62,
+     "MH": 0.29,
+     "GC-M": 0.52,
+     "GC-L": 0.26,
+     "TA": 0.62
+    }
+   }
+  },
+  "S03": {
+   "mass_kg": 63.8,
+   "emg_range": {
+    "LRF": 1.4,
+    "LTA": 1.4,
+    "LMH": 1.4,
+    "LGC-L": 1.4,
+    "RRF": 1.3,
+    "RTA": 1.3,
+    "RMH": 1.3,
+    "RGC-L": 1.3,
+    "RGC-M": 1.5,
+    "LGC-M": 1.4,
+    "RVL": 1.4,
+    "LVL": 1.3
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 163.1,
+    "lumbar_peak_Nm_per_kg": 2.56,
+    "knee_flexion": 9,
+    "trunk_lean": 90,
+    "emg": {
+     "VL": null,
+     "RF": null,
+     "MH": null,
+     "GC-M": null,
+     "GC-L": null,
+     "TA": null
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 136.5,
+    "lumbar_peak_Nm_per_kg": 2.14,
+    "knee_flexion": 98,
+    "trunk_lean": 53,
+    "emg": {
+     "VL": null,
+     "RF": null,
+     "MH": null,
+     "GC-M": null,
+     "GC-L": null,
+     "TA": null
+    }
+   }
+  },
+  "S04": {
+   "mass_kg": 65.1,
+   "emg_range": {
+    "LRF": 19.0,
+    "LTA": 40.7,
+    "LMH": 8.9,
+    "LGC-L": 6.1,
+    "RRF": 19.3,
+    "RTA": 35.6,
+    "RMH": 12.1,
+    "RGC-L": 5.3,
+    "RGC-M": 9.6,
+    "LGC-M": 14.5,
+    "RVL": 14.3,
+    "LVL": 26.6
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 144.9,
+    "lumbar_peak_Nm_per_kg": 2.22,
+    "knee_flexion": 11,
+    "trunk_lean": 95,
+    "emg": {
+     "VL": 0.05,
+     "RF": 0.06,
+     "MH": 0.67,
+     "GC-M": 0.78,
+     "GC-L": 0.48,
+     "TA": 0.04
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 117.9,
+    "lumbar_peak_Nm_per_kg": 1.81,
+    "knee_flexion": 102,
+    "trunk_lean": 42,
+    "emg": {
+     "VL": 0.65,
+     "RF": 0.49,
+     "MH": 0.25,
+     "GC-M": 0.29,
+     "GC-L": 0.78,
+     "TA": 0.16
+    }
+   }
+  },
+  "S05": {
+   "mass_kg": 67.1,
+   "emg_range": {
+    "LRF": 25.5,
+    "LTA": 15.5,
+    "LMH": 8.7,
+    "LGC-L": 250.8,
+    "RRF": 13.1,
+    "RTA": 13.9,
+    "RMH": 14.9,
+    "RGC-L": 3.9,
+    "RGC-M": 13.9,
+    "LGC-M": 14.3,
+    "RVL": 25.7,
+    "LVL": 36.2
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 133.8,
+    "lumbar_peak_Nm_per_kg": 1.99,
+    "knee_flexion": 17,
+    "trunk_lean": 97,
+    "emg": {
+     "VL": 0.05,
+     "RF": 0.09,
+     "MH": 0.44,
+     "GC-M": 0.54,
+     "GC-L": 0.01,
+     "TA": 0.16
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 119.2,
+    "lumbar_peak_Nm_per_kg": 1.78,
+    "knee_flexion": 108,
+    "trunk_lean": 43,
+    "emg": {
+     "VL": 0.55,
+     "RF": 0.66,
+     "MH": 0.25,
+     "GC-M": 0.18,
+     "GC-L": 0.02,
+     "TA": 0.61
+    }
+   }
+  },
+  "S06": {
+   "mass_kg": 61.4,
+   "emg_range": {
+    "LRF": 18.3,
+    "LTA": 38.8,
+    "LMH": 14.4,
+    "LGC-L": 6.4,
+    "RRF": 7.6,
+    "RTA": 28.2,
+    "RMH": 23.7,
+    "RGC-L": 6.9,
+    "RGC-M": 16.6,
+    "LGC-M": 7.9,
+    "RVL": 7.7,
+    "LVL": 13.2
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 112.4,
+    "lumbar_peak_Nm_per_kg": 1.83,
+    "knee_flexion": 9,
+    "trunk_lean": 109,
+    "emg": {
+     "VL": 0.14,
+     "RF": 0.09,
+     "MH": 0.77,
+     "GC-M": 0.94,
+     "GC-L": 0.67,
+     "TA": 0.12
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 111.0,
+    "lumbar_peak_Nm_per_kg": 1.81,
+    "knee_flexion": 99,
+    "trunk_lean": 61,
+    "emg": {
+     "VL": 0.6,
+     "RF": 0.42,
+     "MH": 0.17,
+     "GC-M": 0.31,
+     "GC-L": 0.53,
+     "TA": 0.29
+    }
+   }
+  },
+  "S07": {
+   "mass_kg": 77.6,
+   "emg_range": {
+    "LRF": 11.7,
+    "LTA": 34.4,
+    "LMH": 7.8,
+    "LGC-L": 17.7,
+    "RRF": 12.3,
+    "RTA": 27.3,
+    "RMH": 11.5,
+    "RGC-L": 6.3,
+    "RGC-M": 14.8,
+    "LGC-M": 8.5,
+    "RVL": 13.7,
+    "LVL": 25.4
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 109.0,
+    "lumbar_peak_Nm_per_kg": 1.4,
+    "knee_flexion": 19,
+    "trunk_lean": 109,
+    "emg": {
+     "VL": 0.12,
+     "RF": 0.13,
+     "MH": 0.77,
+     "GC-M": 0.54,
+     "GC-L": 0.47,
+     "TA": 0.18
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 126.2,
+    "lumbar_peak_Nm_per_kg": 1.63,
+    "knee_flexion": 91,
+    "trunk_lean": 53,
+    "emg": {
+     "VL": 0.79,
+     "RF": 0.72,
+     "MH": 0.26,
+     "GC-M": 0.22,
+     "GC-L": 0.24,
+     "TA": 0.45
+    }
+   }
+  },
+  "S08": {
+   "mass_kg": 63.9,
+   "emg_range": {
+    "LRF": 11.4,
+    "LTA": 19.3,
+    "LMH": 6.1,
+    "LGC-L": 6.1,
+    "RRF": 14.2,
+    "RTA": 28.4,
+    "RMH": 6.8,
+    "RGC-L": 8.2,
+    "RGC-M": 17.3,
+    "LGC-M": 7.3,
+    "RVL": 9.0,
+    "LVL": 6.9
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 132.4,
+    "lumbar_peak_Nm_per_kg": 2.07,
+    "knee_flexion": 14,
+    "trunk_lean": 99,
+    "emg": {
+     "VL": 0.17,
+     "RF": 0.1,
+     "MH": 0.85,
+     "GC-M": 0.52,
+     "GC-L": 0.48,
+     "TA": 0.08
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 118.7,
+    "lumbar_peak_Nm_per_kg": 1.86,
+    "knee_flexion": 76,
+    "trunk_lean": 64,
+    "emg": {
+     "VL": 0.97,
+     "RF": 0.68,
+     "MH": 0.43,
+     "GC-M": 0.13,
+     "GC-L": 0.28,
+     "TA": 0.67
+    }
+   }
+  },
+  "S09": {
+   "mass_kg": 81.1,
+   "emg_range": {
+    "LRF": 6.1,
+    "LTA": 47.1,
+    "LMH": 6.2,
+    "LGC-L": 5.5,
+    "RRF": 28.5,
+    "RTA": 36.9,
+    "RMH": 23.2,
+    "RGC-L": 7.9,
+    "RGC-M": 13.7,
+    "LGC-M": 18.3,
+    "RVL": 27.7,
+    "LVL": 10.9
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 153.8,
+    "lumbar_peak_Nm_per_kg": 1.9,
+    "knee_flexion": 15,
+    "trunk_lean": 94,
+    "emg": {
+     "VL": 0.14,
+     "RF": 0.15,
+     "MH": 0.5,
+     "GC-M": 0.55,
+     "GC-L": 0.54,
+     "TA": 0.06
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 152.5,
+    "lumbar_peak_Nm_per_kg": 1.88,
+    "knee_flexion": 117,
+    "trunk_lean": 44,
+    "emg": {
+     "VL": 0.77,
+     "RF": 0.77,
+     "MH": 0.49,
+     "GC-M": 0.55,
+     "GC-L": 0.38,
+     "TA": 0.61
+    }
+   }
+  },
+  "S10": {
+   "mass_kg": 72.1,
+   "emg_range": {
+    "LRF": 15.1,
+    "LTA": 46.0,
+    "LMH": 3.1,
+    "LGC-L": 7.9,
+    "RRF": 13.6,
+    "RTA": 30.9,
+    "RMH": 4.5,
+    "RGC-L": 10.5,
+    "RGC-M": 8.5,
+    "LGC-M": 8.3,
+    "RVL": 14.7,
+    "LVL": 13.4
+   },
+   "stoop": {
+    "lumbar_peak_Nm": 137.0,
+    "lumbar_peak_Nm_per_kg": 1.9,
+    "knee_flexion": 21,
+    "trunk_lean": 96,
+    "emg": {
+     "VL": 0.06,
+     "RF": 0.07,
+     "MH": 0.68,
+     "GC-M": 0.6,
+     "GC-L": 0.62,
+     "TA": 0.28
+    }
+   },
+   "squat": {
+    "lumbar_peak_Nm": 146.4,
+    "lumbar_peak_Nm_per_kg": 2.03,
+    "knee_flexion": 99,
+    "trunk_lean": 49,
+    "emg": {
+     "VL": 0.87,
+     "RF": 0.72,
+     "MH": 0.28,
+     "GC-M": 0.35,
+     "GC-L": 0.28,
+     "TA": 0.93
+    }
+   }
+  }
+ },
+ "method": "Do the differences between the stoop and the squat lift hold for all ten participants of the MMH dataset? Same tasks as the card (file L1, two hands, object straight ahead), without a\nfull model: lumbar moment = lower-body equilibrium from both plates (measured force, segment weights and accelerations of feet, shanks, thighs and pelvis; mass shares and the place of the lumbar\njoint taken from the card's scaled model), EMG = share of the largest envelope in the participant's 72 tasks.  Writes lift/survey_ten.json.   usage: python3 -I lift/survey_ten.py <dataset dir>"
+}
