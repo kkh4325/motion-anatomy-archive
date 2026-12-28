@@ -51,4 +51,16 @@ let _skinLoading=false,_coLoading=false;""")
 rep("applyState(parseState());document.getElementById('loading').remove();","altUI();{const st=parseState();if(ALT&&st.lift&&st.lift!==altKey)await switchLift(st.lift);applyState(st);}document.getElementById('loading').remove();if(ALT&&!compact)setTimeout(()=>{for(const a of ALT)if(!altCache[a.key])ld(a.file,'d_motion_'+a.key).then(M=>{if(M&&!altCache[a.key])altCache[a.key]=snap(M);});},2500);")
 rep("if(location.hash===_ourHash)return;applyState(parseState());","if(location.hash===_ourHash)return;const st=parseState();if(ALT&&(st.lift||ALT[0].key)!==altKey)switchLift(st.lift||ALT[0].key).then(()=>applyState(st));else applyState(st);")
 rep("window.__viewer={","window.__viewer={switchLift,get lift(){return altKey;},")
+# trunk group: name the muscles that carry no value (latissimus, deep intercostal-side muscles, transversus in the lifts) apart from the coloured ones; grey means "no data", not "at rest"
+rep("const sk=[];if(MSd)for(const n of G.skin){const me=MSd.meshes.find(m=>baseName(m.name)===n);if(me&&!sk.includes(me.ko))sk.push(me.ko);}",
+    "const sk=[],nd=[],lt=[],sp=curGroup==='trunk'&&SKA&&!G.noact&&!G.lit;if(MSd)for(const n of G.skin){const me=MSd.meshes.find(m=>baseName(m.name)===n&&(SKA&&SKA[m.name]||litEntry(m)))||MSd.meshes.find(m=>baseName(m.name)===n);if(!me||(sp&&me.tendon))continue;const L=!sp||SKA[me.name]?sk:litEntry(me)?lt:nd;if(!L.includes(me.ko))L.push(me.ko);}")
+rep("""(curGroup==='trunk'&&SKA)?' <span style="color:var(--text2)">(허리·배 근육 색은 모델 추정 · 측정 아님)</span>':'');}""",
+    """(curGroup==='trunk'&&SKA)?(src==='cmc'||src==='so'?' <span style="color:var(--text2)">(허리·배 근육 색은 모델 추정 · 측정 아님)</span>':' <span style="color:var(--text2)">(지금 고른 활성도에는 허리·배 자료 없음)</span>'):'')+(lt.length?`<br><b>문헌 평균</b> ${lt.join(', ')} <span style="color:var(--text2)">(다른 사람들의 평균 · 이 사람 측정 아님)</span>`:'')+(nd.length?`<br><b>자료 없음</b> ${nd.join(', ')} <span style="color:var(--text2)">(회갈색 = 쉬는 것이 아니라 값이 없음)</span>`:'');}""")
+rep("'· 체간(허리·배) 근육 색 = 정적 최적화 SO 추정(모델) · 팔·발 근육은 회갈색(자료 없음)'","'· 체간(허리·배) 근육 색 = 정적 최적화 SO 추정(모델) · '+(LITARM&&litOn?'':'광배근·')+'팔·발 근육은 회갈색(자료 없음, 쉬는 것 아님)'")
+rep("추정한 값이고, 팔 근육은 자료가 없어 회갈색입니다.'","추정한 값이고, '+(LITARM?'':'광배근과 ')+'팔 근육은 자료가 없어 회갈색입니다.'")
+rep("':' · 활성도 자료 없음(모양만 따라감)'):''}","':(SKA&&SKA[b+'_r'])?' · 색: 모델 추정(측정 아님)':' · 활성도 자료 없음(모양만 따라감)'):''}")
+rep("for(const me of (MSd?MSd.meshes:[]))me._a=undefined;setTime(tcur);};\ndocument.getElementById('colorMode')","for(const me of (MSd?MSd.meshes:[]))me._a=undefined;setTime(tcur);_teachKey='';updateTeach(false);};\ndocument.getElementById('colorMode')")
+# "no data" colour: was a dusty pink that read as a working muscle beside the red ones; now a true grey-brown. The help line said grey = resting, but resting muscles are dark red
+rep("none=vec3(0.55,0.33,0.31);","none=vec3(0.40,0.37,0.34);")
+rep("회색은 지금 쉬고 있거나 강조에서 뺀 근육이고, ","어두운 빨강은 지금 거의 쉬는 근육, 옅은 회색은 강조에서 뺀 근육입니다. ")
 P.write_text(h,encoding='utf-8'); print('v15 written',len(h))
