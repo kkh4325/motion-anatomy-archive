@@ -50,7 +50,7 @@ input[type=range].mini{width:70px;vertical-align:middle}
 #tip{position:fixed;pointer-events:none;background:#1b1f24;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;display:none;z-index:9;white-space:nowrap;line-height:1.4}
 #status{font-size:11px;color:var(--text2);margin-top:6px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--text2);background:rgba(255,255,255,.6);z-index:20}
-.legendbar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-top:6px;flex-wrap:wrap;white-space:nowrap}
+.legendbar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-top:6px;flex-wrap:wrap}
 .legendbar i{display:inline-block;width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#6e1a1a,#ff9f2e)}
 details{font-size:12px;color:var(--text2);margin-top:6px}
 details summary{cursor:pointer;color:var(--accent)}
@@ -88,6 +88,8 @@ body.simple #readout{font-size:14px}
 #pick .pksum{font-size:11px;color:var(--text2);margin:4px 0;line-height:1.4}#pick .pkfoot{font-size:10.5px;color:var(--text2);margin-top:8px;line-height:1.4}
 [data-peel].on,[data-pmode].on{background:var(--accent);color:#fff;border-color:var(--accent)}
 body.simple #pick{font-size:14px}body.simple #pick .chip{font-size:13px;padding:5px 10px}body.simple #pick .pkrow button{font-size:13px;padding:5px 10px}
+/* v12.1: PC panels end above the control bar; --barp is its height plus margins, kept by the ResizeObserver below */
+body:not(.m) #info,body:not(.m) #teach,body:not(.m) #side{max-height:calc(100% - 12px - var(--barp,210px));overflow:auto}
 /* v10: compact (phone / small window) layout — body.m is set from the same media query as the JS */
 canvas{touch-action:none}
 #info .tog,#teach .tog,#moreBtn,#drawer{display:none}
@@ -99,7 +101,7 @@ body.m #info,body.m #teach{right:12px;width:auto}
 body.m #info h1,body.m #teach h2{padding-right:76px}
 body.m #info:not(.open) h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;line-height:1.5}
 body.m #info:not(.open)>:not(h1):not(.tog){display:none}
-body.m #info.open{max-height:55vh;overflow:auto}
+body.m #info.open{max-height:55vh;overflow:auto}body.m #info.open .sub{margin-top:9px}
 body.m #teach{font-size:14px;line-height:1.45}body.m #teach h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
 body.m #teach .ph{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 3px}
 body.m #teach:not(.open) #tDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.9em;margin:2px 0 0}
@@ -627,6 +629,7 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();sph.r=Math.max(0.5,Math.m
 function setView(v){if(!views[v])return;Object.assign(sph,views[v]);followOff.set(0,0,0);applyCam();document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view===v));}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();layoutBand();}addEventListener('resize',resize);resize();
+{const b=document.getElementById('bar'),f=()=>document.documentElement.style.setProperty('--barp',Math.round(innerHeight-b.getBoundingClientRect().top+8)+'px');new ResizeObserver(f).observe(b);addEventListener('resize',f);f();} // v12.1
 // ---------- playback ----------
 let range=[T0,Math.min(T1,T0+period)];let tcur=range[0],playing=true,speed=1,lastTs=null,src='cmc',musStyle=MM?'mesh':'vol';
 function sample(arr,t){const f=(t-T0)/dt;let i=Math.floor(f);if(i<0)return arr[0];if(i>=N-1)return arr[N-1];const a=arr[i],b=arr[i+1];if(a==null||b==null)return a==null?b:a;return a+(b-a)*(f-i);}
