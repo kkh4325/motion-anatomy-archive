@@ -1,145 +1,145 @@
 {
  "ratios": {
-  "pelvis_x": 1.0935301790661967,
-  "pelvis_z": 1.0673610636102098,
-  "pelvis_y": 1.0804456213382032,
-  "femur": 1.1436507979525674,
-  "tibia": 1.11885457351337,
-  "foot": 1.1505824251999062,
-  "torso": 0.9596677125165076,
-  "humerus": 1.1413970122558919,
-  "forearm": 1.066197718335438,
-  "humerus_tpose": 1.1413970122558919,
-  "stature": 1.075764705882353
+  "pelvis_x": 1.164498909899742,
+  "pelvis_z": 1.061361188335838,
+  "pelvis_y": 1.11293004911779,
+  "femur": 1.1480239797280132,
+  "tibia": 1.1912040799804222,
+  "foot": 1.1094773578341626,
+  "torso": 1.0224931169067477,
+  "humerus": 1.1010241542071033,
+  "forearm": 1.0416912752306977,
+  "humerus_tpose": 1.1010241542071033,
+  "stature": 1.0907058823529412
  },
  "scales": {
   "pelvis": [
-   1.0935301790661967,
-   1.0804456213382032,
-   1.0673610636102098
+   1.164498909899742,
+   1.11293004911779,
+   1.061361188335838
   ],
   "torso": [
-   0.9596677125165076,
-   0.9596677125165076,
-   0.9596677125165076
+   1.0224931169067477,
+   1.0224931169067477,
+   1.0224931169067477
   ],
   "femur_r": [
-   1.1436507979525674,
-   1.1436507979525674,
-   1.1436507979525674
+   1.1480239797280132,
+   1.1480239797280132,
+   1.1480239797280132
   ],
   "patella_r": [
-   1.1436507979525674,
-   1.1436507979525674,
-   1.1436507979525674
+   1.1480239797280132,
+   1.1480239797280132,
+   1.1480239797280132
   ],
   "tibia_r": [
-   1.11885457351337,
-   1.11885457351337,
-   1.11885457351337
+   1.1912040799804222,
+   1.1912040799804222,
+   1.1912040799804222
   ],
   "talus_r": [
-   1.1505824251999062,
-   1.1505824251999062,
-   1.1505824251999062
+   1.1094773578341626,
+   1.1094773578341626,
+   1.1094773578341626
   ],
   "calcn_r": [
-   1.1505824251999062,
-   1.1505824251999062,
-   1.1505824251999062
+   1.1094773578341626,
+   1.1094773578341626,
+   1.1094773578341626
   ],
   "toes_r": [
-   1.1505824251999062,
-   1.1505824251999062,
-   1.1505824251999062
+   1.1094773578341626,
+   1.1094773578341626,
+   1.1094773578341626
   ],
   "humerus_r": [
-   1.1413970122558919,
-   1.1413970122558919,
-   1.1413970122558919
+   1.1010241542071033,
+   1.1010241542071033,
+   1.1010241542071033
   ],
   "scapula_r": [
-   0.9596677125165076,
-   0.9596677125165076,
-   0.9596677125165076
+   1.0224931169067477,
+   1.0224931169067477,
+   1.0224931169067477
   ],
   "ulna_r": [
-   1.066197718335438,
-   1.066197718335438,
-   1.066197718335438
+   1.0416912752306977,
+   1.0416912752306977,
+   1.0416912752306977
   ],
   "radius_r": [
-   1.066197718335438,
-   1.066197718335438,
-   1.066197718335438
+   1.0416912752306977,
+   1.0416912752306977,
+   1.0416912752306977
   ],
   "hand_r": [
-   1.066197718335438,
-   1.066197718335438,
-   1.066197718335438
+   1.0416912752306977,
+   1.0416912752306977,
+   1.0416912752306977
   ],
   "femur_l": [
-   1.1436507979525674,
-   1.1436507979525674,
-   1.1436507979525674
+   1.1480239797280132,
+   1.1480239797280132,
+   1.1480239797280132
   ],
   "patella_l": [
-   1.1436507979525674,
-   1.1436507979525674,
-   1.1436507979525674
+   1.1480239797280132,
+   1.1480239797280132,
+   1.1480239797280132
   ],
   "tibia_l": [
-   1.11885457351337,
-   1.11885457351337,
-   1.11885457351337
+   1.1912040799804222,
+   1.1912040799804222,
+   1.1912040799804222
   ],
   "talus_l": [
-   1.1505824251999062,
-   1.1505824251999062,
-   1.1505824251999062
+   1.1094773578341626,
+   1.1094773578341626,
+   1.1094773578341626
   ],
   "calcn_l": [
-   1.1505824251999062,
-   1.1505824251999062,
-   1.1505824251999062
+   1.1094773578341626,
+   1.1094773578341626,
+   1.1094773578341626
   ],
   "toes_l": [
-   1.1505824251999062,
-   1.1505824251999062,
-   1.1505824251999062
+   1.1094773578341626,
+   1.1094773578341626,
+   1.1094773578341626
   ],
   "humerus_l": [
-   1.1413970122558919,
-   1.1413970122558919,
-   1.1413970122558919
+   1.1010241542071033,
+   1.1010241542071033,
+   1.1010241542071033
   ],
   "scapula_l": [
-   0.9596677125165076,
-   0.9596677125165076,
-   0.9596677125165076
+   1.0224931169067477,
+   1.0224931169067477,
+   1.0224931169067477
   ],
   "ulna_l": [
-   1.066197718335438,
-   1.066197718335438,
-   1.066197718335438
+   1.0416912752306977,
+   1.0416912752306977,
+   1.0416912752306977
   ],
   "radius_l": [
-   1.066197718335438,
-   1.066197718335438,
-   1.066197718335438
+   1.0416912752306977,
+   1.0416912752306977,
+   1.0416912752306977
   ],
   "hand_l": [
-   1.066197718335438,
-   1.066197718335438,
-   1.066197718335438
+   1.0416912752306977,
+   1.0416912752306977,
+   1.0416912752306977
   ]
  },
- "mass_kg": 81.19440000000002,
- "height_m": 1.8288,
+ "mass_kg": 87.09120000000001,
+ "height_m": 1.8542,
  "locked": [],
  "actuators_disabled": [],
- "ik_rms_cm_mean": 3.973310524988004,
- "ik_rms_cm_max": 5.373603832119418,
+ "ik_rms_cm_mean": 3.99650526502871,
+ "ik_rms_cm_max": 5.615387442003826,
  "marker_weights": {
   "ASI": 10,
   "PSI": 10,
@@ -191,91 +191,91 @@
   "HD": 0
  },
  "static_pose_deg": {
-  "/jointset/ground_pelvis/pelvis_tilt/value": -0.06,
+  "/jointset/ground_pelvis/pelvis_tilt/value": 0.01,
   "/jointset/ground_pelvis/pelvis_tilt/speed": 0.0,
-  "/jointset/ground_pelvis/pelvis_list/value": 0.02,
+  "/jointset/ground_pelvis/pelvis_list/value": 0.03,
   "/jointset/ground_pelvis/pelvis_list/speed": 0.0,
-  "/jointset/ground_pelvis/pelvis_rotation/value": -0.03,
+  "/jointset/ground_pelvis/pelvis_rotation/value": 0.01,
   "/jointset/ground_pelvis/pelvis_rotation/speed": 0.0,
-  "/jointset/ground_pelvis/pelvis_tx/value": -0.04,
+  "/jointset/ground_pelvis/pelvis_tx/value": 0.11,
   "/jointset/ground_pelvis/pelvis_tx/speed": 0.0,
   "/jointset/ground_pelvis/pelvis_ty/value": 1.08,
   "/jointset/ground_pelvis/pelvis_ty/speed": 0.0,
   "/jointset/ground_pelvis/pelvis_tz/value": 0.3,
   "/jointset/ground_pelvis/pelvis_tz/speed": 0.0,
-  "/jointset/hip_r/hip_flexion_r/value": 0.07,
+  "/jointset/hip_r/hip_flexion_r/value": -0.01,
   "/jointset/hip_r/hip_flexion_r/speed": 0.0,
-  "/jointset/hip_r/hip_adduction_r/value": -0.14,
+  "/jointset/hip_r/hip_adduction_r/value": -0.16,
   "/jointset/hip_r/hip_adduction_r/speed": 0.0,
-  "/jointset/hip_r/hip_rotation_r/value": -0.01,
+  "/jointset/hip_r/hip_rotation_r/value": -0.0,
   "/jointset/hip_r/hip_rotation_r/speed": 0.0,
-  "/jointset/walker_knee_r/knee_angle_r/value": 0.08,
+  "/jointset/walker_knee_r/knee_angle_r/value": 0.04,
   "/jointset/walker_knee_r/knee_angle_r/speed": 0.0,
-  "/jointset/patellofemoral_r/knee_angle_r_beta/value": 0.08,
+  "/jointset/patellofemoral_r/knee_angle_r_beta/value": 0.04,
   "/jointset/patellofemoral_r/knee_angle_r_beta/speed": 0.0,
-  "/jointset/ankle_r/ankle_angle_r/value": 0.11,
+  "/jointset/ankle_r/ankle_angle_r/value": 0.06,
   "/jointset/ankle_r/ankle_angle_r/speed": 0.0,
   "/jointset/subtalar_r/subtalar_angle_r/value": 0.0,
   "/jointset/subtalar_r/subtalar_angle_r/speed": 0.0,
   "/jointset/mtp_r/mtp_angle_r/value": 0.0,
   "/jointset/mtp_r/mtp_angle_r/speed": 0.0,
-  "/jointset/hip_l/hip_flexion_l/value": 0.04,
+  "/jointset/hip_l/hip_flexion_l/value": -0.01,
   "/jointset/hip_l/hip_flexion_l/speed": 0.0,
   "/jointset/hip_l/hip_adduction_l/value": -0.09,
   "/jointset/hip_l/hip_adduction_l/speed": 0.0,
-  "/jointset/hip_l/hip_rotation_l/value": -0.01,
+  "/jointset/hip_l/hip_rotation_l/value": -0.0,
   "/jointset/hip_l/hip_rotation_l/speed": 0.0,
-  "/jointset/walker_knee_l/knee_angle_l/value": 0.04,
+  "/jointset/walker_knee_l/knee_angle_l/value": 0.03,
   "/jointset/walker_knee_l/knee_angle_l/speed": 0.0,
-  "/jointset/patellofemoral_l/knee_angle_l_beta/value": 0.04,
+  "/jointset/patellofemoral_l/knee_angle_l_beta/value": 0.03,
   "/jointset/patellofemoral_l/knee_angle_l_beta/speed": 0.0,
-  "/jointset/ankle_l/ankle_angle_l/value": 0.09,
+  "/jointset/ankle_l/ankle_angle_l/value": 0.04,
   "/jointset/ankle_l/ankle_angle_l/speed": 0.0,
   "/jointset/subtalar_l/subtalar_angle_l/value": 0.0,
   "/jointset/subtalar_l/subtalar_angle_l/speed": 0.0,
   "/jointset/mtp_l/mtp_angle_l/value": 0.0,
   "/jointset/mtp_l/mtp_angle_l/speed": 0.0,
-  "/jointset/back/lumbar_extension/value": -0.01,
+  "/jointset/back/lumbar_extension/value": -0.15,
   "/jointset/back/lumbar_extension/speed": 0.0,
   "/jointset/back/lumbar_bending/value": 0.0,
   "/jointset/back/lumbar_bending/speed": 0.0,
-  "/jointset/back/lumbar_rotation/value": 0.0,
+  "/jointset/back/lumbar_rotation/value": -0.0,
   "/jointset/back/lumbar_rotation/speed": 0.0,
-  "/jointset/sternoclavicular_r/clav_elev_r/value": -0.1,
+  "/jointset/sternoclavicular_r/clav_elev_r/value": -0.27,
   "/jointset/sternoclavicular_r/clav_elev_r/speed": 0.0,
-  "/jointset/sternoclavicular_r/clav_prot_r/value": -0.39,
+  "/jointset/sternoclavicular_r/clav_prot_r/value": -0.35,
   "/jointset/sternoclavicular_r/clav_prot_r/speed": 0.0,
-  "/jointset/acromial_r/arm_flex_r/value": 0.38,
+  "/jointset/acromial_r/arm_flex_r/value": 0.42,
   "/jointset/acromial_r/arm_flex_r/speed": 0.0,
-  "/jointset/acromial_r/arm_add_r/value": -1.59,
+  "/jointset/acromial_r/arm_add_r/value": -1.79,
   "/jointset/acromial_r/arm_add_r/speed": 0.0,
-  "/jointset/acromial_r/arm_rot_r/value": -1.78,
+  "/jointset/acromial_r/arm_rot_r/value": -0.85,
   "/jointset/acromial_r/arm_rot_r/speed": 0.0,
-  "/jointset/elbow_r/elbow_flex_r/value": 0.54,
+  "/jointset/elbow_r/elbow_flex_r/value": 0.38,
   "/jointset/elbow_r/elbow_flex_r/speed": 0.0,
-  "/jointset/radioulnar_r/pro_sup_r/value": 2.47,
+  "/jointset/radioulnar_r/pro_sup_r/value": 1.75,
   "/jointset/radioulnar_r/pro_sup_r/speed": 0.0,
-  "/jointset/radius_hand_r/wrist_flex_r/value": 0.0,
+  "/jointset/radius_hand_r/wrist_flex_r/value": -0.0,
   "/jointset/radius_hand_r/wrist_flex_r/speed": 0.0,
   "/jointset/radius_hand_r/wrist_dev_r/value": -0.0,
   "/jointset/radius_hand_r/wrist_dev_r/speed": 0.0,
-  "/jointset/sternoclavicular_l/clav_elev_l/value": -0.19,
+  "/jointset/sternoclavicular_l/clav_elev_l/value": -0.2,
   "/jointset/sternoclavicular_l/clav_elev_l/speed": 0.0,
-  "/jointset/sternoclavicular_l/clav_prot_l/value": -0.29,
+  "/jointset/sternoclavicular_l/clav_prot_l/value": -0.34,
   "/jointset/sternoclavicular_l/clav_prot_l/speed": 0.0,
-  "/jointset/acromial_l/arm_flex_l/value": 0.41,
+  "/jointset/acromial_l/arm_flex_l/value": 0.47,
   "/jointset/acromial_l/arm_flex_l/speed": 0.0,
-  "/jointset/acromial_l/arm_add_l/value": -1.79,
+  "/jointset/acromial_l/arm_add_l/value": -1.71,
   "/jointset/acromial_l/arm_add_l/speed": 0.0,
-  "/jointset/acromial_l/arm_rot_l/value": -0.88,
+  "/jointset/acromial_l/arm_rot_l/value": -0.6,
   "/jointset/acromial_l/arm_rot_l/speed": 0.0,
-  "/jointset/elbow_l/elbow_flex_l/value": 0.04,
+  "/jointset/elbow_l/elbow_flex_l/value": 0.35,
   "/jointset/elbow_l/elbow_flex_l/speed": 0.0,
-  "/jointset/radioulnar_l/pro_sup_l/value": 1.59,
+  "/jointset/radioulnar_l/pro_sup_l/value": 1.61,
   "/jointset/radioulnar_l/pro_sup_l/speed": 0.0,
   "/jointset/radius_hand_l/wrist_flex_l/value": -0.0,
   "/jointset/radius_hand_l/wrist_flex_l/speed": 0.0,
-  "/jointset/radius_hand_l/wrist_dev_l/value": -0.0,
+  "/jointset/radius_hand_l/wrist_dev_l/value": 0.0,
   "/jointset/radius_hand_l/wrist_dev_l/speed": 0.0,
   "/forceset/addbrev_r/activation": 0.01,
   "/forceset/addlong_r/activation": 0.01,
@@ -405,50 +405,50 @@
   "/forceset/vasmed_l/fiber_length": 0.1
  },
  "placer_moves_cm": {
-  "LFHD": 2.1,
-  "RFHD": 1.7,
-  "LBHD": 2.2,
-  "RBHD": 1.7,
-  "T10": 2.7,
-  "CLAV": 0.7,
-  "STRN": 1.2,
-  "RBAK": 2.4,
-  "C7": 1.6,
+  "LFHD": 3.2,
+  "RFHD": 3.2,
+  "LBHD": 3.8,
+  "RBHD": 3.5,
+  "T10": 6.5,
+  "CLAV": 1.2,
+  "STRN": 3.5,
+  "RBAK": 4.3,
+  "C7": 2.7,
   "RSHO": 0.0,
   "LSHO": 0.0,
-  "RASI": 0.2,
-  "LASI": 1.1,
-  "RPSI": 1.9,
-  "LPSI": 1.8,
-  "RUPA": 8.3,
-  "RELB": 2.5,
-  "RMELB": 2.4,
-  "RFRM": 6.8,
-  "RWRA": 0.8,
-  "RWRB": 0.6,
-  "RFIN": 2.9,
-  "RTHI": 6.5,
-  "RKNE": 2.5,
-  "RMKNE": 1.9,
-  "RTIB": 4.7,
-  "RANK": 1.2,
-  "RMANK": 0.8,
-  "RHEE": 2.4,
-  "RTOE": 1.5,
-  "LUPA": 5.3,
-  "LELB": 2.2,
-  "LMELB": 2.1,
-  "LFRM": 7.1,
-  "LWRA": 0.5,
-  "LWRB": 1.3,
-  "LFIN": 5.7,
-  "LTHI": 11.5,
-  "LKNE": 2.7,
-  "LMKNE": 2.7,
-  "LTIB": 10.3,
-  "LANK": 2.2,
-  "LMANK": 1.1,
-  "LHEE": 2.1,
-  "LTOE": 1.1
+  "RASI": 0.5,
+  "LASI": 0.9,
+  "RPSI": 1.3,
+  "LPSI": 1.4,
+  "RUPA": 2.5,
+  "RELB": 0.6,
+  "RMELB": 1.1,
+  "RFRM": 5.2,
+  "RWRA": 1.2,
+  "RWRB": 0.5,
+  "RFIN": 3.5,
+  "RTHI": 4.1,
+  "RKNE": 2.6,
+  "RMKNE": 2.0,
+  "RTIB": 3.7,
+  "RANK": 2.4,
+  "RMANK": 0.9,
+  "RHEE": 2.2,
+  "RTOE": 2.0,
+  "LUPA": 3.7,
+  "LELB": 0.1,
+  "LMELB": 0.8,
+  "LFRM": 7.0,
+  "LWRA": 0.7,
+  "LWRB": 0.7,
+  "LFIN": 7.0,
+  "LTHI": 18.3,
+  "LKNE": 3.6,
+  "LMKNE": 2.4,
+  "LTIB": 6.8,
+  "LANK": 1.4,
+  "LMANK": 0.4,
+  "LHEE": 2.0,
+  "LTOE": 2.0
  }
 }

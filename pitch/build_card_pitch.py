@@ -32,7 +32,7 @@ lt=lambda k,i: LIT['muscles'][k]['mean'][i]
 TO=['erector_lt','erector_il','multifidus','quad_lumb','rect_abd','ext_obl','int_obl','trans_abd','psoas_lumbar']
 tr_rows=''.join(f'<tr><td><b>{TR["groups_ko"][g]}</b></td>'+''.join(f'<td class="num">{TR["groups"][g][s]["peak"]:.2f} ({TR["groups"][g][s]["peak_pct"]}%)</td>' for s in 'rl')+'</tr>\n' for g in TO)
 EV3=[('fc','앞발 닿기',E['foot_contact']),('mer','최대 외회전',E['mer']),('br','공 놓기',E['release'])]
-seq=[('pelvis','골반 회전'),('torso','몸통 회전'),('elbow_ext','팔꿈치 폄'),('shoulder_ir','어깨 내회전')]; assert [VP[k]['s'] for k in ('pelvis','torso')]==sorted(VP[k]['s'] for k in ('pelvis','torso'))
+seq=[('pelvis','골반 회전'),('torso','몸통 회전'),('elbow_ext','팔꿈치 폄'),('shoulder_ir','어깨 내회전')]; seq.sort(key=lambda x: VP[x[0]]['s']); LAG=round((VP['torso']['s']-VP['pelvis']['s'])*1000); assert abs(LAG)<8 and [k for k,_ in seq[2:]]==['elbow_ext','shoulder_ir']
 ms=lambda v: f'공 놓기 {v} ms 전' if v>0 else (f'공 놓은 뒤 {-v} ms' if v<0 else '공 놓는 순간')
 seq_rows=''.join(f'<tr><td><b>{n}</b></td><td class="num">{VP[k]["deg_s"]:,}</td><td class="num">{VP[k]["pct"]:.1f}%</td><td>{ms(VP[k]["ms_before_release"])}</td></tr>\n' for k,n in seq)
 OV={'arm':'약 54° (수직에서 36 ± 5°)','v':'135 ± 6 km/h','h':'1.89 ± 0.05 m','m':'94 ± 10 kg','varus':'97 ± 11 N·m','er':'163 ± 12°','ef':'103 ± 15°','eb':'25 ± 4°','ab':'94 ± 8°','tf':'36 ± 9°','tl':'32 ± 7°','kn':'44 ± 11° → 39 ± 13°','st':'81 ± 5 %','vp':'541 ± 68 °/s','vt':'1110 ± 82 °/s','ve':'2626 ± 284 °/s','vs':'6607 ± 1033 °/s','kh':'58 ± 7 %'}
@@ -90,14 +90,14 @@ if K=='pitch2':
     P7=D7['poi']; m2,m1=IK['mass_kg'],D7['simulation']['ik']['mass_kg']; L7=mx(D7['grf_BW']['lead_v'])[0]; R7=mx(D7['grf_BW']['rear_v'])[0]
     D['side']={'er':[D['arm']['shoulder_er'],reg(D7['arm']['shoulder_er'])],'ef':[D['arm']['elbow_flexion'],reg(D7['arm']['elbow_flexion'])],'varus':[[None if x is None else round(x/m2,3) for x in D['arm']['elbow_varus_Nm']],reg(D7['arm']['elbow_varus_Nm'],1/m1)],'torso':[D['arm']['torso_velo'],reg(D7['arm']['torso_velo'])],'lead':[G['lead_v'],reg(D7['grf_BW']['lead_v'])],'knee':[D['angles']['knee_flexion_l'],reg(D7['angles']['knee_flexion_l'])]}
     fcbr=lambda d: d['phases'][2]['dur_ms']+d['phases'][3]['dur_ms']
-    SR=[('팔 각도 (수평에서)',f'{DEG}°',f'{T7["arm_deg"]}°'),('공 속도',f'{kmh(P["pitch_speed_mph"]):.0f} km/h',f'{kmh(P7["pitch_speed_mph"]):.0f} km/h'),('체중',f'{m2:.0f} kg',f'{m1:.0f} kg'),
+    SR=[('팔 각도 (수평에서)',f'{DEG}°',f'{T7["arm_deg"]}°'),('공 속도',f'{kmh(P["pitch_speed_mph"]):.0f} km/h',f'{kmh(P7["pitch_speed_mph"]):.0f} km/h'),('체중',f'{m2:.0f} kg',f'{m1:.0f} kg'),('몸이 앞으로 나가는 속도 최대',f'{P["max_cog_velo_x"]:.2f} m/s',f'{P7["max_cog_velo_x"]:.2f} m/s'),
      ('공 놓을 때 몸통 옆기울임',f'{P["torso_lateral_tilt_br"]:.0f}°',f'{P7["torso_lateral_tilt_br"]:.0f}°'),('공 놓을 때 몸통 앞숙임',f'{P["torso_anterior_tilt_br"]:.0f}°',f'{P7["torso_anterior_tilt_br"]:.0f}°'),('공 놓을 때 어깨 벌림',f'{AT["br"]["shoulder_abduction"]:.0f}°',f'{D7["at_events"]["br"]["shoulder_abduction"]:.0f}°'),
      ('앞발 닿을 때 팔꿈치 굽힘',f'{P["elbow_flexion_fp"]:.0f}°',f'{P7["elbow_flexion_fp"]:.0f}°'),('어깨 외회전 최대',f'{P["max_shoulder_external_rotation"]:.0f}°',f'{P7["max_shoulder_external_rotation"]:.0f}°'),
      ('팔꿈치 내반 모멘트 최대',f'{P["elbow_varus_moment"]:.0f} N·m',f'{P7["elbow_varus_moment"]:.0f} N·m'),('팔꿈치 내반 모멘트 (체중으로 나눔)',f'{P["elbow_varus_moment"]/m2:.2f} N·m/kg',f'{P7["elbow_varus_moment"]/m1:.2f} N·m/kg'),
      ('앞발로 누르는 힘 최대',f'{lead:.2f} × 체중',f'{L7:.2f} × 체중'),('뒷발로 누르는 힘 최대',f'{rear:.2f} × 체중',f'{R7:.2f} × 체중'),('앞발 닿기 → 공 놓기 동안 앞무릎이 펴진 각도',f'{P["lead_knee_extension_from_fp_to_br"]:.0f}°',f'{P7["lead_knee_extension_from_fp_to_br"]:.0f}°'),('앞발 닿기 → 공 놓기',f'{fcbr(D)} ms',f'{fcbr(D7)} ms')]
     print('side',SR)
     side=f'''<h2>오타니형 투수와 나란히 보기 <span class="tag">Card 07과 비교</span></h2>
-<p class="sub">두 투수의 공 속도는 비슷하고({kmh(P["pitch_speed_mph"]):.0f}, {kmh(P7["pitch_speed_mph"]):.0f} km/h) 팔 높이와 체격이 다르다. 야마모토형 투수는 몸통을 글러브 쪽으로 더 기울이고, 앞무릎을 펴면서 던진다. 팔꿈치 내반 모멘트는 야마모토형 투수가 더 작지만, 체중으로 나누면 거의 같다. <b>각각 한 사람의 공 한 개</b>이므로 차이를 팔 각도 때문이라고 말할 수는 없다.</p>
+<p class="sub">야마모토형 투수는 팔이 더 높고({DEG}°, {T7["arm_deg"]}°) 공은 {kmh(P7["pitch_speed_mph"])-kmh(P["pitch_speed_mph"]):.0f} km/h 느리다. 상체를 숙이고 기울인 정도는 비슷하지만, 야마모토형 투수는 앞발이 닿은 뒤 앞무릎을 {P["lead_knee_extension_from_fp_to_br"]:.0f}° 펴면서 던지고 오타니형 투수는 거의 펴지 않는다({P7["lead_knee_extension_from_fp_to_br"]:.0f}°). 팔꿈치 내반 모멘트는 야마모토형 투수가 {P["elbow_varus_moment"]/P7["elbow_varus_moment"]*100-100:.0f}% 더 크고, 체중으로 나누면 {P["elbow_varus_moment"]/m2/(P7["elbow_varus_moment"]/m1)*100-100:.0f}% 더 크다. <b>각각 한 사람의 공 한 개</b>이므로 차이를 팔 각도 때문이라고 말할 수는 없다.</p>
 <div class="tablewrap"><table><tr><th>항목</th><th class="num">야마모토형 투수 ({SPID})</th><th class="num">오타니형 투수 ({D7["source"]["session_pitch"]})</th></tr>
 {"".join(f'<tr><td><b>{a}</b></td><td class="num">{b}</td><td class="num">{c}</td></tr>' for a,b,c in SR)}</table></div>
 <p class="muted" style="font-size:12px">프로 투수에서도 팔이 높은 그룹이 몸통을 더 기울였다(오버핸드 32 ± 7°, 쓰리쿼터 21 ± 6°, Escamilla 2018). 같은 논문에서 팔꿈치 내반 토크는 팔 높이 그룹 사이에 차이가 없었다(97 ± 11, 94 ± 16 N·m).
@@ -142,7 +142,7 @@ HTML=f'''<!DOCTYPE html>
 <ul style="font-size:14px">
  <li><b>왜 {WHO} 본인이 아닌가</b>: 유명 선수의 몸 전체 움직임을 잰 공개 자료는 찾지 못했다. 공개된 것은 팔 각도와 공 속도 같은 몇 가지 수치뿐이다. 그래서 공개 투구 자료에서 {TY["why"]} 투수를 골랐다. 이 카드의 관절각·힘·근활성을 {WHO} 선수의 값으로 읽으면 안 된다. 선수·구단과 관계없는 교육 자료다.</li>
  {TY["form"]}<li><b>머리와 시선</b>: 뷰어의 머리는 머리띠 마커로 잰 방향을 따른다. 앞발이 닿을 때 얼굴은 포수 쪽에서 {abs(HDC["foot_contact"]["gaze_yaw_deg"]):.0f}° 돌아가 있고, 공을 놓을 때는 {abs(HDC["release"]["gaze_yaw_deg"]):.0f}°다. 서 있을 때 정면을 똑바로 봤다고 가정한 값이며, 목뼈 마디마다 나눈 각도는 그림이다. 힘 계산에서는 머리와 몸통을 한 덩어리로 다뤘다.</li>\n <li><b>이 투수의 근전도는 없다</b>: OpenBiomechanics에는 근전도가 들어 있지 않다. 이 카드의 근육 정보는 두 가지이며 성격이 다르다. 다리·몸통은 움직임과 힘에서 거꾸로 계산한 <b>모델 추정</b>이고, 던지는 팔·어깨는 1992년 논문의 투수 56명에서 나온 <b>다른 사람들의 구간 평균</b>이다.</li>
- <li><b>다리·몸통 활성도는 순서만 볼 것</b>: 필요한 힘이 모델 근육의 한계를 넘는 순간이 있다. 앞발이 닿을 무렵({fcs[1]}%)에는 다리·몸통 근육 {SAT["n_muscles"]}개 중 {fcs[0]:.0f}%가, 공을 놓은 뒤({satm[1]}%)에는 {satm[0]:.0f}%가 상한에 닿았다. 근육이 다 만들지 못한 힘(보조 토크)은 고관절에서 최대 {rh:.0f} N·m({rkko}), 허리에서 최대 {lumr:.0f} N·m였다. {'무릎과 발목은 보조 토크 없이 풀렸다.' if rlow<5 else f'앞다리의 무릎과 발목에도 공을 놓은 뒤 최대 {rlow:.0f} N·m가 필요했다. 기록의 맨 끝(공을 놓고 0.12초 뒤부터)에서는 계산이 풀리지 않은 순간이 섞여 있다.'} 그래서 언제 켜지는지는 참고할 수 있지만 <b>얼마나 켜지는지는 믿지 말 것</b>. {'다른 카드에서 쓴 CMC 계산은 앞다리를 가장 높이 든 자세에서 풀리지 않아 이 카드에는 없다.' if K=='pitch' else '다른 카드에서 쓴 CMC 계산은 하지 않았다. 오타니형 카드(Card 07)에서 풀리지 않아, 두 투수를 같은 방법으로 비교하려고 정적 최적화만 썼다.'}</li>
+ <li><b>다리·몸통 활성도는 순서만 볼 것</b>: 필요한 힘이 모델 근육의 한계를 넘는 순간이 있다. 앞발이 닿을 무렵({fcs[1]}%)에는 다리·몸통 근육 {SAT["n_muscles"]}개 중 {fcs[0]:.0f}%가, 공을 놓은 뒤({satm[1]}%)에는 {satm[0]:.0f}%가 상한에 닿았다. 근육이 다 만들지 못한 힘(보조 토크)은 고관절에서 최대 {rh:.0f} N·m({rkko}), 허리에서 최대 {lumr:.0f} N·m였다.{TY.get("lumbar_note","")} {'무릎과 발목은 보조 토크 없이 풀렸다.' if rlow<5 else f'앞다리의 무릎과 발목에도 공을 놓은 뒤 최대 {rlow:.0f} N·m가 필요했다.'} 그래서 언제 켜지는지는 참고할 수 있지만 <b>얼마나 켜지는지는 믿지 말 것</b>. {'다른 카드에서 쓴 CMC 계산은 앞다리를 가장 높이 든 자세에서 풀리지 않아 이 카드에는 없다.' if K=='pitch' else '다른 카드에서 쓴 CMC 계산은 하지 않았다. 오타니형 카드(Card 07)에서 풀리지 않아, 두 투수를 같은 방법으로 비교하려고 정적 최적화만 썼다.'}</li>
  <li><b>계산의 오차</b>: 움직임과 측정한 힘이 맞지 않아 남은 힘(잔차)은 RMS {R["FX"]["rms"]:.0f} / {R["FY"]["rms"]:.0f} / {R["FZ"]["rms"]:.0f} N, 모멘트는 {R["MX"]["rms"]:.0f} / {R["MY"]["rms"]:.0f} / {R["MZ"]["rms"]:.0f} N·m(최대 {max(R[k]["max"] for k in ("MX","MY","MZ")):.0f})로 걷기 카드보다 훨씬 크다. 빠른 팔 동작 때문이다.</li>
  <li><b>팔꿈치 모멘트 검산</b>: 같은 마커로 따로 계산하니 최대 {VC["own_peak_Nm"]:.0f} N·m로 제공자 값 {VC["authors_peak_Nm"]:.0f} N·m보다 {(VC["own_peak_Nm"]/VC["authors_peak_Nm"]-1)*100:.0f} % 컸다. 최대가 되는 시각은 {'같았고' if abs(VC['own_peak_s']-VC['authors_peak_s'])<0.004 else f'{abs(VC["own_peak_s"]-VC["authors_peak_s"])*1000:.0f} ms 달랐고'}, 앞발 닿기부터 최대 외회전까지의 곡선은 상관계수 r {VC["r_cocking"]:.2f}로 비슷했다. 카드 본문에는 제공자 값을 쓴다.</li>
  <li><b>어깨 외회전 {P["max_shoulder_external_rotation"]:.0f}°의 뜻</b>: 몸통에 대한 위팔의 회전이다. 어깨관절 하나의 각도가 아니라 견갑골이 뒤로 기우는 움직임과 흉추가 펴지는 움직임이 함께 들어 있다. 진료실에서 잰 외회전 각도와 직접 견주지 말 것.</li>
@@ -174,11 +174,11 @@ HTML=f'''<!DOCTYPE html>
 <div class="tablewrap"><table>
 {cmp_rows}
 </table></div>
-<p class="muted" style="font-size:12px">{TY["pub_src"]} 프로 평균은 Escamilla 2018의 {'오버핸드와 쓰리쿼터 그룹' if K=='pitch2' else '쓰리쿼터 그룹'}(평균 ± 표준편차)이다. 이 논문은 팔 각도를 수직에서 재므로 수평 기준으로 바꿔 적었다.{' 이 투수의 팔은 수직에서 46°로 두 그룹의 사이에 있다.' if K=='pitch2' else ''}
+<p class="muted" style="font-size:12px">{TY["pub_src"]} 프로 평균은 Escamilla 2018의 {'오버핸드와 쓰리쿼터 그룹' if K=='pitch2' else '쓰리쿼터 그룹'}(평균 ± 표준편차)이다. 이 논문은 팔 각도를 수직에서 재므로 수평 기준으로 바꿔 적었다.{' 이 투수의 팔은 수직에서 '+str(90-DEG)+'°로 두 그룹의 사이에 있다.' if K=='pitch2' else ''}
 <b>각도와 속도를 정의하고 신호를 다듬은 방법이 두 자료에서 다를 수 있다.</b> 특히 어깨 내회전 속도의 큰 차이를 이 투수의 특징으로 읽지 말 것. {WHO}는 이 투수보다 약 {kmh(TY["pub_mph"])-kmh(P["pitch_speed_mph"]):.0f} km/h 빠른 공을 던지므로 몸이 내는 힘과 속도도 다를 것이다.</p>
 {side}
 <h2>힘이 전달되는 순서</h2>
-<p class="sub">몸통이 가장 빠르게 돈 다음 팔꿈치가 펴지고, 마지막에 어깨가 안쪽으로 돈다. 보통은 골반이 몸통보다 먼저 최고 속도에 이르지만(Escamilla 2018: 앞발 닿기~공 놓기 구간의 22%와 46%), <b>이 투수는 두 속도가 {'같은 때' if VP['pelvis']['s']==VP['torso']['s'] else f'거의 같은 때(골반이 {(VP["torso"]["s"]-VP["pelvis"]["s"])*1000:.0f} ms 먼저)'} 최고였다</b>.{' 골반은 앞발이 닿기 전에도 한 번 빨라졌다가 다시 빨라진다.' if K=='pitch' else ''}</p>
+<p class="sub">몸통이 가장 빠르게 돈 다음 팔꿈치가 펴지고, 마지막에 어깨가 안쪽으로 돈다. 보통은 골반이 몸통보다 먼저 최고 속도에 이르지만(Escamilla 2018: 앞발 닿기~공 놓기 구간의 22%와 46%), <b>이 투수는 두 속도가 {'같은 때' if LAG==0 else f'거의 같은 때({"골반" if LAG>0 else "몸통"}이 {abs(LAG)} ms 먼저)'} 최고였다</b>.{' 골반은 앞발이 닿기 전에도 한 번 빨라졌다가 다시 빨라진다.' if K=='pitch' else ''}</p>
 <div class="tablewrap"><table>
 <tr><th>부위</th><th class="num">최고 속도 (°/s)</th><th class="num">동작</th><th>공 놓기 기준</th></tr>
 {seq_rows}</table></div>

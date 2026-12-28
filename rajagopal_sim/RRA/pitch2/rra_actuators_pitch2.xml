@@ -6,7 +6,7 @@
 				<!--Name of Body to which this actuator is applied.-->
 				<body>pelvis</body>
 				<!--Location of application point; in body frame unless point_is_global=true-->
-				<point>-0.077313 0.000000 0.000000</point>
+				<point>-0.082330 0.000000 0.000000</point>
 				<!--Force application direction; in body frame unless force_is_global=true.-->
 				<direction>1 -0 -0</direction>
 				<!--The maximum force produced by this actuator when fully activated.-->
@@ -18,7 +18,7 @@
 				<!--Name of Body to which this actuator is applied.-->
 				<body>pelvis</body>
 				<!--Location of application point; in body frame unless point_is_global=true-->
-				<point>-0.077313 0.000000 0.000000</point>
+				<point>-0.082330 0.000000 0.000000</point>
 				<!--Force application direction; in body frame unless force_is_global=true.-->
 				<direction>-0 1 -0</direction>
 				<!--The maximum force produced by this actuator when fully activated.-->
@@ -30,7 +30,7 @@
 				<!--Name of Body to which this actuator is applied.-->
 				<body>pelvis</body>
 				<!--Location of application point; in body frame unless point_is_global=true-->
-				<point>-0.077313 0.000000 0.000000</point>
+				<point>-0.082330 0.000000 0.000000</point>
 				<!--Force application direction; in body frame unless force_is_global=true.-->
 				<direction>-0 -0 1</direction>
 				<!--The maximum force produced by this actuator when fully activated.-->

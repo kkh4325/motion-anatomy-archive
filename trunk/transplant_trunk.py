@@ -33,7 +33,7 @@ if trial in ('stairs','stairsup'):
         ca=osim.CoordinateActuator(cn); ca.setName(an); ca.setOptimalForce(10.0); ca.setMinControl(-1e9); ca.setMaxControl(1e9); tm.addForce(ca)
     print('[stairs] lumbar coordinates unlocked for SO; lumbar_ext/bend/rot reserve actuators (10 N·m) added')
 mass=sum(tm.getBodySet().get(i).getMass() for i in range(tm.getBodySet().getSize()))
-H={'walk':1.83,'run':1.78,'stairs':1.671,'stairs2':1.74,'stairsup':1.671,'stairsup2':1.74,'sts':1.78,'sit':1.78,'pitch':1.8542,'pitch2':1.8288}[trial]; fs=(47.05*mass*H+1289.6)/(47.05*mass*1.70+1289.6)
+H={'walk':1.83,'run':1.78,'stairs':1.671,'stairs2':1.74,'stairsup':1.671,'stairsup2':1.74,'sts':1.78,'sit':1.78,**{k:json.load(open('/home/user/gait-card/pitch/trials.json'))[k]['height_m'] for k in ('pitch','pitch2')}}[trial]; fs=(47.05*mass*H+1289.6)/(47.05*mass*1.70+1289.6)
 GROUP=[('IL_','erector_il'),('LTpL_','erector_lt'),('LTpT_','erector_lt'),('MF_','multifidus'),('E0_','ext_obl'),('IO','int_obl'),('QL_','quad_lumb'),('Ps_','psoas_lumbar'),('rect_abd','rect_abd'),('TR','trans_abd')]
 def group_of(n):
     if n.startswith('TRI'): return None

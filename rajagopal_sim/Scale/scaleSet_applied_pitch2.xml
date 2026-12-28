@@ -8,122 +8,122 @@
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.09353 1.08045 1.06736</scales>
+				<scales> 1.1645 1.11293 1.06136</scales>
 				<segment>pelvis</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.14365 1.14365 1.14365</scales>
+				<scales> 1.14802 1.14802 1.14802</scales>
 				<segment>femur_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.11885 1.11885 1.11885</scales>
+				<scales> 1.1912 1.1912 1.1912</scales>
 				<segment>tibia_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.14365 1.14365 1.14365</scales>
+				<scales> 1.14802 1.14802 1.14802</scales>
 				<segment>patella_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.15058 1.15058 1.15058</scales>
+				<scales> 1.10948 1.10948 1.10948</scales>
 				<segment>talus_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.15058 1.15058 1.15058</scales>
+				<scales> 1.10948 1.10948 1.10948</scales>
 				<segment>calcn_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.15058 1.15058 1.15058</scales>
+				<scales> 1.10948 1.10948 1.10948</scales>
 				<segment>toes_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.14365 1.14365 1.14365</scales>
+				<scales> 1.14802 1.14802 1.14802</scales>
 				<segment>femur_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.11885 1.11885 1.11885</scales>
+				<scales> 1.1912 1.1912 1.1912</scales>
 				<segment>tibia_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.14365 1.14365 1.14365</scales>
+				<scales> 1.14802 1.14802 1.14802</scales>
 				<segment>patella_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.15058 1.15058 1.15058</scales>
+				<scales> 1.10948 1.10948 1.10948</scales>
 				<segment>talus_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.15058 1.15058 1.15058</scales>
+				<scales> 1.10948 1.10948 1.10948</scales>
 				<segment>calcn_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.15058 1.15058 1.15058</scales>
+				<scales> 1.10948 1.10948 1.10948</scales>
 				<segment>toes_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 0.95967 0.95967 0.95967</scales>
+				<scales> 1.02249 1.02249 1.02249</scales>
 				<segment>torso</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 0.95967 0.95967 0.95967</scales>
+				<scales> 1.02249 1.02249 1.02249</scales>
 				<segment>scapula_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.1414 1.1414 1.1414</scales>
+				<scales> 1.10102 1.10102 1.10102</scales>
 				<segment>humerus_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.0662 1.0662 1.0662</scales>
+				<scales> 1.04169 1.04169 1.04169</scales>
 				<segment>ulna_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.0662 1.0662 1.0662</scales>
+				<scales> 1.04169 1.04169 1.04169</scales>
 				<segment>radius_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.0662 1.0662 1.0662</scales>
+				<scales> 1.04169 1.04169 1.04169</scales>
 				<segment>hand_r</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 0.95967 0.95967 0.95967</scales>
+				<scales> 1.02249 1.02249 1.02249</scales>
 				<segment>scapula_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.1414 1.1414 1.1414</scales>
+				<scales> 1.10102 1.10102 1.10102</scales>
 				<segment>humerus_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.0662 1.0662 1.0662</scales>
+				<scales> 1.04169 1.04169 1.04169</scales>
 				<segment>ulna_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.0662 1.0662 1.0662</scales>
+				<scales> 1.04169 1.04169 1.04169</scales>
 				<segment>radius_l</segment>
 				<apply>true</apply>
 			</Scale>
 			<Scale>
-				<scales> 1.0662 1.0662 1.0662</scales>
+				<scales> 1.04169 1.04169 1.04169</scales>
 				<segment>hand_l</segment>
 				<apply>true</apply>
 			</Scale>

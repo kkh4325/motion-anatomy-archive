@@ -1,46 +1,46 @@
 {
  "source": "OpenBiomechanics Project (Driveline Baseball), CC BY-NC-SA 4.0",
- "file": "001691_003248_72_179_003_FF_906.c3d",
- "static": "001691_003248_model.c3d",
- "session_pitch": "3248_2",
+ "file": "001615_002965_73_192_002_FF_866.c3d",
+ "static": "001615_002965_model.c3d",
+ "session_pitch": "2965_2",
  "events": {
   "pkh": 1.0167,
-  "fp_10": 1.7333,
-  "fp_100": 1.7472,
-  "MER": 1.8472,
-  "BR": 1.875,
-  "MIR": 1.9028
+  "fp_10": 1.6306,
+  "fp_100": 1.6389,
+  "MER": 1.7333,
+  "BR": 1.7667,
+  "MIR": 1.7972
  },
  "rate": 360.0,
- "frames": 748,
- "data_end": 2.075,
+ "frames": 716,
+ "data_end": 1.9861111111111112,
  "turf_m": 0.0127,
  "marker_lowpass_hz": 20,
  "force_lowpass_hz": 40,
- "lead_foot_off": 0.413889,
+ "lead_foot_off": 0.708333,
  "rra_window": [
-  0.434,
-  2.063
+  0.728,
+  1.974
  ],
  "cmc_window": [
-  0.439,
-  2.053
+  0.733,
+  1.964
  ],
  "view_window": [
-  0.76,
-  2.04
+  0.77,
+  1.95
  ],
  "phases_s": {
-  "start": 0.76,
-  "hands_apart": 1.36,
-  "foot_contact": 1.7472,
-  "mer": 1.8472,
-  "release": 1.875,
-  "decel_end": 1.9937,
-  "end": 2.04
+  "start": 0.77,
+  "hands_apart": 1.28,
+  "foot_contact": 1.6389,
+  "mer": 1.7333,
+  "release": 1.7667,
+  "decel_end": 1.8854,
+  "end": 1.95
  },
  "ball": {
   "mass_kg": 0.145,
-  "peak_reaction_on_hand_N": 331.9983687294503
+  "peak_reaction_on_hand_N": 299.97525198907726
  }
 }

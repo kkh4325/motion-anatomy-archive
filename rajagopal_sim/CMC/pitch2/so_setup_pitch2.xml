@@ -6,8 +6,8 @@
  <force_set_files>cmc_actuators_pitch2.xml</force_set_files>
  <results_directory>results_so</results_directory>
  <output_precision>8</output_precision>
- <initial_time>0.439</initial_time>
- <final_time>2.053</final_time>
+ <initial_time>0.733</initial_time>
+ <final_time>1.964</final_time>
  <solve_for_equilibrium_for_auxiliary_states>false</solve_for_equilibrium_for_auxiliary_states>
  <maximum_number_of_integrator_steps>20000</maximum_number_of_integrator_steps>
  <maximum_integrator_step_size>1</maximum_integrator_step_size>
@@ -15,7 +15,7 @@
  <integrator_error_tolerance>1e-05</integrator_error_tolerance>
  <AnalysisSet name="Analyses"><objects>
   <StaticOptimization name="StaticOptimization">
-   <on>true</on><start_time>0.439</start_time><end_time>2.053</end_time><step_interval>15</step_interval><in_degrees>true</in_degrees>
+   <on>true</on><start_time>0.733</start_time><end_time>1.964</end_time><step_interval>18</step_interval><in_degrees>true</in_degrees>
    <use_model_force_set>true</use_model_force_set><activation_exponent>2</activation_exponent><use_muscle_physiology>true</use_muscle_physiology>
    <optimizer_algorithm>ipopt</optimizer_algorithm><optimizer_convergence_criterion>0.0001</optimizer_convergence_criterion><optimizer_max_iterations>200</optimizer_max_iterations>
   </StaticOptimization>
