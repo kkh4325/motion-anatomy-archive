@@ -5,7 +5,7 @@ scene=json.load(open(os.environ.get('GC_VIEWER','/home/user/gait-card/viewer')+'
 bin_=base64.b64decode(scene['bin_base64'])
 out={}
 for B in scene['bodies']:
-    if B['name'] not in rest['bodies']: continue
+    if B['name'] not in rest['bodies'] or not B['meshes']: continue   # shoulder girdle bodies of the pitching model carry no mesh
     R=np.array(rest['bodies'][B['name']]['R']); p=np.array(rest['bodies'][B['name']]['p'])
     V=[];F=[];off=0
     for me in B['meshes']:

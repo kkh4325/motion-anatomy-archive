@@ -168,3 +168,13 @@ PubMed 검색("plantar fascia/aponeurosis" × "stair/step ascent/descent" × "st
 | Burnett DR, et al. J Electromyogr Kinesiol 2011;21:610-5 | 10.1016/j.jelekin.2011.03.006 | 좌우 대칭 지수만 있음(곡선·크기 없음). |
 
 아직 없는 것: 건강한 사람의 **앉기** 동안 척추기립근·대둔근 EMG를 여러 명 평균한 %MVC 곡선.
+
+## 투구 논문 (2026-12-28 원문 확인)
+| 논문 | DOI | 쓸 수 있는 것 |
+|---|---|---|
+| DiGiovine NM, et al. J Shoulder Elbow Surg 1992;1:15-25 | 10.1016/S1058-2746(09)80011-6 | 팔·어깨 29근육의 단계별 평균과 표준편차(투수 56명). 카드 07에서 **사용함**. |
+| Escamilla RF, et al. J Appl Biomech 2018;34:377-385 | 10.1123/jab.2017-0211 | 프로 투수의 팔 각도별(오버핸드·쓰리쿼터·사이드암) 각도·속도·힘. 카드 07에서 **사용함**. |
+| Escamilla RF, Andrews JR. Sports Med 2009;39:569-90 | 10.2165/00007256-200939070-00004 | 투구 단계별 근육 역할 설명. 카드 07에서 **사용함**. |
+| Gowan ID, et al. Am J Sports Med 1987;15:586-90 | 10.1177/036354658701500611 | 프로와 아마추어의 어깨 근전도 차이. 카드 07에서 **사용함**. |
+
+아직 없는 것: 투구 중 **다리 근전도** 원문(Campbell BM, et al. J Strength Cond Res 2010;24:964-71, 10.1519/JSC.0b013e3181cb241b; 초록만 확인), 몸통 근전도 곡선, 유명 선수의 몸 전체 움직임 측정값.

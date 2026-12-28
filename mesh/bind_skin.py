@@ -26,6 +26,11 @@ STERNUM=[7486,7487,7488]; CART=['BP28','BP24']; SCAP=[13395,13396]; CLAV=[13322,
 HAND=[24435,24437,24439,24441,24443,23725,24446,24448,24464,24466,24468,24470,24472,24450,24451,24452,24453,24454,24455,24456,24457,24458,24459,24460,24461,24462,24463]
 TOES=[43253,32634,32636,32638,32640,32642,32644,32646,230986,32650,32652,32654,32656,32658]
 BONE_GROUPS={'pelvis':[16586,16202],'torso':SPINE+RIBS_R+RIBS_L+STERNUM+CART+SCAP+CLAV+SKULL,'humerus_r':[23130],'ulna_r':[23467],'radius_r':[23464],'hand_r':HAND,'femur_r':[24474],'tibia_r':[24477,24480],'calcn_r':[24497,24528,24500,24521,24507,24509,24511,24513,24515],'toes_r':TOES}
+# GC_GIRDLE=1 (pitching): the model has collarbone + shoulder blade as a separate body per side (scapula_r/l). In the rest pose it coincides with the torso, so the
+# torso registration is used for it; muscles that start or end on the girdle are skinned to it instead of the torso.
+GIRDLE=os.environ.get('GC_GIRDLE')=='1'
+if GIRDLE:
+    BONE_GROUPS['torso']=[f for f in BONE_GROUPS['torso'] if f not in SCAP+CLAV]; BONE_GROUPS['scapula_r']=[13395,13322]; BT['scapula_r']=BT['torso']
 t0=time.time()
 bone_src={}
 for g,ids in BONE_GROUPS.items():
@@ -159,7 +164,11 @@ GROUPS=[
  ('dors_int_foot','배측골간근(발)','dorsal interossei (foot)',[74140],['calcn_r','toes_r']),
  ('plantar_fascia','족저근막','plantar aponeurosis (synthetic band)',['SYN:plantar_fascia'],['calcn_r','toes_r'],{'fascia'}),
 ]
-BODY_LIST=['pelvis','torso','humerus_r','ulna_r','radius_r','hand_r','humerus_l','ulna_l','radius_l','hand_l','femur_r','tibia_r','calcn_r','toes_r','femur_l','tibia_l','calcn_l','toes_l']
+if GIRDLE:
+    G_ONLY={'delt_ant','delt_mid','delt_post','supraspin','infraspin','teres_maj','teres_min','subscap','biceps_long','biceps_short','triceps_long','coracobr'}          # girdle -> arm
+    G_AND_T={'serr_ant','rhomb_maj','rhomb_min','lev_scap','trap_up','trap_mid','trap_low','pec_min','scm','pec_maj_clav'}                                             # trunk -> girdle
+    GROUPS=[(g[0],g[1],g[2],g[3],(['scapula_r' if b=='torso' else b for b in g[4]] if g[0] in G_ONLY else ['torso','scapula_r']+[b for b in g[4] if b!='torso'] if g[0] in G_AND_T else g[4]))+tuple(g[5:]) for g in GROUPS]
+BODY_LIST=['pelvis','torso','humerus_r','ulna_r','radius_r','hand_r','humerus_l','ulna_l','radius_l','hand_l','femur_r','tibia_r','calcn_r','toes_r','femur_l','tibia_l','calcn_l','toes_l']+(['scapula_r','scapula_l'] if GIRDLE else [])
 def left(b): return b.replace('_r','_l') if b.endswith('_r') else b
 PA=[];PB=[];NA_=[];NB_=[];WA=[];BA=[];BB=[];IDX=[];meshes=[];voff=0
 def q8(n): return np.clip(np.round(n*127),-127,127).astype(np.int8)
@@ -201,6 +210,7 @@ PA=np.vstack(PA);PB=np.vstack(PB);NA_=np.vstack(NA_);NB_=np.vstack(NB_);WA=np.co
 # ---------------- display bones (BodyParts3D) for torso + arms ----------------
 BONES=[('torso',SPINE+RIBS_R+RIBS_L+STERNUM+CART+SCAP+CLAV+SKULL,None),('humerus_r',[23130],'humerus_l'),('ulna_r',[23467],'ulna_l'),('radius_r',[23464],'radius_r'),('hand_r',HAND,'hand_l')]
 BONES[3]=('radius_r',[23464],'radius_l')
+if GIRDLE: BONES[0]=('torso',[f for f in BONES[0][1] if f not in SCAP+CLAV],None); BONES.append(('scapula_r',[13395,13322],'scapula_l'))
 bP=[];bN=[];bI=[];bones=[];bvoff=0
 for body,ids,lbody in BONES:
     T=BT[body]; parts=[]
