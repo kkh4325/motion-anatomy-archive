@@ -277,13 +277,13 @@ for(const B of scene.bodies){const g=new THREE.Group();bodyGroups[B.name]=g;bone
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,boneMat);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);}}
 // BodyParts3D torso / arm bones (registered to this model) replace the coarse hat/arm geometry when available
-let bp3dBones=false;const modelUpper=[];
+let NECKB=null;let bp3dBones=false;const modelUpper=[];
 function initBp3dBones(MS){if(!(MS&&MS.bones))return;try{const sb=Uint8Array.from(atob(MS.bin_base64),c=>c.charCodeAt(0)).buffer;MS._buf=sb;const O=MS.offsets;
  const bP=new Float32Array(sb,O.bP,MS.bonesNV*3),bN=new Int8Array(sb,O.bN,MS.bonesNV*3),bI=new Uint32Array(sb,O.bI,MS.bonesNIdx);
  for(const bn of MS.bones){const g=bodyGroups[bn.body];if(!g)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(bP.subarray(bn.vOff*3,(bn.vOff+bn.nV)*3),3));
   const nn=new Float32Array(bn.nV*3);for(let i=0;i<bn.nV*3;i++)nn[i]=bN[bn.vOff*3+i]/127;geo.setAttribute('normal',new THREE.BufferAttribute(nn,3));
   const idx=new Uint32Array(bn.nI);for(let i=0;i<bn.nI;i++)idx[i]=bI[bn.iOff+i]-bn.vOff;geo.setIndex(new THREE.BufferAttribute(idx,1));
-  g.children.forEach(c=>{if(!c.userData.bp3d){c.visible=false;modelUpper.push(c);}});const mesh=new THREE.Mesh(geo,boneMat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.bp3d=true;g.add(mesh);}
+  g.children.forEach(c=>{if(!c.userData.bp3d){c.visible=false;modelUpper.push(c);}});const mesh=new THREE.Mesh(geo,boneMat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.bp3d=true;g.add(mesh);if(bn.body==='torso')NECKB={geo,P0:geo.attributes.position.array.slice(),N0:nn.slice()};}
  bp3dBones=true;}catch(e){console.error('bp3d bones failed',e);}}
 initBp3dBones(MS);
 // ---------- markers ----------
@@ -647,6 +647,18 @@ function phaseOf(p){return PH.find(x=>p>=x[2]&&p<=x[3])||PH[PH.length-1];}
 // ---------- v8: synthetic upper body toggle
 const BF=motion.bodies_fixed||null;let useSynth=true;function bodySrc(b){return (!useSynth&&BF&&BF[b])?BF[b]:motion.bodies[b];}
 const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
+// ---------- v14: head and neck from the measured head markers (motion.head); vertices are moved inside the trunk frame before the trunk itself is placed
+const HEAD=motion.head||null;let _hT=null,_hB=null,_hS=null;
+function hU8(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+function neckTransforms(fi,u){const A=HEAD.q[fi],B=HEAD.q[fi+1],q=new THREE.Quaternion(A[0],A[1],A[2],A[3]).slerp(new THREE.Quaternion(B[0],B[1],B[2],B[3]),u),I=new THREE.Quaternion(),Q=new THREE.Quaternion(),t=new THREE.Vector3(),T=[[1,0,0,0,0,1,0,0,0,0,1,0]];
+ for(let k=0;k<HEAD.piv.length;k++){const p=new THREE.Vector3(...HEAD.piv[k]);t.add(p.clone().applyQuaternion(Q));Q.multiply(I.clone().slerp(q,HEAD.fr[k]));t.sub(p.applyQuaternion(Q));const r=[];quatToR(Q,r);T.push([r[0],r[1],r[2],t.x,r[3],r[4],r[5],t.y,r[6],r[7],r[8],t.z]);}return T;}
+function neckWarp(list,P0,N0,P,N,round){for(let j=0;j<list.k.length;j++){const o=list.k[j]*3,l=list.l[j],i=Math.min(7,Math.floor(l)),f=l-i,a=_hT[i],b=_hT[i+1],x=P0[o],y=P0[o+1],z=P0[o+2],nx=N0[o],ny=N0[o+1],nz=N0[o+2];
+  for(let d=0;d<3;d++){const e=d*4,m0=a[e]+(b[e]-a[e])*f,m1=a[e+1]+(b[e+1]-a[e+1])*f,m2=a[e+2]+(b[e+2]-a[e+2])*f;P[o+d]=m0*x+m1*y+m2*z+a[e+3]+(b[e+3]-a[e+3])*f;const n=m0*nx+m1*ny+m2*nz;N[o+d]=round?Math.max(-127,Math.min(127,Math.round(n))):n;}}}
+function neckList(s,ok){const L=hU8(s),k=[],l=[];for(let i=0;i<L.length;i++)if(L[i]&&(!ok||ok(i))){k.push(i);l.push(L[i]/255*8);}return {k,l};}
+function updateNeck(fi,u){if(!HEAD)return;_hT=neckTransforms(fi,u);
+ if(NECKB){if(!_hB)_hB=neckList(HEAD.lb);const g=NECKB.geo.attributes;neckWarp(_hB,NECKB.P0,NECKB.N0,g.position.array,g.normal.array,false);g.position.needsUpdate=true;g.normal.needsUpdate=true;if(!NECKB.bs){NECKB.geo.computeBoundingSphere();NECKB.geo.boundingSphere.radius+=0.15;NECKB.bs=1;}}
+ if(MSd){if(!_hS){const ti=MSd.bodies.indexOf('torso');_hS={A:neckList(HEAD.ls,i=>MSd.BA[i]===ti),B:neckList(HEAD.ls,i=>MSd.BB[i]===ti),PA:MSd.PA.slice(),PB:MSd.PB.slice(),NA:MSd.NA8.slice(),NB:MSd.NB8.slice()};}
+  neckWarp(_hS.A,_hS.PA,_hS.NA,MSd.PA,MSd.NA8,true);neckWarp(_hS.B,_hS.PB,_hS.NB,MSd.PB,MSd.NB8,true);}}
 function setTime(t){tcur=t;const f=(t-T0)/dt;const fi=Math.max(0,Math.min(N-2,Math.floor(f)));const u=Math.max(0,Math.min(1,f-fi));updateBall(fi,u);
  for(const b of bodyNames){const g=bodyGroups[b];if(!g)continue;const SB=bodySrc(b),A=SB[fi],B=SB[fi+1];_qa.set(A[0],A[1],A[2],A[3]);_qb.set(B[0],B[1],B[2],B[3]);g.quaternion.slerpQuaternions(_qa,_qb,u);g.position.set(A[4]+(B[4]-A[4])*u,A[5]+(B[5]-A[5])*u,A[6]+(B[6]-A[6])*u);}
  axisPairs.forEach((p,i)=>{axisSegs[i].a.copy(bodyGroups[p[0]].position);axisSegs[i].b.copy(bodyGroups[p[1]].position);});
@@ -655,7 +667,7 @@ function setTime(t){tcur=t;const f=(t-T0)/dt;const fi=Math.max(0,Math.min(N-2,Ma
  for(const mo of musObjs){const a=motion.activation[mo.name];mo.act=a?sample(a,t):null;mo.emg=emgFor(mo,t);mo.so=(SOA&&SOA[mo.name])?sample(SOA[mo.name],t):null;mo.disp=src==='cmc'?mo.act:src==='emg'?mo.emg:src==='so'?mo.so:null;
   if(musStyle==='vol'||musStyle==='mesh')updateTube(mo,fi,u);else if(musStyle==='line'){updateTube(mo,fi,u);updateLine(mo,lineSegs[mo.idx]);}}
  if(musStyle==='vol'||musStyle==='mesh'){volGeo.attributes.position.needsUpdate=true;volGeo.attributes.normal.needsUpdate=true;volGeo.attributes.aBelly.needsUpdate=true;volGeo.attributes.aAct.needsUpdate=true;}
- updateBodyRP();if(musStyle==='mesh'){if(COd)COd.pushed=0;updateMeshMuscles();}updateSkinMuscles();updateSkinAct(t);
+ updateBodyRP();if(musStyle==='mesh'){if(COd)COd.pushed=0;updateMeshMuscles();}updateNeck(fi,u);updateSkinMuscles();updateSkinAct(t);
  if(mkGroup.visible)scene.markers.forEach((n,i)=>{const p=sampleVec(motion.model_markers[n],t);mkMeshes[i].position.set(p[0],p[1],p[2]);});
  if(expGroup.visible)expNames.forEach((n,i)=>{const p=sampleVec(motion.exp_markers[n],t);if(p){expMeshes[i].visible=true;expMeshes[i].position.set(p[0],p[1],p[2]);}else expMeshes[i].visible=false;});
  for(const [side,arrow] of (grfS?[['r',grfR],['l',grfL],['s',grfS]]:[['r',grfR],['l',grfL]])){const F=sampleVec(motion.grf[side].F,t),P=sampleVec(motion.grf[side].P,t);if(!F||F[1]<15){arrow.visible=false;continue;}arrow.visible=document.getElementById('ckGrf').checked;const mag=Math.hypot(F[0],F[1],F[2]);

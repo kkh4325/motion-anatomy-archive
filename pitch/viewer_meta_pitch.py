@@ -10,6 +10,8 @@ _br=EVS['BR']; _v=PO['pitch_speed_mph']*0.44704; _H=np.array(M['bodies']['hand_r
 def _tip(r,l=np.array([.070,-.150,.004])): x,y,z,w=r[:4]; u=np.array([x,y,z]); c=2*np.cross(u,l); return l+w*c+np.cross(u,c)+r[4:7]
 _p=np.array([_tip(r) for r in _H]); _p0=np.array([np.interp(_br,mt,_p[:,k]) for k in range(3)]); _dir=np.array([np.cos(np.radians(2.0)),-np.sin(np.radians(2.0)),0.0])
 M['ball']={'r':0.0366,'P':[([round(float(x),4) for x in p] if t<=_br else [round(float(x),4) for x in _p0+_dir*_v*(t-_br)] if t<_br+0.12 else None) for t,p in zip(mt,_p)]}
+# measured head rotation relative to the trunk (pitch/head_motion.py): viewer v14 turns the neck vertebrae and the skull
+_hd=json.load(open(HOME/f'pitch/{trial}_head.json')); assert len(_hd['q'])==len(mt); M['head']={k:_hd[k] for k in ('q','fr','piv','lb','ls')}
 ROLE='구간 평균 근전도(DiGiovine 1992, 이 투수 측정 아님)'
 PHD={'WU':'한 발로 서서 앞다리를 들어 올립니다. 두 손이 떨어지면 끝납니다. 어깨와 팔 근육은 거의 쉬고, 뒷다리가 몸을 받칩니다.',
  'EC':f'두 손이 떨어지고 앞발을 크게 내딛습니다(키의 {PO["stride_length"]*100:.0f}%). 뒷다리가 땅을 밀어 몸을 포수 쪽으로 보냅니다. 팔은 옆으로 올라갑니다.',
