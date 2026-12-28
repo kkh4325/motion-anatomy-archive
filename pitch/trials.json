@@ -1,0 +1,4 @@
+{
+ "pitch":  {"card": "07", "file": "001618_002859_73_207_006_FF_915.c3d", "static": "001618_002859_model.c3d", "session_pitch": "2859_2", "mass_kg": 93.8952, "height_m": 1.8542, "age": 20.54, "lead_force_from_s": 1.38, "hands_apart_s": 1.06, "decel_s": null},
+ "pitch2": {"card": "08", "file": "001691_003248_72_179_003_FF_906.c3d", "static": "001691_003248_model.c3d", "session_pitch": "3248_2", "mass_kg": 81.1944, "height_m": 1.8288, "age": 24.02, "lead_force_from_s": 1.7, "hands_apart_s": 1.36, "decel_s": 0.1187, "view_start_s": 0.76, "so_splits": [0.84, 1.25, 1.70]}
+}

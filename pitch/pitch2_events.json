@@ -1,0 +1,46 @@
+{
+ "source": "OpenBiomechanics Project (Driveline Baseball), CC BY-NC-SA 4.0",
+ "file": "001691_003248_72_179_003_FF_906.c3d",
+ "static": "001691_003248_model.c3d",
+ "session_pitch": "3248_2",
+ "events": {
+  "pkh": 1.0167,
+  "fp_10": 1.7333,
+  "fp_100": 1.7472,
+  "MER": 1.8472,
+  "BR": 1.875,
+  "MIR": 1.9028
+ },
+ "rate": 360.0,
+ "frames": 748,
+ "data_end": 2.075,
+ "turf_m": 0.0127,
+ "marker_lowpass_hz": 20,
+ "force_lowpass_hz": 40,
+ "lead_foot_off": 0.413889,
+ "rra_window": [
+  0.434,
+  2.063
+ ],
+ "cmc_window": [
+  0.439,
+  2.053
+ ],
+ "view_window": [
+  0.76,
+  2.04
+ ],
+ "phases_s": {
+  "start": 0.76,
+  "hands_apart": 1.36,
+  "foot_contact": 1.7472,
+  "mer": 1.8472,
+  "release": 1.875,
+  "decel_end": 1.9937,
+  "end": 2.04
+ },
+ "ball": {
+  "mass_kg": 0.145,
+  "peak_reaction_on_hand_N": 331.9983687294503
+ }
+}

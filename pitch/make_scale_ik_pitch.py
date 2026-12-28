@@ -6,11 +6,12 @@ arm_flex = plane of elevation (0 = out to the side, + = forward), arm_add = -(el
 Shoulder girdle: collarbone and shoulder blade are one light body per side (scapula_r/l) that turns about the sternoclavicular joint (clav_elev + = up, clav_prot + =
 forward), driven by the acromion marker. Without it the rigid trunk of the model is dragged along by the arm. Not measured: the tilt of the blade on the rib cage.
 Segment scales: joint-centre distances in the T-pose static trial. usage: python3 pitch/make_scale_ik_pitch.py"""
+import os; K=os.environ.get('GC_PK','pitch')   # key of the pitching trial: pitch (Card 07), pitch2 (Card 08)
 import opensim as osim, numpy as np, json, os, re, collections
-HOME='/home/user/gait-card'; SIM=f'{HOME}/rajagopal_sim'; EV=json.load(open(f'{HOME}/pitch/pitch_events.json'))
+HOME='/home/user/gait-card'; SIM=f'{HOME}/rajagopal_sim'; EV=json.load(open(f'{HOME}/pitch/{K}_events.json'))
 osim.Logger.setLevelString('info'); osim.ModelVisualizer.addDirToGeometrySearchPaths(f'{SIM}/Geometry')
-MASS,HGT,AGE=93.8952,1.8542,20.54; T0,T1=0.0,round(EV['data_end']-1e-4,4); r=0.007
-trc=osim.TimeSeriesTableVec3(f'{SIM}/ExpData/static_pitch.trc'); S={n:trc.getRowAtIndex(0)[i].to_numpy()/1000 for i,n in enumerate(trc.getColumnLabels())}
+TR=json.load(open(f'{HOME}/pitch/trials.json'))[K]; MASS,HGT,AGE=TR['mass_kg'],TR['height_m'],TR['age']; T0,T1=0.0,round(EV['data_end']-1e-4,4); r=0.007
+trc=osim.TimeSeriesTableVec3(f'{SIM}/ExpData/static_{K}.trc'); S={n:trc.getRowAtIndex(0)[i].to_numpy()/1000 for i,n in enumerate(trc.getColumnLabels())}
 # ---- generic model with the Y-X-Y shoulder
 s=open(f'{SIM}/generic_unscaled.osim',encoding='utf-8').read()
 SC=(0.034,0.440,0.015); MG=1.0            # sternoclavicular joint in the generic torso frame (medial end of the registered collarbone), mass of each girdle body
@@ -41,7 +42,7 @@ for side,sg in (('r',1),('l',-1)):
 b=re.search(r'<Body name="torso">.*?</inertia>',s,re.S).group(0); s=s.replace(b,re.sub(r'<mass>[^<]*',lambda q:'<mass>%.4f'%(float(q.group(0)[6:])-2*MG),b))
 for c in ('pelvis_tilt','pelvis_list','pelvis_rotation','elbow_flex_r','elbow_flex_l','pro_sup_r','pro_sup_l','wrist_flex_r','wrist_flex_l','wrist_dev_r','wrist_dev_l','lumbar_extension','lumbar_bending','lumbar_rotation','hip_rotation_r','hip_rotation_l','hip_adduction_r','hip_adduction_l','hip_flexion_r','hip_flexion_l','subtalar_angle_r','subtalar_angle_l','ankle_angle_r','ankle_angle_l'):
     b=re.search(r'<Coordinate name="%s">.*?</Coordinate>'%c,s,re.S).group(0); s=s.replace(b,re.sub(r'<locked>true','<locked>false',re.sub(r'<clamped>true','<clamped>false',b)) if c.startswith('wrist') else re.sub(r'<clamped>true','<clamped>false',b))
-GEN=f'{SIM}/Scale/generic_pitch.osim'; open(GEN,'w',encoding='utf-8').write(s)
+GEN=f'{SIM}/Scale/generic_{K}.osim'; open(GEN,'w',encoding='utf-8').write(s)
 gm=osim.Model(GEN); gs=gm.initSystem(); GM=gm.getMarkerSet(); gl=lambda n: GM.get(n).getLocationInGround(gs).to_numpy()
 d=lambda a,b: float(np.linalg.norm(a-b)); mid=lambda a,b:(a+b)/2; g=lambda b: gm.getBodySet().get(b).getPositionInGround(gs).to_numpy()
 # ---- subject joint centres
@@ -79,40 +80,40 @@ FIX=('RSHO','LSHO')
 W ={'ASI':10,'PSI':10,'MKNE':8,'KNE':10,'MANK':8,'ANK':10,'HEE':10,'TOE':10,'THI':1,'TIB':1,'C7':8,'T10':8,'CLAV':8,'STRN':8,'RBAK':1,'SHO':2,'UPA':0.5,'MELB':10,'ELB':10,'FRM':1,'WR':10,'FIN':4,'HD':0.3}
 WP={'ASI':10,'PSI':10,'MKNE':8,'KNE':8,'MANK':10,'ANK':10,'HEE':10,'TOE':10,'THI':0,'TIB':0,'C7':10,'T10':2,'CLAV':8,'STRN':2,'RBAK':0,'SHO':5,'UPA':0,'MELB':8,'ELB':8,'FRM':0,'WR':8,'FIN':1,'HD':0}
 wt=lambda n,W: next(v for k,v in W.items() if k in n)
-open(f'{SIM}/Scale/markerset_pitch.xml','w').write('<OpenSimDocument Version="40000"><MarkerSet name="obp_rajagopal"><objects>\n'+''.join(f'<Marker name="{n}"><socket_parent_frame>/bodyset/{b}</socket_parent_frame><location>{l[0]:.5f} {l[1]:.5f} {l[2]:.5f}</location><fixed>{"true" if n in FIX else "false"}</fixed></Marker>\n' for n,b,l in MK)+'</objects><groups/></MarkerSet></OpenSimDocument>')
+open(f'{SIM}/Scale/markerset_{K}.xml','w').write('<OpenSimDocument Version="40000"><MarkerSet name="obp_rajagopal"><objects>\n'+''.join(f'<Marker name="{n}"><socket_parent_frame>/bodyset/{b}</socket_parent_frame><location>{l[0]:.5f} {l[1]:.5f} {l[2]:.5f}</location><fixed>{"true" if n in FIX else "false"}</fixed></Marker>\n' for n,b,l in MK)+'</objects><groups/></MarkerSet></OpenSimDocument>')
 g2=osim.Model(GEN); cs=g2.updCoordinateSet()
 for s_ in 'rl':
     for n,v in (('arm_add',-88),('elbow_flex',10),('pro_sup',85)): cs.get(f'{n}_{s_}').setDefaultValue(float(np.radians(v)))
-g2.finalizeConnections(); g2.printToXML(f'{SIM}/Scale/tmp_generic_tpose_pitch.osim')
+g2.finalizeConnections(); g2.printToXML(f'{SIM}/Scale/tmp_generic_tpose_{K}.osim')
 task=lambda W: ''.join(f'<IKMarkerTask name="{n}"><apply>{"true" if wt(n,W)>0 else "false"}</apply><weight>{wt(n,W)}</weight></IKMarkerTask>' for n,_,_ in MK)
 COORD0=''.join(f'<IKCoordinateTask name="{c}"><apply>true</apply><weight>{w}</weight><value_type>manual_value</value_type><value>0</value></IKCoordinateTask>' for c,w in (('subtalar_angle_r',.1),('subtalar_angle_l',.1),('mtp_angle_r',1),('mtp_angle_l',1),('lumbar_bending',.05),('lumbar_rotation',.05),('hip_rotation_r',.02),('hip_rotation_l',.02),('wrist_flex_r',1),('wrist_flex_l',1),('wrist_dev_r',1),('wrist_dev_l',1)))
-open(f'{SIM}/Scale/scale_setup_pitch.xml','w').write(f'''<?xml version="1.0" encoding="UTF-8" ?>
-<OpenSimDocument Version="40000"><ScaleTool name="subject_scale_pitch">
- <mass>{MASS}</mass><height>{HGT*1000}</height><age>{AGE}</age><notes>OpenBiomechanics session 2859; manual segment scales from the static trial (see pitch/make_scale_ik_pitch.py)</notes>
- <GenericModelMaker><model_file>tmp_generic_tpose_pitch.osim</model_file><marker_set_file>markerset_pitch.xml</marker_set_file></GenericModelMaker>
+open(f'{SIM}/Scale/scale_setup_{K}.xml','w').write(f'''<?xml version="1.0" encoding="UTF-8" ?>
+<OpenSimDocument Version="40000"><ScaleTool name="subject_scale_{K}">
+ <mass>{MASS}</mass><height>{HGT*1000}</height><age>{AGE}</age><notes>OpenBiomechanics session {TR['session_pitch'].split('_')[0]}; manual segment scales from the static trial (see pitch/make_scale_ik_pitch.py)</notes>
+ <GenericModelMaker><model_file>tmp_generic_tpose_{K}.osim</model_file><marker_set_file>markerset_{K}.xml</marker_set_file></GenericModelMaker>
  <ModelScaler><apply>true</apply><scaling_order> manualScale</scaling_order><MeasurementSet><objects/><groups/></MeasurementSet>
   <ScaleSet><objects>{''.join(f'<Scale><segment>{b}</segment><scales> {v[0]:.5f} {v[1]:.5f} {v[2]:.5f}</scales><apply>true</apply></Scale>' for b,v in SCALE.items())}</objects><groups/></ScaleSet>
-  <marker_file>../ExpData/static_pitch.trc</marker_file><time_range> 0 0.02</time_range><preserve_mass_distribution>true</preserve_mass_distribution>
-  <output_model_file>subject_scaled_pitch_noMP.osim</output_model_file><output_scale_file>scaleSet_applied_pitch.xml</output_scale_file></ModelScaler>
- <MarkerPlacer><apply>true</apply><IKTaskSet><objects>{task(WP)}{COORD0}</objects><groups/></IKTaskSet><marker_file>../ExpData/static_pitch.trc</marker_file><time_range> 0 0.02</time_range>
-  <output_motion_file>scale_output_pitch.mot</output_motion_file><output_model_file>subject_scaled_pitch_raw.osim</output_model_file><output_marker_file>subject_scaled_pitch_markerset.xml</output_marker_file><max_marker_movement>-1</max_marker_movement></MarkerPlacer>
+  <marker_file>../ExpData/static_{K}.trc</marker_file><time_range> 0 0.02</time_range><preserve_mass_distribution>true</preserve_mass_distribution>
+  <output_model_file>subject_scaled_{K}_noMP.osim</output_model_file><output_scale_file>scaleSet_applied_{K}.xml</output_scale_file></ModelScaler>
+ <MarkerPlacer><apply>true</apply><IKTaskSet><objects>{task(WP)}{COORD0}</objects><groups/></IKTaskSet><marker_file>../ExpData/static_{K}.trc</marker_file><time_range> 0 0.02</time_range>
+  <output_motion_file>scale_output_{K}.mot</output_motion_file><output_model_file>subject_scaled_{K}_raw.osim</output_model_file><output_marker_file>subject_scaled_{K}_markerset.xml</output_marker_file><max_marker_movement>-1</max_marker_movement></MarkerPlacer>
 </ScaleTool></OpenSimDocument>''')
-LOG=f'{SIM}/opensim_pipeline_pitch.log'; open(LOG,'w').close()
-os.chdir(f'{SIM}/Scale'); osim.Logger.removeFileSink(); osim.Logger.addFileSink(LOG); osim.ScaleTool('scale_setup_pitch.xml').run()
-sc=osim.Storage('scale_output_pitch.mot'); lb=[sc.getColumnLabels().get(i) for i in range(sc.getColumnLabels().getSize())]; stand={n:round(sc.getStateVector(0).getData().get(i-1),2) for i,n in enumerate(lb) if i}
+LOG=f'{SIM}/opensim_pipeline_{K}.log'; open(LOG,'w').close()
+os.chdir(f'{SIM}/Scale'); osim.Logger.removeFileSink(); osim.Logger.addFileSink(LOG); osim.ScaleTool(f'scale_setup_{K}.xml').run()
+sc=osim.Storage(f'scale_output_{K}.mot'); lb=[sc.getColumnLabels().get(i) for i in range(sc.getColumnLabels().getSize())]; stand={n:round(sc.getStateVector(0).getData().get(i-1),2) for i,n in enumerate(lb) if i}
 print('static pose',stand)
-m=osim.Model('subject_scaled_pitch_raw.osim'); cs=m.updCoordinateSet()
+m=osim.Model(f'subject_scaled_{K}_raw.osim'); cs=m.updCoordinateSet()
 for i in range(cs.getSize()): c=cs.get(i); c.setDefaultValue(gm.getCoordinateSet().get(c.getName()).getDefaultValue())
-m.finalizeConnections(); st=m.initSystem(); m.printToXML('subject_scaled_pitch.osim'); mass=sum(m.getBodySet().get(i).getMass() for i in range(m.getBodySet().getSize()))
+m.finalizeConnections(); st=m.initSystem(); m.printToXML(f'subject_scaled_{K}.osim'); mass=sum(m.getBodySet().get(i).getMass() for i in range(m.getBodySet().getSize()))
 mv={n:round(float(np.linalg.norm(m.getMarkerSet().get(n).get_location().to_numpy()-np.array(l)*np.array(SCALE.get(b,(1,1,1))))*100),1) for n,b,l in MK}; print('mass',round(mass,2),'placer moves cm',mv)
 # ---- IK
-os.makedirs(f'{SIM}/IK/results_pitch',exist_ok=True); os.chdir(f'{SIM}/IK'); ik=osim.InverseKinematicsTool(); ik.setName('pitch'); ik.set_model_file('../Scale/subject_scaled_pitch.osim'); ik.set_marker_file('../ExpData/motion_capture_pitch.trc')
-ik.set_time_range(0,T0); ik.set_time_range(1,T1); ik.set_output_motion_file('results_pitch/ik_output_pitch.mot'); ik.set_report_errors(True); ik.set_report_marker_locations(True); ik.set_results_directory('results_pitch'); ik.set_accuracy(1e-6); q=ik.upd_IKTaskSet()
+os.makedirs(f'{SIM}/IK/results_{K}',exist_ok=True); os.chdir(f'{SIM}/IK'); ik=osim.InverseKinematicsTool(); ik.setName(K); ik.set_model_file(f'../Scale/subject_scaled_{K}.osim'); ik.set_marker_file(f'../ExpData/motion_capture_{K}.trc')
+ik.set_time_range(0,T0); ik.set_time_range(1,T1); ik.set_output_motion_file(f'results_{K}/ik_output_{K}.mot'); ik.set_report_errors(True); ik.set_report_marker_locations(True); ik.set_results_directory(f'results_{K}'); ik.set_accuracy(1e-6); q=ik.upd_IKTaskSet()
 for n,_,_ in MK:
     if wt(n,W)>0: k=osim.IKMarkerTask(); k.setName(n); k.setWeight(wt(n,W)); k.setApply(True); q.cloneAndAppend(k)
 for n,w in (('mtp_angle_r',.05),('mtp_angle_l',.05),('clav_elev_r',GW),('clav_elev_l',GW),('clav_prot_r',GW),('clav_prot_l',GW),('wrist_flex_r',.003),('wrist_dev_r',.003),('wrist_flex_l',.05),('wrist_dev_l',.05)):
     k=osim.IKCoordinateTask(); k.setName(n); k.setWeight(w); k.setApply(True); k.setValueType(osim.IKCoordinateTask.ManualValue); k.setValue(0.0); q.cloneAndAppend(k)
-ik.printToXML('ik_setup_pitch.xml'); p0=os.path.getsize(LOG); osim.InverseKinematicsTool('ik_setup_pitch.xml').run()
+ik.printToXML(f'ik_setup_{K}.xml'); p0=os.path.getsize(LOG); osim.InverseKinematicsTool(f'ik_setup_{K}.xml').run()
 txt=open(LOG).read()[p0:]; rms=[float(x) for x in re.findall(r'marker error: RMS = ([\d.e+-]+)',txt)]; mx=re.findall(r'max = ([\d.e+-]+) \((\w+)\)',txt)
 print('IK frames',len(rms),'RMS mean cm',round(100*np.mean(rms),2),'max of RMS',round(100*max(rms),2),'at',np.argmax(rms)/360,'worst',collections.Counter(b for _,b in mx).most_common(6),'max err',max(float(v) for v,_ in mx))
-json.dump({'ratios':R,'scales':{k:list(map(float,v)) for k,v in SCALE.items()},'mass_kg':mass,'height_m':HGT,'locked':[],'actuators_disabled':[],'ik_rms_cm_mean':100*float(np.mean(rms)),'ik_rms_cm_max':100*max(rms),'marker_weights':W,'placer_weights':WP,'static_pose_deg':stand,'placer_moves_cm':mv},open(f'{HOME}/pitch/scale_ik_summary_pitch.json','w'),indent=1)
+json.dump({'ratios':R,'scales':{k:list(map(float,v)) for k,v in SCALE.items()},'mass_kg':mass,'height_m':HGT,'locked':[],'actuators_disabled':[],'ik_rms_cm_mean':100*float(np.mean(rms)),'ik_rms_cm_max':100*max(rms),'marker_weights':W,'placer_weights':WP,'static_pose_deg':stand,'placer_moves_cm':mv},open(f'{HOME}/pitch/scale_ik_summary_{K}.json','w'),indent=1)

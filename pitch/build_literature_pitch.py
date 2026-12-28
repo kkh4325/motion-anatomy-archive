@@ -2,8 +2,9 @@
 """Literature layer of the pitching viewer: mean EMG per phase (percent of maximal manual muscle test) of 29 upper-limb muscles from DiGiovine 1992 (Table I),
 laid over this trial's own phase times. These are other people's means, not a measurement of the pitcher shown. Values are phase means, so the curve is a step function.
 Also writes pitch/digiovine1992.json for the card. usage: python3 pitch/build_literature_pitch.py"""
+import os; K=os.environ.get('GC_PK','pitch')   # key of the pitching trial: pitch (Card 07), pitch2 (Card 08)
 import json,pathlib
-HOME=pathlib.Path('/home/user/gait-card'); EV=json.load(open(HOME/'pitch/pitch_events.json')); PH=EV['phases_s']; t0,t1=PH['start'],PH['end']
+HOME=pathlib.Path('/home/user/gait-card'); EV=json.load(open(HOME/f'pitch/{K}_events.json')); PH=EV['phases_s']; t0,t1=PH['start'],PH['end']
 ORDER=['WU','EC','LC','AC','DC','FT']; B=[PH['start'],PH['hands_apart'],PH['foot_contact'],PH['mer'],PH['release'],PH['decel_end'],PH['end']]
 # key: (Korean, English, n, means, SDs, viewer meshes, layer)
 T={
@@ -27,6 +28,6 @@ for k,ms in MESH.items():
     for x in ms: put(x,T[k][3])
 avg=lambda a,b:[round((x+y)/2,1) for x,y in zip(T[a][3],T[b][3])]
 put('subscap',avg('subscap_up','subscap_low'),'위 1/3과 아래 1/3의 평균'); put('serr_ant',avg('serr6','serr4'),'4번과 6번 갈비뼈 전극의 평균')
-out={'schema':1,'motion':'pitch','oneshot':True,'side':'r','edges_pct':[round((x-t0)/(t1-t0)*100,3) for x in B],'title':'투구 — 문헌 평균 패턴 (DiGiovine 1992 투수 56명, 구간별 평균)','short':'DiGiovine 1992','sources':{'digiovine1992':{'short':'DiGiovine 1992','n':'10~18','doi':'10.1016/S1058-2746(09)80011-6','cite':'DiGiovine NM, Jobe FW, Pink M, Perry J. An electromyographic analysis of the upper extremity in pitching. J Shoulder Elbow Surg 1992;1(1):15-25.','what':'대학·프로 투수 56명, 침전극, 직구'}},
+out={'schema':1,'motion':K,'oneshot':True,'side':'r','edges_pct':[round((x-t0)/(t1-t0)*100,3) for x in B],'title':'투구 — 문헌 평균 패턴 (DiGiovine 1992 투수 56명, 구간별 평균)','short':'DiGiovine 1992','sources':{'digiovine1992':{'short':'DiGiovine 1992','n':'10~18','doi':'10.1016/S1058-2746(09)80011-6','cite':'DiGiovine NM, Jobe FW, Pink M, Perry J. An electromyographic analysis of the upper extremity in pitching. J Shoulder Elbow Surg 1992;1(1):15-25.','what':'대학·프로 투수 56명, 침전극, 직구'}},
  'disclaimer':'던지는 팔과 어깨의 근육 색은 이 투수에게서 잰 값이 아닙니다. 논문에 실린 다른 투수들의 구간별 평균을 이 투수의 구간 길이에 맞춰 칠한 것입니다.','group_desc':'','muscles':mus,'fascia':{}}
-json.dump(out,open(HOME/'viewer_pitch/literature_foot.json','w'),ensure_ascii=False,separators=(',',':')); print('meshes',len(mus),'edges %',out['edges_pct'])
+json.dump(out,open(HOME/f'viewer_{K}/literature_foot.json','w'),ensure_ascii=False,separators=(',',':')); print('meshes',len(mus),'edges %',out['edges_pct'])

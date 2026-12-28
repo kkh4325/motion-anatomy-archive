@@ -7,7 +7,7 @@
 동일조건변경허락을 고른 이유: 뷰어의 근육·뼈 모양 파일(`viewer*/muscles_mesh.json`, `muscles_skin.json`, `collision.json`)은
 BodyParts3D(DBCLS, **CC BY-SA 2.1 JP**)의 해부 메시를 변형한 파생물이라 같은 조건으로만 재배포할 수 있습니다.
 
-**예외 — 야구 투구(`pitch`)**: `card_data_pitch.json`, `card_pitch/`, `viewer_pitch/motion.json`·`scene.json`, `trunk/so_pitch.json`, `pitch/*.json`, `rajagopal_sim`의 `pitch` 설정·모델 파일은
+**예외 — 야구 투구(`pitch`, `pitch2`)**: `card_data_pitch.json`, `card_pitch/`, `viewer_pitch/motion.json`·`scene.json`, `trunk/so_pitch.json`과 이름에 `pitch2`가 붙은 같은 파일들, `pitch/*.json`, `rajagopal_sim`의 `pitch`·`pitch2` 설정·모델 파일은
 OpenBiomechanics Project(Driveline Baseball)의 자료를 바꿔 만든 것이라 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko)(저작자표시-**비영리**-동일조건변경허락)을 따릅니다.
 프로 스포츠 구단이나 금융 분석 회사의 관계자는 별도 허가 없이 쓸 수 없습니다. 자세한 조건은 `pitch/README.md`에 있습니다.
 

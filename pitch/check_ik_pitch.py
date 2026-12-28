@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """Marker errors per marker (rms, max; whole window and throwing phase) and joint angles against the authors' own angles. usage: python3 pitch/check_ik_pitch.py <signals dir>"""
+import os; K=os.environ.get('GC_PK','pitch')   # key of the pitching trial: pitch (Card 07), pitch2 (Card 08)
 import opensim as osim, numpy as np, csv, sys, json
-osim.Logger.setLevelString('error'); SIM='/home/user/gait-card/rajagopal_sim'; EV=json.load(open('/home/user/gait-card/pitch/pitch_events.json')); e=EV['events']; SP=EV['session_pitch']
-sys.path.insert(0,'/home/user/gait-card'); from osim_fk import read_trc; T,X=read_trc(f'{SIM}/ExpData/motion_capture_pitch.trc')
-m=osim.Model(f'{SIM}/Scale/subject_scaled_pitch.osim'); s=m.initSystem(); q=osim.TimeSeriesTable(f'{SIM}/IK/results_pitch/ik_output_pitch.mot'); t=np.array(q.getIndependentColumn()); cs=m.getCoordinateSet()
+osim.Logger.setLevelString('error'); SIM='/home/user/gait-card/rajagopal_sim'; EV=json.load(open(f'/home/user/gait-card/pitch/{K}_events.json')); e=EV['events']; SP=EV['session_pitch']
+sys.path.insert(0,'/home/user/gait-card'); from osim_fk import read_trc; T,X=read_trc(f'{SIM}/ExpData/motion_capture_{K}.trc')
+m=osim.Model(f'{SIM}/Scale/subject_scaled_{K}.osim'); s=m.initSystem(); q=osim.TimeSeriesTable(f'{SIM}/IK/results_{K}/ik_output_{K}.mot'); t=np.array(q.getIndependentColumn()); cs=m.getCoordinateSet()
 Q={c:q.getDependentColumn(c).to_numpy() for c in q.getColumnLabels()}; ms=m.getMarkerSet(); names=[ms.get(i).getName() for i in range(ms.getSize())]; idx=np.arange(0,len(t),4); E={n:[] for n in names}; el=[]
 for i in idx:
     for c,v in Q.items():

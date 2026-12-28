@@ -12,12 +12,12 @@ def read_sto(p):
 h,A=read_sto(f'{SIM}/CMC/{trial}/results_so/so_{trial}_StaticOptimization_activation.sto'); t=A[:,0]
 hf,F=read_sto(f'{SIM}/CMC/{trial}/results_so/so_{trial}_StaticOptimization_force.sto')
 TP=json.load(open(f'{SIM}/CMC/{trial}/trunk_transplant.json')); added=TP['added']
-EV=json.load(open(f'/home/user/gait-card/emg/emg_{trial}_envelopes.json'))['events'] if trial!='pitch' else (lambda v:{'RFS1':v[0],'RFS2':v[1]})(json.load(open('/home/user/gait-card/pitch/pitch_events.json'))['view_window']); RFS1,RFS2=EV['RFS1'],EV['RFS2']; period=RFS2-RFS1
+EV=json.load(open(f'/home/user/gait-card/emg/emg_{trial}_envelopes.json'))['events'] if not trial.startswith('pitch') else (lambda v:{'RFS1':v[0],'RFS2':v[1]})(json.load(open(f'/home/user/gait-card/pitch/{trial}_events.json'))['view_window']); RFS1,RFS2=EV['RFS1'],EV['RFS2']; period=RFS2-RFS1
 pct=np.arange(0,101); tc=RFS1+pct/100*period
 def cyc(v):
     out=[]
     for tt in tc:
-        if trial in ('sts','sit','pitch'): out.append(round(float(np.interp(np.clip(tt,t[0],t[-1]),t,v)),3)); continue   # not cyclic: hold the first/last value, never wrap
+        if trial in ('sts','sit','pitch','pitch2'): out.append(round(float(np.interp(np.clip(tt,t[0],t[-1]),t,v)),3)); continue   # not cyclic: hold the first/last value, never wrap
         if tt<t[0]-1e-9 and tt+period<=t[-1]+1e-9: tt+=period
         if tt>t[-1]+1e-9 and tt-period>=t[0]-1e-9: tt-=period
         if tt<t[0]-0.03*period or tt>t[-1]+0.03*period: out.append(None); continue
@@ -38,7 +38,7 @@ for (g,s),v in sorted(G.items()):
     trunk.setdefault(g,{})[s]={'act_t':act.round(3).tolist(),'cycle':cyc(act),'peak':round(float(act.max()),3),'peak_pct':int(pct[int(np.nanargmax([x if x is not None else -1 for x in cyc(act)]))]),'n_fascicles':len(v),'sum_fmax':round(float(fmaxw.sum()),0),'max_single':round(float(mx),3)}
     print(f'{g:13s} {s}: peak {act.max():.3f} at {trunk[g][s]["peak_pct"]:3d}%  mean {act.mean():.3f}')
 # leg muscles: SO vs CMC
-hc,C=read_sto(f'{SIM}/CMC/{trial}/results/cmc_states_fixed.sto') if trial!='pitch' else ([],np.zeros((1,1))); tcmc=C[:,0]   # pitch: no CMC solution
+hc,C=read_sto(f'{SIM}/CMC/{trial}/results/cmc_states_fixed.sto') if not trial.startswith('pitch') else ([],np.zeros((1,1))); tcmc=C[:,0]   # pitch: no CMC solution
 legs={}; comp=[]
 for name in h[1:]:
     if name in [a['name'] for a in added] or name in ('FX','FY','FZ','MX','MY','MZ') or name.endswith('_reserve') or name.startswith(('lumbar_','shoulder_','elbow_','pro_sup','wrist_','girdle_')): continue
