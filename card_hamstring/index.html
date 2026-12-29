@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달리기, 햄스트링 부담이 커지는 순간 · Motion EMG Archive</title>
+<meta name="claude:search" content="달리기에서 햄스트링 부담이 커지는 순간을 다룬 부상 카드 10. 28명이 시속 9, 12.6, 16.2 km로 달린 측정값으로 발이 닿기 직전의 근육 길이, 늘어나는 속도, 받아내는 에너지를 비교하고 전력 질주 연구, 반대 의견, 예방 운동 근거를 정리.">
+<style>
+:root{color-scheme:light;
+ --surface:#ffffff;--surface-2:#f5f5f4;--line:#e6e6e3;--grid:#ececea;
+ --text:#191919;--text-2:#5f5f5c;--accent:#257de0;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;
+ --stance:#eef4fc;--swing:#fdf3ea;}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){color-scheme:dark;
+ --surface:#191919;--surface-2:#222221;--line:#333331;--grid:#2c2c2b;
+ --text:#efefef;--text-2:#9c9c9c;--accent:#338ced;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--stance:#1d2633;--swing:#2e241b;}}
+:root[data-theme="dark"]{color-scheme:dark;
+ --surface:#191919;--surface-2:#222221;--line:#333331;--grid:#2c2c2b;
+ --text:#efefef;--text-2:#9c9c9c;--accent:#338ced;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--stance:#1d2633;--swing:#2e241b;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font:15px/1.55 -apple-system,"Pretendard","Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:19px;margin:36px 0 10px;letter-spacing:-.01em}
+h3{font-size:15px;margin:18px 0 6px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+.sub{color:var(--text-2);margin:0}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.src{background:var(--surface-2);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--text-2);line-height:1.6}
+.src b{color:var(--text)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .l{font-size:12px;color:var(--text-2)}
+.tile .v{font-size:24px;font-weight:600;margin-top:2px}
+.tile .u{font-size:12px;color:var(--text-2);margin-left:3px;font-weight:400}
+.phases{display:grid;grid-template-columns:var(--cols,minmax(64px,3fr) 10fr 19fr 19fr 12fr 13fr 12fr 13fr);gap:2px;margin:12px 0 4px}
+.ph{padding:8px 6px;border-radius:6px;font-size:12px;min-height:58px;background:var(--stance)}
+.ph.sw{background:var(--swing)}
+.ph b{display:block;font-size:13px}
+.ph span{color:var(--text-2)}
+.phbar{display:flex;font-size:12px;color:var(--text-2);justify-content:space-between;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.chart{border:1px solid var(--line);border-radius:10px;padding:12px 12px 8px;position:relative}
+.chart .t{font-size:14px;font-weight:600;margin:0 0 2px}
+.chart .d{font-size:12px;color:var(--text-2);margin:0 0 6px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-2);margin:4px 0 2px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;z-index:5;white-space:nowrap}
+.tip .r{display:flex;gap:8px;justify-content:space-between}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--text-2);font-size:12px;cursor:default}
+th.sort{cursor:pointer}
+th.sort:hover{color:var(--accent)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--text-2)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.datatable{display:none;margin-top:8px}
+.datatable.show{display:block}
+.toggle{font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0;margin-top:4px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;background:var(--surface)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{border-left:3px solid var(--accent);padding:8px 14px;background:var(--surface-2);border-radius:0 8px 8px 0;font-size:13px;margin:10px 0}
+ol.ref li{margin-bottom:6px;font-size:13px}
+a{color:var(--accent)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2);margin-left:6px;vertical-align:middle}
+footer{margin-top:40px;font-size:12px;color:var(--text-2);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:640px){.phases{grid-template-columns:repeat(4,1fr)}.ph{min-height:auto}}
+.note,code,a{overflow-wrap:anywhere}
+:root{--v1:#84b9f3;--v2:#338ced;--v3:#1757ac;}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){--v1:#b6d5f8;--v2:#519ced;--v3:#2370cd;}}
+:root[data-theme="dark"]{--v1:#b6d5f8;--v2:#519ced;--v3:#2370cd;}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .chart{padding:10px;min-width:0}.duo svg{max-width:340px;margin:0 auto;display:block;width:100%}.duo h3{margin:0 0 4px;font-size:15px}
+.rd{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12.5px;margin-top:6px}.rd .bar{height:9px;border-radius:0 4px 4px 0;background:var(--surface-2);overflow:hidden}.rd .bar i{display:block;height:100%;border-radius:0 4px 4px 0}.rd b{font-variant-numeric:tabular-nums;text-align:right;min-width:62px}
+.play{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}.play input[type=range]{flex:1 1 200px;min-width:0}.moments{display:flex;gap:6px;flex-wrap:wrap}
+.chart svg text{font-variant-numeric:tabular-nums}td.num{white-space:nowrap}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.g2 .chart{min-width:0}
+@media (max-width:640px){.duo{gap:8px}.duo .rd{grid-template-columns:1fr auto;grid-auto-flow:row dense;font-size:12px}.duo .rd .bar{grid-column:1/-1;margin-bottom:4px}.duo .rd b{min-width:0}}
+body{word-break:keep-all;overflow-wrap:break-word}.rd b{white-space:nowrap}.tablewrap td:first-child{min-width:104px}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+ <div>
+  <div class="kicker">Motion EMG Archive · Card 10 · 위험이 커지는 순간</div>
+  <h1>달리기, 햄스트링 부담이 커지는 순간</h1>
+  <p class="sub">같은 28명이 느리게 뛸 때와 빠르게 뛸 때를 나란히 놓고, 햄스트링이 <b>길어진 채로 힘을 쓰는 구간</b>이 어디이고 속도에 따라 얼마나 커지는지 봅니다. 다치는 장면을 재현한 카드가 아닙니다.</p>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="https://kkh4325.github.io/motion-anatomy-archive/run/viewer/index.html#simple-kmbrake" style="text-decoration:none">3D로 보기 (달리기, 착지 준비)</a><a class="btn" href="https://kkh4325.github.io/motion-anatomy-archive/run/index.html" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button></div>
+</header>
+
+<h2 style="margin-top:0">한눈에 보기</h2>
+<div class="duo">
+ <div class="chart"><h3>느리게 · 시속 9 km</h3><svg id="fig0" viewBox="0 0 300 300" role="img" aria-label="시속 9 km로 달리는 다리 옆모습"></svg><div class="rd" id="rd0"></div></div>
+ <div class="chart"><h3>빠르게 · 시속 16 km</h3><svg id="fig2" viewBox="0 0 300 300" role="img" aria-label="시속 16 km로 달리는 다리 옆모습"></svg><div class="rd" id="rd2"></div></div>
+</div>
+<div class="play"><button class="btn" id="pl" aria-label="재생 또는 정지">재생</button><input type="range" id="sl" min="0" max="100" step="0.5" value="91" aria-label="달리기 한 주기의 진행"><span id="pv" class="muted" style="min-width:150px;font-size:13px"></span></div>
+<div class="moments"><button class="chip" data-p="0">발 닿기</button><button class="chip" data-p="20">몸 받치기</button><button class="chip" data-p="65">다리 접기</button><button class="chip" data-p="80">길어지는 중</button><button class="chip" data-p="91">가장 세게 멈추는 순간</button><button class="chip" data-p="95">가장 긴 순간</button></div>
+<p class="muted" style="font-size:12.5px">28명 평균 관절각으로 그린 다리 한쪽이다. 골반은 똑바로 세워 고정했다. 엉덩이 뒤에서 무릎 아래로 가는 선이 햄스트링(대퇴이두근 장두)이고, <b>주황일 때가 무릎이 펴지지 않게 붙잡는 구간</b>이다. 선이 굵을수록 더 세게 버틴다. 100%는 같은 발이 다시 닿는 순간이다.</p>
+
+<div class="note"><b>핵심</b> · 햄스트링이 <b>길어진 채로 버티는 때는 발이 닿기 직전</b>(한 주기의 약 85~97%)이다. 앞으로 뻗어 나가는 정강이를 붙잡아 멈춘다. 속도가 1.8배가 되는 동안 최대 길이는 2.4%p 늘었지만, 받아내는 에너지는 <b>2.3배</b>가 되었다.</div>
+
+<h2>속도가 오르면 무엇이 커지나</h2>
+<p style="font-size:14px">발이 닿기 전 구간(주기의 60~100%)에서 가장 큰 값이다. 28명 평균이며, 오른쪽 끝은 느릴 때보다 빠를 때 값이 더 컸던 사람 수다.</p>
+<div class="tablewrap"><table>
+<tr><th>값</th><th class="num">시속 9 km</th><th class="num">12.6 km</th><th class="num">16.2 km</th><th class="num">변화</th><th class="num">커진 사람</th></tr>
+<tr><td><b>다리를 멈추며 무릎에서 받아낸 에너지 (J/kg)</b></td><td class="num">0.33</td><td class="num">0.52</td><td class="num">0.75</td><td class="num">2.3배</td><td class="num">28/28명</td></tr><tr><td><b>에너지를 받아내는 빠르기, 일률의 최대 (W/kg)</b></td><td class="num">4.2</td><td class="num">7.1</td><td class="num">10.6</td><td class="num">2.5배</td><td class="num">28/28명</td></tr><tr><td><b>엉덩이를 펴는 모멘트 (N·m/kg)</b></td><td class="num">1.05</td><td class="num">1.32</td><td class="num">1.60</td><td class="num">1.5배</td><td class="num">28/28명</td></tr><tr><td><b>무릎을 굽히는 모멘트 (N·m/kg)</b></td><td class="num">0.58</td><td class="num">0.74</td><td class="num">0.89</td><td class="num">1.5배</td><td class="num">28/28명</td></tr><tr><td><b>대퇴이두근 장두가 늘어나는 속도 (1초에 선 자세 길이의 몇 배)</b></td><td class="num">0.84</td><td class="num">0.99</td><td class="num">1.21</td><td class="num">1.4배</td><td class="num">28/28명</td></tr><tr><td><b>대퇴이두근 장두의 최대 길이 (선 자세보다)</b></td><td class="num">+6.1%</td><td class="num">+7.5%</td><td class="num">+8.5%</td><td class="num">+2.4%p</td><td class="num">28/28명</td></tr></table></div>
+<div class="g2" id="ch1" style="margin-top:14px"></div>
+<p class="muted" style="font-size:12.5px">무릎에서 받아낸 에너지는 무릎 관절 전체의 값이라 종아리근육의 몫도 조금 들어 있다. 근육 하나의 힘이 아니다.</p>
+
+<h2>전력 질주로 가면 <span class="tag">다른 연구의 계산값</span></h2>
+<p style="font-size:14px">위 자료는 시속 16 km까지다. 전력 질주(평균 시속 28 km)는 12명을 잰 Chumanov 2011의 값을 빌렸다. 최고 속도의 80%에서 100%로 올리는 동안 대퇴이두근 장두에서 일어난 일이다.</p>
+<div class="g2" id="ch2"></div>
+<ul style="font-size:14px">
+ <li><b>길이는 거의 그대로다.</b> 최대 길이는 선 자세의 1.12배에서 1.13배로, 속도에 따른 차이가 없었다.</li>
+ <li><b>힘은 27% 커진다.</b> 발이 닿기 전 최대 힘이 체중 1 kg당 10.4에서 13.2 N이 된다. 70 kg인 사람이면 약 74 kg에서 94 kg의 무게를 한 근육이 버티는 셈이다.</li>
+ <li><b>길어지며 버티는 일은 48% 커진다.</b> 힘보다 더 가파르다.</li>
+ <li><b>발이 닿은 동안의 힘은 커지지 않는다.</b> 이 구간에서 햄스트링은 짧아지면서 일한다.</li>
+</ul>
+<div class="note"><b>길이만으로는 설명되지 않는다</b> · 걸을 때도 햄스트링은 발이 닿기 직전에 가장 길어진다. 이 아카이브의 걷기 한 명은 선 자세의 1.07배로, 달리기 한 명(시속 14 km)과 같다. 걷기에서 다치지 않는 것은 길이가 짧아서가 아니라 <b>힘과 늘어나는 속도가 작기 때문</b>으로 볼 수 있다.</div>
+
+<h2>정말 이 순간에 다치나</h2>
+<ul style="font-size:14px">
+ <li><b>측정 중에 다친 사람의 기록</b>: 경사 15%를 시속 19 km로 뛰던 스키 선수가 오른쪽 대퇴이두근 장두를 다쳤다. 거슬러 계산하니 손상이 시작됐을 수 있는 시간은 발이 닿기 전의 약 0.13초였고, 근육 길이는 선 자세보다 12% 길었다(Heiderscheit 2005). 전력 질주 중 다친 다른 한 사람도 발이 닿기 직전의 부담이 가장 컸다(Schache 2010).</li>
+ <li><b>반대 의견</b>: 엘리트 단거리 선수 8명(시속 35 km)에서는 발이 닿은 <b>직후</b>에도 엉덩이를 펴고 무릎을 굽히는 힘이 크게 필요했다. 이 연구는 두 구간 모두 위험하다고 본다(Sun 2015).</li>
+ <li><b>정리</b>: 다수의 근거는 발이 닿기 직전을 가리키지만 직접 증거는 적다(Kenneally-Dabrowski 2019).</li>
+ <li><b>질주만의 문제도 아니다</b>: 독일 프로 축구 경기의 햄스트링 부상 52건 가운데 달리다 다친 것은 25건(48%)이고, 27건(52%)은 멈추기, 뻗기, 차기처럼 늘어나면서 다쳤다. 다친 근육은 79%가 대퇴이두근이었다(Gronwald 2022).</li>
+</ul>
+
+<h2>부담을 키운다고 알려진 것들</h2>
+<div class="tablewrap"><table class="vs">
+<tr><th>요인</th><th>왜 그렇게 보나</th><th>근거의 정도</th></tr>
+<tr><td><b>더 빠른 달리기</b></td><td>다리를 멈추는 힘과 일이 커진다.</td><td>위의 두 자료에서 같은 방향으로 확인된다.</td></tr>
+<tr><td><b>골반이 앞으로 기울기</b></td><td>햄스트링이 시작하는 뼈가 뒤·위로 가서 근육이 더 길어진다. 대퇴이두근의 당겨진 정도가 31.5% 커졌다는 측정이 있다.</td><td>엇갈린다. 미리 재 두고 추적한 연구 두 편 가운데 하나만 관련이 있었고, 다친 사람 수가 아주 적다(그 연구는 4명).</td></tr>
+<tr><td><b>몸통이 옆으로 기울기</b></td><td>골반을 잡아 주는 힘이 줄어든다.</td><td>추적 연구 두 편에서 나중에 다친 사람이 더 기울었다. 둘 다 규모가 작다.</td></tr>
+<tr><td><b>반대쪽 장요근의 당김</b></td><td>뒤에 있는 다리의 장요근이 골반을 앞으로 돌려 앞다리의 햄스트링을 25 mm 넘게 늘린다.</td><td>모델 계산이다. 사람의 부상으로 확인되지 않았다.</td></tr>
+<tr><td><b>발을 너무 멀리 딛기</b></td><td>엉덩이가 더 굽고 땅을 디딜 때 제동이 커진다.</td><td>그럴듯하지만 자료가 부족하다.</td></tr>
+</table></div>
+<p class="muted" style="font-size:12.5px">아래 네 줄은 Bramah 2024가 정리한 내용을 옮긴 것이다. 이 논문의 결론은 한 가지 자세만으로 부상을 설명할 수 없다는 것이다.</p>
+
+<h2>환자에게 설명할 때</h2>
+<ul style="font-size:14px">
+ <li><b>언제 당기는지 물을 때</b>: "앞으로 뻗은 다리를 땅에 딛기 바로 전, 정강이를 멈춰 세우는 순간"이라고 짚어 줄 수 있다.</li>
+ <li><b>천천히 뛰어도 괜찮은데 빨리 뛰면 불안할 때</b>: 시속 9 km와 16 km는 받아내는 에너지가 2.3배 다르다. 조깅이 편하다는 것이 질주할 준비가 됐다는 뜻은 아니다.</li>
+ <li><b>복귀 속도를 올릴 때</b>: 최고 속도의 80%에서 100% 사이에서도 버티는 일이 48% 커진다. 마지막 20%를 작은 단계로 나누는 이유가 된다.</li>
+ <li><b>스트레칭만 하려는 사람</b>: 속도가 오를 때 크게 변하는 것은 길이가 아니라 길어진 채 버티는 힘이다. 힘을 기르는 연습이 함께 필요하다고 설명할 수 있다.</li>
+</ul>
+<p class="muted" style="font-size:12.5px">위 네 줄은 이 카드의 숫자에서 끌어낸 설명이며, 치료 효과를 검증한 권고가 아니다.</p>
+<div class="note"><b>노르딕 햄스트링 운동은 효과가 있나</b> · 의견이 갈린다. 8,459명을 모은 분석은 부상이 약 절반(위험비 0.49, 95% 신뢰구간 0.32~0.74)이 된다고 했다(van Dyk 2019). 무작위 연구만 골라 다시 계산한 분석은 0.59(0.27~1.29)로, 효과가 있다고도 없다고도 말할 수 없다고 했다(Impellizzeri 2021).</div>
+
+<h2>읽기 전에 알아 둘 점</h2>
+<ul style="font-size:14px">
+ <li><b>부상을 예측하지 않는다</b>: 부담이 커지는 구간과 크기만 보여 준다. 누가 언제 다칠지는 이 숫자로 알 수 없다.</li>
+ <li><b>시속 16 km는 전력 질주가 아니다</b>: 그 위의 속도는 다른 연구의 값이다. 사람과 계산법이 달라 두 자료의 숫자를 이어서 읽으면 안 된다.</li>
+ <li><b>달리기에 익숙한 어른 28명이고 남성이 27명이다</b>: 22~51세, 평균 35세, 70 kg. 트레드밀에서 뛰었다.</li>
+ <li><b>근육 길이는 어림값이다</b>: 표준 크기의 모델 하나에 각자의 엉덩이·무릎 굽힘만 넣었다. 힘줄까지 포함한 길이이고, 근육 섬유의 길이가 아니다.</li>
+ <li><b>이 자료에는 근전도가 없다</b>: 근육이 얼마나 켜졌는지는 달리기 카드(다른 한 사람, 시속 14 km)에서 볼 수 있다. 3D 보기도 그 사람의 움직임이다.</li>
+</ul>
+<details><summary style="cursor:pointer;color:var(--accent)">계산 방법</summary>
+<ul style="font-size:13px">
+ <li>자료: Fukuchi 2017의 공개 파일 가운데 논문에 실린 28명(RBDS001~028). 세 속도(2.5, 3.5, 4.5 m/s)의 관절각, 모멘트, 일률은 저자들이 계산해 공개한 곡선을 쓰고 양쪽 다리를 평균했다.</li>
+ <li>나중에 추가된 참가자 가운데 029, 030, 032는 세 속도 자리에 같은 힘 기록이 올라가 있어 뺐다. 나머지는 느린 속도와 빠른 속도의 짝이 없다.</li>
+ <li>한 주기의 시간: 발판의 수직 힘이 되풀이되는 간격으로 구했다. 평균 0.74, 0.70, 0.66초.</li>
+ <li>근육 길이: Rajagopal 2016 모델의 근육 경로. 선 자세(모든 관절 0°)의 길이로 나눴다. 엉덩이의 옆·돌림 움직임은 넣지 않았다.</li>
+ <li>받아낸 에너지: 무릎 일률이 음수인 부분을 주기의 60~100%에서 더했다. 최대가 나타난 때의 중앙값은 세 속도 모두 91%, 가장 긴 때는 96, 96, 95%다.</li>
+</ul></details>
+
+<h2>출처</h2>
+<ol class="ref">
+ <li>Fukuchi RK, Fukuchi CA, Duarte M. A public dataset of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics. PeerJ 2017;5:e3298. <a href="https://doi.org/10.7717/peerj.3298">10.7717/peerj.3298</a> · 자료 <a href="https://doi.org/10.6084/m9.figshare.4543435">10.6084/m9.figshare.4543435</a> · CC BY 4.0</li>
+ <li>Chumanov ES, Heiderscheit BC, Thelen DG. Hamstring musculotendon dynamics during stance and swing phases of high-speed running. Med Sci Sports Exerc 2011;43:525–532. <a href="https://doi.org/10.1249/MSS.0b013e3181f23fe8">10.1249/MSS.0b013e3181f23fe8</a></li>
+ <li>Bramah C, et al. Exploring the role of sprint biomechanics in hamstring strain injuries. Sports Med 2024. <a href="https://doi.org/10.1007/s40279-023-01925-x">10.1007/s40279-023-01925-x</a></li>
+ <li>Sun Y, et al. How joint torques affect hamstring injury risk in sprinting swing–stance transition. Med Sci Sports Exerc 2015. <a href="https://doi.org/10.1249/MSS.0000000000000404">10.1249/MSS.0000000000000404</a></li>
+ <li>Heiderscheit BC, et al. Identifying the time of occurrence of a hamstring strain injury during treadmill running: a case study. Clin Biomech 2005. <a href="https://doi.org/10.1016/j.clinbiomech.2005.07.005">10.1016/j.clinbiomech.2005.07.005</a></li>
+ <li>Schache AG, Kim HJ, Morgan DL, Pandy MG. Hamstring muscle forces prior to and immediately following an acute sprinting-related muscle strain injury. Gait Posture 2010;32:136–140. <a href="https://doi.org/10.1016/j.gaitpost.2010.03.006">10.1016/j.gaitpost.2010.03.006</a></li>
+ <li>Kenneally-Dabrowski CJB, et al. Late swing or early stance? Scand J Med Sci Sports 2019. <a href="https://doi.org/10.1111/sms.13437">10.1111/sms.13437</a></li>
+ <li>Gronwald T, et al. Hamstring injury patterns in professional male football (soccer): a systematic video analysis of 52 cases. Br J Sports Med 2022;56:165–171. <a href="https://doi.org/10.1136/bjsports-2021-104769">10.1136/bjsports-2021-104769</a></li>
+ <li>van Dyk N, Behan FP, Whiteley R. Br J Sports Med 2019;53:1362–1370. <a href="https://doi.org/10.1136/bjsports-2018-100045">10.1136/bjsports-2018-100045</a></li>
+ <li>Impellizzeri FM, McCall A, van Smeden M. Why methods matter in a meta-analysis. J Clin Epidemiol 2021;140:111–124. <a href="https://doi.org/10.1016/j.jclinepi.2021.09.007">10.1016/j.jclinepi.2021.09.007</a></li>
+ <li>Rajagopal A, et al. IEEE Trans Biomed Eng 2016;63:2068–2079. <a href="https://doi.org/10.1109/TBME.2016.2586891">10.1109/TBME.2016.2586891</a> — 근육 경로</li>
+</ol>
+<p class="muted" style="font-size:12.5px">5~10번은 초록만 확인했다.</p>
+<footer>교육용 자료다. 부상 진단이나 복귀 시점을 정하는 데 쓰지 말 것.</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const D={"hip_flexion":[[32.841,32.466,32.136,31.863,31.662,31.546,31.511,31.539,31.59,31.613,31.559,31.381,31.056,30.574,29.936,29.15,28.225,27.169,25.993,24.704,23.312,21.827,20.259,18.624,16.938,15.22,13.488,11.763,10.061,8.401,6.801,5.277,3.845,2.522,1.32,0.252,-0.677,-1.463,-2.106,-2.608,-2.969,-3.193,-3.279,-3.231,-3.051,-2.748,-2.332,-1.821,-1.233,-0.587,0.099,0.815,1.557,2.33,3.143,4.014,4.96,5.997,7.145,8.423,9.853,11.452,13.225,15.161,17.23,19.387,21.585,23.779,25.932,28.016,30.013,31.907,33.684,35.334,36.845,38.21,39.421,40.473,41.362,42.084,42.635,43.012,43.216,43.248,43.112,42.815,42.37,41.792,41.104,40.331,39.503,38.647,37.793,36.965,36.185,35.466,34.818,34.239,33.723,33.261,32.845],[37.486,36.86,36.326,35.889,35.558,35.342,35.242,35.235,35.272,35.272,35.149,34.826,34.26,33.442,32.388,31.124,29.677,28.073,26.33,24.463,22.486,20.41,18.253,16.031,13.766,11.483,9.208,6.973,4.806,2.742,0.81,-0.962,-2.55,-3.935,-5.101,-6.045,-6.766,-7.276,-7.59,-7.727,-7.707,-7.549,-7.27,-6.886,-6.411,-5.859,-5.246,-4.584,-3.885,-3.157,-2.401,-1.609,-0.764,0.156,1.183,2.347,3.679,5.199,6.923,8.854,10.991,13.33,15.855,18.541,21.346,24.221,27.109,29.955,32.711,35.336,37.797,40.072,42.145,44.008,45.662,47.11,48.357,49.413,50.287,50.985,51.516,51.883,52.088,52.13,52.006,51.711,51.244,50.608,49.813,48.877,47.825,46.69,45.505,44.305,43.121,41.982,40.909,39.916,39.012,38.2,37.482],[41.524,40.632,39.87,39.235,38.73,38.361,38.129,38.016,37.97,37.899,37.691,37.24,36.479,35.388,33.985,32.312,30.415,28.333,26.097,23.727,21.242,18.659,16.0,13.288,10.55,7.816,5.119,2.496,-0.009,-2.352,-4.485,-6.365,-7.959,-9.246,-10.218,-10.884,-11.266,-11.401,-11.328,-11.092,-10.732,-10.283,-9.773,-9.223,-8.644,-8.044,-7.422,-6.774,-6.094,-5.371,-4.591,-3.736,-2.781,-1.697,-0.448,1.002,2.687,4.632,6.848,9.33,12.058,15.007,18.143,21.427,24.809,28.229,31.622,34.922,38.07,41.024,43.751,46.236,48.471,50.462,52.217,53.753,55.088,56.24,57.225,58.057,58.74,59.275,59.652,59.86,59.879,59.693,59.285,58.65,57.791,56.723,55.474,54.08,52.581,51.022,49.446,47.894,46.402,45.002,43.714,42.556,41.531]],"knee_flexion":[[10.975,12.18,13.837,15.908,18.351,21.109,24.101,27.21,30.297,33.217,35.84,38.072,39.866,41.223,42.175,42.765,43.037,43.023,42.743,42.214,41.444,40.445,39.234,37.835,36.275,34.586,32.8,30.944,29.048,27.141,25.253,23.423,21.689,20.095,18.684,17.497,16.574,15.95,15.654,15.713,16.145,16.966,18.184,19.804,21.817,24.208,26.944,29.985,33.277,36.766,40.395,44.112,47.872,51.64,55.386,59.089,62.728,66.279,69.719,73.019,76.149,79.082,81.799,84.27,86.471,88.372,89.941,91.148,91.975,92.401,92.425,92.046,91.269,90.107,88.573,86.689,84.47,81.933,79.095,75.971,72.571,68.913,65.015,60.898,56.592,52.132,47.563,42.943,38.339,33.826,29.483,25.395,21.645,18.318,15.489,13.224,11.563,10.525,10.101,10.264,10.972],[11.356,12.601,14.348,16.545,19.143,22.084,25.281,28.604,31.892,34.972,37.692,39.942,41.672,42.884,43.622,43.94,43.893,43.522,42.857,41.922,40.739,39.329,37.713,35.917,33.964,31.882,29.7,27.452,25.178,22.926,20.754,18.724,16.908,15.381,14.22,13.495,13.263,13.559,14.396,15.761,17.624,19.94,22.658,25.726,29.094,32.715,36.54,40.526,44.627,48.804,53.023,57.256,61.477,65.67,69.818,73.906,77.912,81.811,85.566,89.142,92.495,95.583,98.37,100.82,102.905,104.595,105.865,106.692,107.061,106.964,106.402,105.385,103.933,102.076,99.845,97.274,94.385,91.21,87.765,84.069,80.141,76.0,71.664,67.153,62.485,57.681,52.768,47.786,42.784,37.83,33.006,28.41,24.15,20.337,17.07,14.426,12.456,11.179,10.591,10.664,11.353],[12.754,13.797,15.361,17.39,19.84,22.661,25.784,29.092,32.425,35.596,38.425,40.776,42.573,43.803,44.5,44.723,44.537,43.996,43.14,41.998,40.593,38.946,37.076,35.004,32.75,30.339,27.804,25.191,22.564,20.01,17.636,15.564,13.918,12.811,12.331,12.528,13.412,14.949,17.076,19.711,22.77,26.171,29.846,33.739,37.802,41.998,46.296,50.667,55.083,59.52,63.958,68.376,72.759,77.093,81.365,85.56,89.663,93.649,97.479,101.112,104.495,107.574,110.296,112.619,114.509,115.94,116.891,117.349,117.311,116.784,115.783,114.332,112.464,110.211,107.609,104.692,101.493,98.039,94.355,90.46,86.374,82.107,77.669,73.062,68.291,63.358,58.281,53.089,47.833,42.587,37.441,32.507,27.903,23.75,20.15,17.184,14.904,13.336,12.476,12.302,12.767]],"ankle_dorsiflexion":[[2.292,1.762,1.256,0.985,1.146,1.826,2.989,4.52,6.287,8.164,10.053,11.882,13.606,15.201,16.661,17.983,19.164,20.195,21.061,21.738,22.199,22.416,22.362,22.02,21.374,20.416,19.144,17.558,15.668,13.492,11.064,8.43,5.648,2.783,-0.096,-2.921,-5.626,-8.148,-10.433,-12.444,-14.163,-15.588,-16.729,-17.599,-18.209,-18.571,-18.7,-18.62,-18.371,-18.002,-17.559,-17.083,-16.599,-16.117,-15.634,-15.137,-14.608,-14.026,-13.37,-12.621,-11.773,-10.83,-9.814,-8.752,-7.677,-6.618,-5.597,-4.631,-3.728,-2.89,-2.118,-1.411,-0.765,-0.18,0.343,0.8,1.183,1.491,1.733,1.924,2.08,2.218,2.347,2.471,2.592,2.712,2.834,2.956,3.07,3.166,3.232,3.263,3.264,3.247,3.224,3.203,3.176,3.115,2.975,2.709,2.291],[1.818,1.148,0.42,-0.158,-0.34,0.046,1.027,2.514,4.362,6.427,8.58,10.717,12.762,14.67,16.417,17.991,19.376,20.547,21.47,22.102,22.399,22.319,21.825,20.889,19.491,17.626,15.303,12.549,9.41,5.955,2.27,-1.54,-5.357,-9.05,-12.488,-15.546,-18.123,-20.154,-21.615,-22.525,-22.942,-22.953,-22.663,-22.184,-21.621,-21.06,-20.563,-20.166,-19.883,-19.703,-19.598,-19.524,-19.432,-19.269,-18.992,-18.57,-17.991,-17.257,-16.387,-15.407,-14.35,-13.247,-12.131,-11.03,-9.968,-8.963,-8.026,-7.161,-6.369,-5.645,-4.983,-4.372,-3.803,-3.269,-2.773,-2.327,-1.941,-1.62,-1.354,-1.122,-0.896,-0.652,-0.371,-0.041,0.34,0.761,1.203,1.635,2.027,2.352,2.596,2.764,2.87,2.932,2.965,2.97,2.937,2.843,2.651,2.318,1.811],[1.242,0.453,-0.421,-1.202,-1.642,-1.519,-0.738,0.654,2.526,4.719,7.082,9.487,11.828,14.034,16.059,17.874,19.449,20.744,21.709,22.284,22.409,22.03,21.1,19.589,17.481,14.783,11.528,7.779,3.635,-0.765,-5.252,-9.633,-13.713,-17.311,-20.289,-22.566,-24.127,-25.023,-25.358,-25.269,-24.906,-24.41,-23.896,-23.449,-23.118,-22.923,-22.853,-22.876,-22.946,-23.006,-23.003,-22.889,-22.628,-22.2,-21.6,-20.838,-19.938,-18.93,-17.847,-16.72,-15.575,-14.437,-13.324,-12.249,-11.223,-10.254,-9.346,-8.502,-7.721,-7.001,-6.335,-5.718,-5.145,-4.61,-4.115,-3.662,-3.256,-2.893,-2.56,-2.233,-1.886,-1.493,-1.037,-0.511,0.074,0.695,1.311,1.879,2.36,2.73,2.986,3.142,3.216,3.227,3.182,3.08,2.915,2.675,2.336,1.867,1.238]],"knee_flexion_moment":[[0.471,0.404,0.31,0.171,-0.03,-0.293,-0.606,-0.948,-1.296,-1.632,-1.943,-2.217,-2.444,-2.617,-2.732,-2.788,-2.787,-2.729,-2.62,-2.464,-2.269,-2.045,-1.799,-1.543,-1.286,-1.038,-0.805,-0.596,-0.415,-0.264,-0.144,-0.053,0.01,0.048,0.069,0.076,0.072,0.062,0.046,0.023,0.001,-0.02,-0.039,-0.054,-0.066,-0.076,-0.086,-0.096,-0.106,-0.116,-0.124,-0.13,-0.134,-0.134,-0.131,-0.126,-0.118,-0.11,-0.103,-0.096,-0.089,-0.083,-0.076,-0.068,-0.06,-0.052,-0.043,-0.034,-0.025,-0.016,-0.008,-0.001,0.006,0.011,0.015,0.018,0.02,0.022,0.024,0.028,0.036,0.047,0.064,0.087,0.115,0.15,0.19,0.237,0.288,0.341,0.393,0.441,0.482,0.515,0.542,0.562,0.573,0.574,0.564,0.547,0.471],[0.599,0.502,0.369,0.182,-0.073,-0.399,-0.785,-1.206,-1.633,-2.038,-2.398,-2.698,-2.926,-3.072,-3.135,-3.118,-3.024,-2.864,-2.647,-2.386,-2.093,-1.782,-1.466,-1.159,-0.873,-0.617,-0.398,-0.22,-0.084,0.012,0.073,0.107,0.119,0.11,0.09,0.06,0.031,0.014,0.001,-0.014,-0.031,-0.053,-0.078,-0.104,-0.13,-0.153,-0.174,-0.19,-0.202,-0.211,-0.216,-0.219,-0.22,-0.218,-0.214,-0.206,-0.195,-0.183,-0.17,-0.158,-0.147,-0.136,-0.124,-0.112,-0.1,-0.087,-0.074,-0.06,-0.046,-0.033,-0.02,-0.01,-0.001,0.005,0.01,0.014,0.016,0.02,0.025,0.035,0.048,0.068,0.095,0.129,0.171,0.222,0.281,0.347,0.417,0.486,0.549,0.603,0.646,0.679,0.703,0.719,0.726,0.721,0.703,0.676,0.599],[0.746,0.622,0.456,0.234,-0.057,-0.417,-0.835,-1.292,-1.76,-2.207,-2.604,-2.929,-3.165,-3.304,-3.342,-3.284,-3.138,-2.916,-2.634,-2.307,-1.953,-1.589,-1.235,-0.905,-0.612,-0.366,-0.17,-0.025,0.072,0.127,0.148,0.144,0.123,0.082,0.051,0.034,0.015,-0.003,-0.025,-0.052,-0.084,-0.118,-0.153,-0.186,-0.216,-0.244,-0.267,-0.287,-0.303,-0.315,-0.323,-0.327,-0.327,-0.323,-0.315,-0.303,-0.287,-0.269,-0.25,-0.232,-0.214,-0.198,-0.181,-0.163,-0.144,-0.125,-0.104,-0.084,-0.065,-0.047,-0.031,-0.018,-0.008,-0.0,0.006,0.012,0.018,0.026,0.038,0.054,0.078,0.109,0.15,0.201,0.263,0.334,0.414,0.498,0.581,0.659,0.726,0.779,0.819,0.847,0.865,0.875,0.876,0.864,0.843,0.808,0.746]],"hip_extension_moment":[[0.895,0.902,0.919,0.918,0.873,0.789,0.704,0.649,0.634,0.641,0.647,0.636,0.603,0.548,0.476,0.396,0.316,0.241,0.177,0.125,0.085,0.054,0.029,0.009,-0.008,-0.021,-0.032,-0.042,-0.054,-0.068,-0.087,-0.111,-0.141,-0.18,-0.22,-0.261,-0.309,-0.357,-0.412,-0.477,-0.539,-0.594,-0.638,-0.67,-0.69,-0.703,-0.714,-0.724,-0.732,-0.736,-0.732,-0.717,-0.691,-0.656,-0.615,-0.575,-0.542,-0.519,-0.507,-0.501,-0.49,-0.469,-0.431,-0.379,-0.317,-0.253,-0.194,-0.144,-0.105,-0.075,-0.05,-0.028,-0.005,0.02,0.046,0.071,0.093,0.112,0.129,0.148,0.172,0.204,0.245,0.29,0.335,0.376,0.414,0.45,0.492,0.544,0.609,0.684,0.763,0.841,0.909,0.962,0.995,1.006,0.993,0.964,0.895],[1.142,1.146,1.164,1.168,1.134,1.065,0.99,0.945,0.941,0.955,0.957,0.927,0.859,0.76,0.644,0.525,0.413,0.315,0.233,0.171,0.127,0.096,0.073,0.052,0.029,0.001,-0.032,-0.07,-0.114,-0.162,-0.212,-0.26,-0.314,-0.38,-0.456,-0.543,-0.621,-0.673,-0.711,-0.743,-0.775,-0.817,-0.871,-0.933,-0.996,-1.051,-1.088,-1.105,-1.098,-1.071,-1.028,-0.973,-0.914,-0.852,-0.793,-0.739,-0.698,-0.67,-0.655,-0.645,-0.627,-0.59,-0.528,-0.443,-0.345,-0.248,-0.162,-0.093,-0.042,-0.005,0.023,0.047,0.073,0.102,0.135,0.167,0.199,0.229,0.259,0.293,0.333,0.379,0.428,0.475,0.519,0.564,0.618,0.687,0.775,0.872,0.965,1.045,1.107,1.155,1.195,1.226,1.244,1.244,1.227,1.191,1.142],[1.436,1.44,1.457,1.463,1.436,1.376,1.311,1.271,1.267,1.279,1.274,1.224,1.123,0.979,0.813,0.65,0.506,0.388,0.295,0.225,0.172,0.13,0.092,0.051,0.005,-0.047,-0.105,-0.168,-0.239,-0.32,-0.414,-0.514,-0.621,-0.744,-0.837,-0.886,-0.923,-0.946,-0.973,-1.017,-1.081,-1.161,-1.247,-1.328,-1.392,-1.432,-1.446,-1.435,-1.404,-1.357,-1.298,-1.23,-1.159,-1.085,-1.015,-0.952,-0.901,-0.864,-0.84,-0.819,-0.786,-0.727,-0.638,-0.52,-0.387,-0.254,-0.136,-0.042,0.026,0.07,0.098,0.119,0.142,0.17,0.206,0.251,0.302,0.357,0.416,0.477,0.538,0.598,0.654,0.709,0.77,0.847,0.947,1.067,1.194,1.307,1.389,1.433,1.446,1.448,1.452,1.462,1.474,1.479,1.471,1.441,1.436]],"knee_absorbed_power":[[-1.059,-1.338,-1.285,-0.742,0.461,2.369,4.77,7.219,9.216,10.371,10.52,9.751,8.349,6.648,4.89,3.181,1.532,-0.07,-1.608,-3.022,-4.212,-5.076,-5.539,-5.581,-5.244,-4.618,-3.82,-2.963,-2.141,-1.419,-0.837,-0.408,-0.124,0.029,0.102,0.114,0.084,0.04,-0.006,-0.028,-0.012,0.04,0.123,0.225,0.336,0.456,0.583,0.713,0.84,0.956,1.053,1.123,1.162,1.168,1.141,1.084,1.007,0.919,0.826,0.732,0.639,0.547,0.455,0.362,0.27,0.183,0.105,0.039,-0.009,-0.038,-0.047,-0.039,-0.02,0.007,0.037,0.07,0.1,0.13,0.165,0.219,0.305,0.434,0.619,0.869,1.189,1.58,2.039,2.549,3.075,3.557,3.925,4.114,4.082,3.817,3.34,2.688,1.914,1.083,0.27,-0.466,-1.03],[-1.387,-1.808,-1.726,-0.937,0.774,3.457,6.811,10.182,12.801,14.074,13.783,12.128,9.616,6.806,4.09,1.627,-0.571,-2.515,-4.162,-5.419,-6.194,-6.442,-6.187,-5.519,-4.574,-3.5,-2.434,-1.484,-0.716,-0.164,0.188,0.369,0.408,0.346,0.229,0.092,-0.0,-0.018,0.015,0.09,0.212,0.386,0.609,0.872,1.154,1.433,1.686,1.895,2.053,2.162,2.229,2.263,2.268,2.241,2.176,2.07,1.925,1.753,1.564,1.366,1.165,0.967,0.775,0.596,0.433,0.289,0.165,0.063,-0.01,-0.053,-0.065,-0.055,-0.031,0.001,0.036,0.073,0.113,0.164,0.239,0.353,0.523,0.764,1.092,1.522,2.068,2.738,3.529,4.408,5.295,6.073,6.612,6.814,6.638,6.103,5.266,4.201,2.995,1.742,0.536,-0.531,-1.403],[-1.39,-2.033,-2.029,-1.166,0.784,3.883,7.82,11.883,15.152,16.829,16.534,14.43,11.109,7.322,3.685,0.531,-2.056,-4.107,-5.638,-6.62,-7.013,-6.826,-6.138,-5.089,-3.843,-2.559,-1.377,-0.403,0.297,0.697,0.818,0.751,0.541,0.273,0.09,0.013,0.009,0.094,0.259,0.501,0.813,1.178,1.575,1.983,2.38,2.746,3.066,3.332,3.538,3.682,3.765,3.794,3.772,3.692,3.551,3.352,3.102,2.813,2.498,2.17,1.84,1.515,1.201,0.905,0.636,0.404,0.214,0.072,-0.023,-0.073,-0.086,-0.073,-0.045,-0.01,0.032,0.084,0.153,0.25,0.392,0.6,0.895,1.305,1.853,2.56,3.445,4.515,5.75,7.07,8.334,9.365,9.999,10.137,9.759,8.919,7.7,6.207,4.556,2.87,1.262,-0.17,-1.417]],"bf_length":[[1.057,1.0547,1.0518,1.0485,1.0449,1.041,1.0369,1.0327,1.0285,1.0245,1.0207,1.0171,1.0137,1.0107,1.0078,1.0051,1.0026,1.0002,0.9979,0.9957,0.9937,0.9918,0.99,0.9884,0.987,0.9857,0.9845,0.9835,0.9826,0.9819,0.9812,0.9807,0.9803,0.9799,0.9795,0.9791,0.9787,0.9781,0.9773,0.9764,0.9752,0.9738,0.9721,0.9701,0.9677,0.965,0.9621,0.9588,0.9552,0.9514,0.9474,0.9433,0.9392,0.935,0.9309,0.9271,0.9235,0.9202,0.9175,0.9152,0.9137,0.9129,0.9129,0.9137,0.9153,0.9176,0.9205,0.924,0.9279,0.9321,0.9367,0.9416,0.9467,0.9519,0.9574,0.963,0.9688,0.9746,0.9806,0.9866,0.9928,0.9989,1.0051,1.0113,1.0173,1.0233,1.029,1.0344,1.0394,1.044,1.0481,1.0517,1.0548,1.0573,1.0591,1.0602,1.0608,1.0607,1.0601,1.0588,1.0571],[1.0675,1.0645,1.061,1.0571,1.053,1.0486,1.044,1.0394,1.035,1.0306,1.0265,1.0225,1.0186,1.0149,1.0114,1.008,1.0047,1.0015,0.9985,0.9956,0.9929,0.9903,0.9878,0.9856,0.9835,0.9817,0.9801,0.9787,0.9776,0.9767,0.976,0.9755,0.9751,0.9747,0.9742,0.9736,0.9727,0.9715,0.9699,0.968,0.9656,0.9628,0.9597,0.9562,0.9523,0.9482,0.9438,0.9392,0.9344,0.9295,0.9245,0.9196,0.9147,0.9102,0.9059,0.9021,0.8989,0.8965,0.8948,0.8941,0.8943,0.8956,0.8979,0.9011,0.9053,0.9101,0.9155,0.9213,0.9273,0.9335,0.9397,0.9459,0.9522,0.9585,0.9647,0.9709,0.9771,0.9834,0.9898,0.9962,1.0028,1.0094,1.0161,1.0227,1.0293,1.0357,1.0419,1.0478,1.0533,1.0583,1.0627,1.0664,1.0695,1.0718,1.0733,1.074,1.0739,1.0732,1.0719,1.0699,1.0675],[1.0751,1.0718,1.068,1.0639,1.0595,1.0549,1.0501,1.0453,1.0406,1.0359,1.0314,1.0269,1.0225,1.0182,1.0139,1.0096,1.0055,1.0015,0.9976,0.9938,0.9903,0.987,0.9839,0.9811,0.9786,0.9765,0.9747,0.9733,0.9722,0.9715,0.971,0.9706,0.9701,0.9695,0.9687,0.9675,0.9658,0.9636,0.961,0.9579,0.9543,0.9504,0.9462,0.9416,0.9367,0.9316,0.9263,0.9209,0.9154,0.9099,0.9046,0.8995,0.8947,0.8904,0.8866,0.8836,0.8814,0.8802,0.88,0.8811,0.8834,0.8868,0.8914,0.8971,0.9034,0.9103,0.9176,0.925,0.9323,0.9395,0.9464,0.9531,0.9595,0.9658,0.972,0.9782,0.9845,0.9908,0.9973,1.0039,1.0107,1.0176,1.0245,1.0315,1.0385,1.0453,1.0519,1.0582,1.064,1.0693,1.0739,1.0777,1.0807,1.0828,1.0839,1.0842,1.0836,1.0823,1.0805,1.078,1.0751]],"bf_rate":[[-0.31,-0.349,-0.416,-0.468,-0.509,-0.539,-0.555,-0.559,-0.55,-0.53,-0.502,-0.468,-0.433,-0.401,-0.373,-0.351,-0.332,-0.316,-0.299,-0.282,-0.264,-0.245,-0.225,-0.206,-0.186,-0.167,-0.148,-0.128,-0.109,-0.092,-0.076,-0.064,-0.055,-0.051,-0.052,-0.058,-0.071,-0.089,-0.113,-0.142,-0.175,-0.212,-0.252,-0.294,-0.336,-0.379,-0.42,-0.459,-0.493,-0.521,-0.542,-0.555,-0.558,-0.55,-0.532,-0.502,-0.46,-0.405,-0.337,-0.255,-0.16,-0.056,0.052,0.16,0.26,0.35,0.427,0.493,0.548,0.595,0.634,0.668,0.697,0.722,0.744,0.763,0.78,0.795,0.809,0.82,0.828,0.832,0.83,0.822,0.806,0.781,0.746,0.702,0.648,0.587,0.52,0.448,0.371,0.287,0.199,0.116,0.035,-0.046,-0.125,-0.202,-0.24],[-0.422,-0.459,-0.523,-0.573,-0.612,-0.639,-0.651,-0.647,-0.632,-0.609,-0.585,-0.56,-0.537,-0.516,-0.496,-0.478,-0.46,-0.442,-0.422,-0.402,-0.381,-0.359,-0.335,-0.309,-0.28,-0.248,-0.214,-0.179,-0.144,-0.112,-0.086,-0.068,-0.059,-0.062,-0.078,-0.107,-0.146,-0.195,-0.249,-0.306,-0.364,-0.419,-0.471,-0.52,-0.565,-0.605,-0.64,-0.669,-0.69,-0.702,-0.704,-0.693,-0.669,-0.629,-0.571,-0.497,-0.405,-0.296,-0.174,-0.041,0.1,0.248,0.391,0.521,0.635,0.725,0.793,0.841,0.87,0.882,0.884,0.889,0.892,0.89,0.888,0.889,0.894,0.902,0.914,0.927,0.938,0.947,0.949,0.944,0.928,0.901,0.862,0.81,0.746,0.67,0.583,0.488,0.385,0.274,0.158,0.049,-0.05,-0.144,-0.232,-0.312,-0.35],[-0.505,-0.542,-0.604,-0.652,-0.69,-0.718,-0.733,-0.732,-0.721,-0.704,-0.689,-0.678,-0.67,-0.662,-0.653,-0.64,-0.623,-0.603,-0.58,-0.554,-0.524,-0.49,-0.451,-0.406,-0.356,-0.302,-0.245,-0.19,-0.139,-0.099,-0.073,-0.066,-0.08,-0.11,-0.155,-0.218,-0.289,-0.362,-0.433,-0.5,-0.563,-0.62,-0.672,-0.718,-0.758,-0.791,-0.816,-0.83,-0.832,-0.821,-0.796,-0.754,-0.696,-0.618,-0.52,-0.402,-0.264,-0.108,0.063,0.248,0.433,0.607,0.769,0.906,1.005,1.073,1.113,1.124,1.107,1.076,1.039,1.0,0.973,0.958,0.95,0.954,0.967,0.984,1.002,1.021,1.04,1.056,1.064,1.064,1.052,1.027,0.985,0.927,0.85,0.756,0.646,0.523,0.391,0.251,0.109,-0.021,-0.134,-0.236,-0.326,-0.405,-0.442]]},CH={"speed": [80, 85, 90, 95, 100], "swing": [10.4, 11.1, 12.0, 12.5, 13.2], "stance": [11.8, 11.9, 11.4, 11.5, 11.6], "work": [0.31, 0.33, 0.36, 0.41, 0.46]},tip=document.getElementById('tip'),$=i=>document.getElementById(i);
+const at=(a,p)=>{const i=Math.min(99,Math.floor(p)),t=p-i;return a[i]+(a[i+1]-a[i])*t};
+// braking = the knee is still straightening while the net knee moment already pulls it into flexion
+const brake=(v,p)=>p>=60&&at(D.knee_flexion_moment[v],p)>0?Math.max(0,at(D.knee_absorbed_power[v],p)):0;
+function fig(v,p){const r=Math.PI/180,h=at(D.hip_flexion[v],p)*r,k=at(D.knee_flexion[v],p)*r,a=at(D.ankle_dorsiflexion[v],p)*r;
+ const T=98,S=96,H=[118,72],P=(o,l,q)=>[o[0]+l*Math.sin(q),o[1]+l*Math.cos(q)],K=P(H,T,h),sh=h-k,A=P(K,S,sh),f=sh+a+Math.PI/2,toe=P(A,38,f),heel=P(A,-10,f);
+ const I=[H[0]-17,H[1]+13],back=q=>[-Math.cos(q),Math.sin(q)],b=back(sh),bt=back(h),F=P(K,13,sh),J=[F[0]+b[0]*10,F[1]+b[1]*10],w=brake(v,p),mid=P(H,T*.55,h),M=[mid[0]+bt[0]*20,mid[1]+bt[1]*20];
+ const ln=(a,b,w,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,c='var(--text-2)';
+ return `<g opacity=".55">${ln([H[0]+4,8],[H[0],H[1]-10],16,'var(--grid)')}</g><path d="M${H[0]-20} ${H[1]+12} L${H[0]-15} ${H[1]-22} L${H[0]+13} ${H[1]-20} L${H[0]+7} ${H[1]+6} Z" fill="var(--grid)" stroke="${c}" stroke-linejoin="round"/>${ln(H,K,9,c)}${ln(K,A,8,c)}${ln(heel,toe,7,c)}<circle cx="${H[0]}" cy="${H[1]}" r="6" fill="var(--surface)" stroke="${c}" stroke-width="2"/><circle cx="${K[0]}" cy="${K[1]}" r="6" fill="var(--surface)" stroke="${c}" stroke-width="2"/>
+ <path d="M${I} Q${M} ${J}" fill="none" stroke="${w>.15?'var(--s2)':'var(--v2)'}" stroke-width="${(5+w*.95).toFixed(1)}" stroke-linecap="round"/><text x="292" y="292" font-size="11" text-anchor="end" fill="var(--text-2)">달리는 방향 →</text>`}
+function rd(v,p){const l=(at(D.bf_length[v],p)-1)*100,s=at(D.bf_rate[v],p),w=brake(v,p),row=(n,q,mx,t,c)=>`<span>${n}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,q/mx*100))}%;background:${c}"></i></span><b>${t}</b>`;
+ return row('길이(선 자세보다)',l,9,(l>=0?'+':'−')+Math.abs(l).toFixed(1)+'%','var(--v2)')+row('늘어나는 속도',s,1.2,s>0.02?s.toFixed(2)+' /초':'짧아짐','var(--v2)')+row('버티는 일률(무릎)',w,10.5,w.toFixed(1)+' W/kg','var(--s2)')}
+const sl=$('sl');function show(){const p=+sl.value;for(const v of [0,2]){$('fig'+v).innerHTML=fig(v,p);$('rd'+v).innerHTML=rd(v,p)}
+ $('pv').textContent=p.toFixed(0)+'% · '+(p<33?'발이 땅에 있음':p<40?'발 떼기 무렵':p<60?'다리 접기':p<85?'앞으로 뻗기':p<98?'정강이 멈추기':'발 닿기')}
+let T=0,pt=0;const stop=()=>{cancelAnimationFrame(T);T=0;$('pl').textContent='재생'};
+$('pl').onclick=()=>{if(T)return stop();$('pl').textContent='정지';pt=0;const f=t=>{if(pt)sl.value=(+sl.value+(t-pt)/1000*28)%100;pt=t;show();T=requestAnimationFrame(f)};T=requestAnimationFrame(f)};
+sl.oninput=()=>{stop();show()};document.querySelectorAll('.moments .chip').forEach(b=>b.onclick=()=>{stop();sl.value=b.dataset.p;show()});show();
+function chart(host,{title,desc,xs,series,cols,ymin,ymax,step,dec,xt,xf,pts,nolab}){const el=document.createElement('div');el.className='chart';host.appendChild(el);
+ const W=420,H=230,m={l:40,r:pts||nolab?18:58,t:12,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b,x0=xs[0],x1=xs[xs.length-1],x=v=>m.l+(v-x0)/(x1-x0)*iw,y=v=>m.t+(ymax-v)/(ymax-ymin)*ih;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">`;
+ for(let v=ymin;v<=ymax+1e-9;v+=step)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="var(--text-2)">${v.toFixed(dec)}</text>`;
+ xt.forEach(v=>s+=`<text x="${x(v)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--text-2)">${v}%</text>`);
+ series.forEach((q,i)=>{s+=`<path d="${q.v.map((v,j)=>(j?'L':'M')+x(xs[j]).toFixed(1)+' '+y(v).toFixed(1)).join('')}" fill="none" stroke="${cols[i]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;if(pts)q.v.forEach((v,j)=>s+=`<circle cx="${x(xs[j])}" cy="${y(v)}" r="4" fill="${cols[i]}" stroke="var(--surface)" stroke-width="2"/>`)});
+ if(!pts&&!nolab){const e=series.map(q=>({n:q.name,y:y(q.v[q.v.length-1])})).sort((a,b)=>a.y-b.y);for(let k=1;k<e.length;k++)if(e[k].y-e[k-1].y<12)e[k].y=e[k-1].y+12;const over=e[e.length-1].y-(m.t+ih);if(over>0)e.forEach(q=>q.y-=over);e.forEach(q=>s+=`<text x="${W-m.r+6}" y="${q.y+3.5}" font-size="10" fill="var(--text-2)">${q.n.replace(" km","")}</text>`)}
+ s+=`<line class="cx" y1="${m.t}" y2="${m.t+ih}" stroke="var(--text-2)" style="display:none"/>`+series.map((q,i)=>`<circle class="dot" r="4" fill="${cols[i]}" stroke="var(--surface)" stroke-width="2" style="display:none"/>`).join('')+`<rect class="hit" x="${m.l-8}" y="${m.t}" width="${iw+16}" height="${ih}" fill="transparent"/></svg>`;
+ const tj=pts?xs.map((_,j)=>j):xs.map((v,j)=>j).filter(j=>j%(x1-x0>50?10:5)==0);
+ el.innerHTML=`<p class="t">${title}</p><p class="d">${desc}</p>${series.length>1?`<div class="legend">${series.map((q,i)=>`<span><i style="background:${cols[i]}"></i>${q.name}</span>`).join('')}</div>`:''}${s}<button class="toggle">표로 보기</button><div class="datatable"><table><tr><th>${xf}</th>${series.map(q=>`<th class="num">${q.name}</th>`).join('')}</tr>${tj.map(j=>`<tr><td>${xs[j]}%</td>${series.map(q=>`<td class="num">${q.v[j].toFixed(2)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ el.querySelector('.toggle').onclick=e=>{const d=el.querySelector('.datatable');d.classList.toggle('show');e.target.textContent=d.classList.contains('show')?'표 닫기':'표로 보기'};
+ const sv=el.querySelector('svg'),hit=el.querySelector('.hit'),cx=el.querySelector('.cx'),dots=el.querySelectorAll('.dot'),off=()=>{cx.style.display='none';dots.forEach(d=>d.style.display='none');tip.style.display='none'};
+ hit.addEventListener('pointermove',ev=>{const q=sv.createSVGPoint();q.x=ev.clientX;q.y=ev.clientY;const u=x0+(q.matrixTransform(sv.getScreenCTM().inverse()).x-m.l)/iw*(x1-x0);let j=0;xs.forEach((v,i)=>{if(Math.abs(v-u)<Math.abs(xs[j]-u))j=i});cx.setAttribute('x1',x(xs[j]));cx.setAttribute('x2',x(xs[j]));cx.style.display='';
+  series.forEach((q,i)=>{dots[i].style.display='';dots[i].setAttribute('cx',x(xs[j]));dots[i].setAttribute('cy',y(q.v[j]))});tip.innerHTML=`<b>${xf} ${xs[j]}%</b><br>`+series.map(q=>`${q.name}: ${q.v[j].toFixed(2)}`).join('<br>');tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(4,Math.min(innerWidth-w-8,ev.clientX+12))+'px';tip.style.top=(ev.clientY+12)+'px'});
+ hit.addEventListener('pointerleave',off)}
+const V=['시속 9 km','시속 12.6 km','시속 16.2 km'],R=['var(--v1)','var(--v2)','var(--v3)'],late=[...Array(41)].map((_,i)=>i+60),all=[...Array(101)].map((_,i)=>i),ser=(k,x)=>V.map((n,i)=>({name:n,v:x.map(j=>D[k][i][j])}));
+chart($('ch1'),{title:'무릎에서 버티는 일률',nolab:1,desc:'발이 닿기 전 · W/kg · 0보다 크면 멈추는 중',xs:late,series:ser('knee_absorbed_power',late),cols:R,ymin:-4,ymax:12,step:4,dec:0,xt:[60,70,80,90,100],xf:'주기'});
+chart($('ch1'),{title:'엉덩이를 펴는 모멘트',desc:'발이 닿기 전 · N·m/kg',xs:late,series:ser('hip_extension_moment',late),cols:R,ymin:-1,ymax:2,step:.5,dec:1,xt:[60,70,80,90,100],xf:'주기'});
+chart($('ch1'),{title:'대퇴이두근 장두의 길이',desc:'한 주기 전체 · 선 자세 = 1',xs:all,series:ser('bf_length',all),cols:R,ymin:.85,ymax:1.1,step:.05,dec:2,xt:[0,25,50,75,100],xf:'주기'});
+chart($('ch2'),{title:'대퇴이두근 장두의 최대 힘',desc:'체중 1 kg당 N · Chumanov 2011',xs:CH.speed,series:[{name:'발이 닿기 전',v:CH.swing},{name:'발이 닿은 동안',v:CH.stance}],cols:['var(--s2)','var(--s1)'],ymin:0,ymax:15,step:5,dec:0,xt:CH.speed,xf:'최고 속도의',pts:1});
+chart($('ch2'),{title:'길어지며 버티는 일',desc:'발이 닿기 전 · 체중 1 kg당 J · Chumanov 2011',xs:CH.speed,series:[{name:'버티는 일',v:CH.work}],cols:['var(--s2)'],ymin:0,ymax:.6,step:.2,dec:1,xt:CH.speed,xf:'최고 속도의',pts:1});
+$('themeBtn').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark'};
+</script>
+</body>
+</html>

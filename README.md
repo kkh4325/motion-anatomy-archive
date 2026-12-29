@@ -17,10 +17,11 @@
 ## 저장소 구성
 ```
 index.html, card_run/, card_stairs/, card_stairs2/, card_stairsup/, card_stairsup2/, card_sts/, card_sit/, card_pitch/, card_pitch2/, card_lift/   동작별 카드(HTML)
+card_hamstring/   부상 카드(HTML, 위험이 커지는 순간)
 viewer/, viewer_run/, viewer_stairs/, viewer_stairs2/, viewer_stairsup/, viewer_stairsup2/, viewer_sts/, viewer_sit/, viewer_pitch/, viewer_pitch2/, viewer_lift/ 3D 뷰어(템플릿 viewer/index.html + 동작별 motion.json·메시 json, 각 ~17 MB)
 card_data_*.json            카드 데이터(관절각·모멘트·반력·CMC·EMG 비교)
 rajagopal_sim/              OpenSim 파이프라인 스크립트와 설정 파일(결과 .sto/.mot는 저장소에 없음, 재실행으로 생성)
-emg/ trunk/ stairs/ stairs_lencioni/ sts/ sit/ pitch/ lift/ mesh/   EMG 처리, 체간 근다발 이식·정적 최적화, 계단 데이터 변환, 메시 정합·뷰어 패치·사이트 빌더
+emg/ trunk/ stairs/ stairs_lencioni/ sts/ sit/ pitch/ lift/ hamstring/ mesh/   EMG 처리, 체간 근다발 이식·정적 최적화, 계단 데이터 변환, 메시 정합·뷰어 패치·사이트 빌더
 mesh/literature_src/        발 안쪽 근육·족저근막 문헌 곡선(논문 그림에서 읽어 냄)과 디지타이저 — 뷰어의 발 색(문헌 패턴)의 원자료
 docs/                       만드는 법(methods.md), 자료 요청 목록, 참고 문헌
 .github/workflows/pages.yml push마다 사이트를 만들어 GitHub Pages에 배포

@@ -261,7 +261,7 @@ RUN_HTML=f'''<!DOCTYPE html>
   <h1>달리기 (Running)</h1>
   <p class="sub">OpenSim 공개 모델 + 예제 피험자 실측 데이터로 만든 동작 해부학 카드 · 다리 근활성은 같은 시행의 EMG와 대조(달리기는 일치도 낮음) · 체간 근활성은 모델 추정(SO) · 템플릿 v0.3 · 2026-12-11</p>
  </div>
- <div style="display:flex;gap:8px"><a class="btn" href="{RUN_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
+ <div style="display:flex;gap:8px"><a class="btn" href="{RUN_VIEWER}" style="text-decoration:none">3D 뷰어 열기</a><a class="btn" href="{WALK_CARD}" style="text-decoration:none">보행 카드</a><a class="btn" href="{STAIRS_CARD}" style="text-decoration:none">계단 카드</a><a class="btn" href="https://kkh4325.github.io/motion-anatomy-archive/hamstring/index.html" style="text-decoration:none">햄스트링 부상 카드</a><button class="btn" id="themeBtn">다크/라이트</button><button class="btn" id="copyBtn">JSON 복사</button></div>
 </header>
 
 <div class="src">
