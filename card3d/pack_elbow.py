@@ -67,8 +67,12 @@ def near(kind,m,q,w):
     m=dec(m,q); v=np.asarray(m.vertices); add(kind,v-CE,np.asarray(m.faces),np.zeros((len(v),2),int),np.full(len(v),w*255)); print(kind,len(v))
 near('n_humerus',hum,7000,1);near('n_ulna',ul,3500,0);near('n_radius',ra,2700,0)
 nr=lambda m,p:trimesh.proximity.closest_point(m,[p])[0][0]
-lig=dict(med=med,lat=lat,ucl0=nr(hum,med+[.004,-.006,.004]),ucl1=nr(ul,med+[.006,-.034,.012])); L=dict(axis=ax.round(5).tolist(),flex0=round(flex0,2),**{k:(p-CE).round(5).tolist() for k,p in lig.items()})
-L['full0']=local(place(np.array([lig['ucl0']]),'humerus_r'),'humerus_r')[0].round(5).tolist()
+fp=lambda m,c,d,w,n:np.array([nr(m,nr(m,c)+t*np.array(d)/np.linalg.norm(d)) for t in np.linspace(-w/2,w/2,n)])
+lig=dict(med=med,lat=lat,ucl0=nr(hum,med+[.004,-.006,.004]),ucl1=nr(ul,med+[.006,-.034,.012]))
+# fibres of the inner (ulnar collateral) ligament: front band to the sublime tubercle, back band fanning to the olecranon
+fib_=dict(ant=[fp(hum,lig['ucl0'],[1,-.3,0],.007,8),fp(ul,lig['ucl1'],[1,-.6,0],.011,8)],post=[fp(hum,lig['ucl0']+[-.003,0,0],[1,-.3,0],.005,6),fp(ul,med+[-.012,-.018,.010],[.5,-1,0],.013,6)])
+print({k:round(float(np.linalg.norm(v[0].mean(0)-v[1].mean(0)))*1e3,1) for k,v in fib_.items()},'mm'); L=dict(axis=ax.round(5).tolist(),flex0=round(flex0,2),**{k:(p-CE).round(5).tolist() for k,p in lig.items()})
+L['fib']={k:[(x-CE).round(5).tolist() for x in v] for k,v in fib_.items()}; L['full0']=local(place(np.array([lig['ucl0']]),'humerus_r'),'humerus_r')[0].round(5).tolist()
 # motion
 T=np.arange(-150,61,5); t=MO['events']['mer']+T/1e3; tm=np.array(MO['time']); fr=[]
 def tr(n):

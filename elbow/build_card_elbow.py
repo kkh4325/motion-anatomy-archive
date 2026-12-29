@@ -44,14 +44,14 @@ body=f'''</head>
 <h2 style="margin-top:0">한눈에 보기</h2>
 <div class="stage">
  <div class="chart"><h3>던지는 몸 <span class="muted" style="font-weight:400;font-size:12px">오른쪽이 홈, 오른손 투수</span></h3><canvas id="cF" role="img" aria-label="공을 던지는 뼈 모형"></canvas><p class="muted">동그라미 친 팔꿈치를 옆에 크게 그렸다.</p></div>
- <div class="chart"><h3>그때 팔꿈치 안에서는 <span class="muted" style="font-weight:400;font-size:12px">손 쪽에서 본 앞면</span></h3><canvas id="cN" role="img" aria-label="팔꿈치 안쪽이 벌어지고 안쪽 인대가 당겨지는 모습"></canvas><p class="muted">화살표가 아래팔을 바깥으로 꺾는 힘이다. 파란 뼈는 힘이 없을 때의 자리.</p></div>
+ <div class="chart"><h3>그때 팔꿈치 안에서는 <span class="muted" style="font-weight:400;font-size:12px">안쪽 앞에서 본 모습</span></h3><canvas id="cN" role="img" aria-label="팔꿈치 안쪽이 벌어지고 안쪽 인대가 당겨지는 모습"></canvas><p class="muted">화살표가 아래팔을 바깥으로 꺾는 힘이다. 힘이 커질수록 인대가 팽팽해지고 붉어진다. 파란 뼈는 힘이 없을 때의 자리.</p></div>
 </div>
 <p class="muted" style="font-size:12.5px;margin:8px 0">그림을 끌면 돌려 볼 수 있고, 두 번 누르면 처음 방향으로 돌아온다.</p>
 <div class="play"><button class="btn" id="pl" aria-label="재생 또는 정지">재생</button><input type="range" id="sl" min="-150" max="60" step="1" value="-{top}" aria-label="투구의 시각"><span id="pv" class="muted" style="min-width:210px;font-size:13px"></span></div>
 <div class="moments"><button class="chip" data-p="{FG['fc_ms']}">앞발 닿기</button><button class="chip" data-p="-50">젖히기 시작</button><button class="chip" data-p="-{top}">부담이 가장 큰 순간</button><button class="chip" data-p="0">가장 뒤로 젖혀짐</button><button class="chip" data-p="{FG['br_ms']}">공 놓기</button></div>
 <div class="rd" id="rd"></div>
 <div class="g2" style="margin-top:12px" id="ch0"></div>
-<p class="muted" style="font-size:12.5px"><b>팔꿈치가 벌어진 정도는 실제보다 훨씬 크게 그렸다.</b> 잰 값이 아니라 {N}명 평균 부담에 비례해 벌어지게 한 것이고, 인대 색도 그 부담의 크기를 뜻한다. 던지는 몸은 카드 07에 쓴 대학 투수 한 명의 실제 움직임이며 다친 투구가 아니다. 시간 0은 어깨가 가장 뒤로 젖혀진 순간이고, 재생은 실제의 약 20분의 1 속도다.</p>
+<p class="muted" style="font-size:12.5px"><b>팔꿈치가 벌어진 정도는 실제보다 훨씬 크게 그렸다.</b> 잰 값이 아니라 {N}명 평균 부담에 비례해 벌어지게 한 것이고, 인대 색도 그 부담의 크기를 뜻한다. 던지는 몸은 카드 07에 쓴 대학 투수 한 명의 실제 움직임이며 다친 투구가 아니다. 시간 0은 어깨가 가장 뒤로 젖혀진 순간이고, 재생은 실제의 약 20분의 1 속도이고 부담이 가장 큰 순간에 잠깐 멈춘다.</p>
 
 <div class="note"><b>핵심</b> · 안쪽 부담은 공을 놓을 때가 아니라 <b>팔이 가장 뒤로 젖혀지기 직전</b>에 가장 크다. {N}명이 모두 그랬다. 평균 {V('peak')} N·m로, 젖힘이 끝나기 {top} ms 전, 공을 놓기 {V('t_peak_br')} ms 전이다. 공을 놓는 순간에는 평균 {V('at_br')} N·m로 거의 사라진다.</div>
 
@@ -187,7 +187,7 @@ function show(){t0=+sl.value;const v=at(D.v,t0),e=at(D.e,t0),s=at(D.s,t0);if(G3)
  $('rd').innerHTML=row('팔꿈치 안쪽 부담',v,120,v.toFixed(0).replace('-','−')+' N·m','var(--s2)')+row('어깨 젖힘(바깥돌림)',s,180,s.toFixed(0).replace('-','−')+'°','var(--s1)')+row('팔꿈치 굽힘',e,180,e.toFixed(0)+'°','var(--s1)');
  $('pv').textContent=(t0>0?'+':t0<0?'−':'')+Math.abs(t0)+' ms · '+(t0<G.fc_ms?'앞발이 닿기 전':t0<-55?'앞발이 닿은 뒤':t0<-22?'빠르게 젖혀지는 중':t0<-3?'부담이 가장 큰 때':t0<=6?'가장 뒤로 젖혀짐':t0<G.br_ms-3?'앞으로 뿌리는 중':t0<=G.br_ms+3?'공 놓기':'팔 멈추기');mark(t0)}
 let A=0,pt=0;const stop=()=>{cancelAnimationFrame(A);A=0;$('pl').textContent='재생'};
-let acc=0;$('pl').onclick=()=>{if(A)return stop();$('pl').textContent='정지';pt=0;acc=+sl.value;const f=t=>{if(pt){acc+=(t-pt)*.05;if(acc>60)acc=-150}pt=t;sl.value=acc;show();A=requestAnimationFrame(f)};A=requestAnimationFrame(f)};
+let acc=0,hold=0;const PK=+sl.value;$('pl').onclick=()=>{if(A)return stop();$('pl').textContent='정지';pt=0;acc=+sl.value;const f=t=>{if(pt){if(hold>0)hold-=t-pt;else{const o=acc;acc+=(t-pt)*.05;if(o<PK&&acc>=PK){acc=PK;hold=1500}if(acc>60)acc=-150}}pt=t;sl.value=acc;show();A=requestAnimationFrame(f)};A=requestAnimationFrame(f)};
 sl.oninput=()=>{stop();show()};document.querySelectorAll('.moments .chip').forEach(b=>b.onclick=()=>{stop();sl.value=b.dataset.p;show()});
 function chart(host,{title,desc,xs,series,cols,ymin,ymax,step,xt,xl,band,marks,pts,rangeOf,wide}){const el=document.createElement('div');el.className='chart';if(wide)el.style.gridColumn='1/-1';host.appendChild(el);
  const W=innerWidth<640?360:640,H=230,m={l:40,r:18,t:22,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b,x0=pts?pts[0]:xs[0],x1=pts?pts[1]:xs[xs.length-1],x=v=>m.l+(v-x0)/(x1-x0)*iw,y=v=>m.t+(ymax-v)/(ymax-ymin)*ih,mn=v=>String(v).replace('-','−');let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">`;

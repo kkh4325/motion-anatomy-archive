@@ -40,12 +40,13 @@ body=f'''</head>
  <div class="chart"><h3>삐끗한 디딤</h3><canvas id="cB" role="img" aria-label="발의 바깥 모서리가 바닥에 걸려 안쪽으로 꺾이는 오른발"></canvas></div>
  <div class="chart wide"><h3>삐끗할 때 바깥쪽 인대</h3><canvas id="cC" role="img" aria-label="바깥쪽에서 크게 본 발목뼈와 바깥쪽 인대"></canvas></div>
 </div>
-<p class="muted" style="font-size:12.5px;margin:8px 0">같은 사람의 두 디딤을 오른발 모형으로 뒤에서 본 모습이다. 파란 화살표는 바닥이 발을 밀어 올리는 힘, 붉은 띠는 종아리 바깥 근육(비골근). 그림을 끌면 돌려 볼 수 있고, 두 번 누르면 처음 방향으로 돌아온다.</p>
-<div class="play"><button class="btn" id="pl" aria-label="재생 또는 정지">재생</button><input type="range" id="sl" min="-50" max="240" step="1" value="138" aria-label="발이 닿은 뒤의 시각"><span id="pv" class="muted" style="min-width:210px;font-size:13px"></span></div>
+<div class="moments" style="margin-top:8px"><button class="chip" id="md" aria-pressed="false">돌아감과 발목 굽힘까지 함께 보기</button><span id="mdn" class="muted" style="font-size:12.5px;align-self:center">꺾임이 잘 보이도록 안쪽 꺾임만 넣은 모습이다.</span></div>
+<p class="muted" style="font-size:12.5px;margin:8px 0">오른발을 뒤에서 본 모습이다. <b>위쪽 선은 정강이, 아래쪽 색 선은 뒤꿈치</b>이고, 점선은 정강이를 그대로 이은 선이다. 점선과 색 선 사이가 발목이 꺾인 각도다. 파란 화살표는 바닥이 발을 밀어 올리는 힘. 인대 그림에는 세 방향의 움직임이 모두 들어 있다. 그림을 끌면 돌려 볼 수 있고, 두 번 누르면 처음 방향으로 돌아온다.</p>
+<div class="play"><button class="btn" id="pl" aria-label="재생 또는 정지">재생</button><input type="range" id="sl" min="-50" max="240" step="1" value="190" aria-label="발이 닿은 뒤의 시각"><span id="pv" class="muted" style="min-width:210px;font-size:13px"></span></div>
 <div class="moments"><button class="chip" data-p="0">발 닿기</button><button class="chip" data-p="45">첫 번째 꺾임</button><button class="chip" data-p="78">잠깐 돌아옴</button><button class="chip" data-p="138">꺾는 힘이 가장 큼</button><button class="chip" data-p="190">꺾임이 가장 큼</button></div>
 <div class="rd" id="rd"></div>
 <div class="g2" style="margin-top:12px" id="ch0"></div>
-<p class="muted" style="font-size:12.5px"><b>발목의 각도는 논문 값, 발이 바닥에 놓인 모양은 가정이다.</b> 논문에는 정강이에 대한 발의 각도만 있어, 발의 바깥 모서리가 바닥에 걸리고 몸이 그 위로 넘어가는 모양으로 놓았다. 인대 색은 꺾는 힘의 크기를 뜻하며 인대마다 받은 힘이나 끊어짐을 계산한 것이 아니다. 곡선은 Kristianslund 2011의 그림 1과 2를 숫자로 읽은 어림값이다. 재생은 실제의 약 20분의 1 속도다.</p>
+<p class="muted" style="font-size:12.5px"><b>발목의 각도는 논문 값, 발이 바닥에 놓인 모양은 가정이다.</b> 논문에는 정강이에 대한 발의 각도만 있어, 발의 바깥 모서리가 바닥에 걸리고 몸이 그 위로 넘어가는 모양으로 놓았다. 인대 색은 꺾는 힘의 크기를 뜻하며 인대마다 받은 힘이나 끊어짐을 계산한 것이 아니다. 곡선은 Kristianslund 2011의 그림 1과 2를 숫자로 읽은 어림값이다. 재생은 실제의 약 20분의 1 속도이고 꺾임이 가장 큰 순간에 잠깐 멈춘다.</p>
 
 <div class="note"><b>핵심</b> · 발이 닿고 0.05초 안에 이미 갈라졌다. 삐끗한 시행은 안쪽으로 16°, 문제없던 두 시행은 5°와 6°였다. 잠깐 돌아오는 듯하다가 80 ms부터 다시 꺾여 138 ms에 꺾는 힘이 79 N·m로 가장 컸다. <b>발목이 돌아가는 것을 느끼고 힘을 주기에는 너무 짧은 시간</b>이다. 그래서 발이 닿기 전의 준비가 중요하다는 설명이 나온다.</div>
 
@@ -129,7 +130,7 @@ body=f'''</head>
 <ul style="font-size:13px">
  <li>곡선: 논문 그림 1과 2의 선을 화소에서 읽어 5 ms 간격의 숫자로 옮겼다. 문제없던 두 시행은 선이 겹쳐 하나씩 가르기 어려워 가운데 값 하나로 읽었다.</li>
  <li>확인: 본문에 적힌 값과 견줬다. 138 ms의 꺾는 힘은 79로 같고, 안쪽 꺾임은 24°(본문 23°), 안쪽 돌아감은 {[v for t,v in zip(T,C['internal_rotation']['sprain']) if t==140][0]:.0f}°(140 ms, 본문 46°는 138 ms)였다. 짧게 솟은 꼭대기는 몇 % 낮게 읽힌다(첫 번째 꺾임 15°, 본문 16°).</li>
- <li>그림의 발: 표준 뼈 모형(이 선수의 뼈가 아님)에 읽은 각도 세 가지를 입혔다. 안쪽 꺾임의 85%는 발이 바닥에서 기운 것으로, 나머지는 정강이가 기운 것으로 나눴고, 안쪽 돌아감은 30%만 발이 돌고 나머지는 정강이가 반대로 돈 것으로 나눴다. 이 비율은 보기 좋게 정한 가정이다. 화살표의 길이는 논문의 바닥 힘에 비례하지만 닿는 자리와 방향은 가정이다. 두 인대는 이 카드에서 그려 넣었다.</li>
+ <li>그림의 발: 표준 뼈 모형(이 선수의 뼈가 아님)에 읽은 각도를 입혔다. 처음 화면은 안쪽 꺾임만, 단추를 누르면 돌아감과 발목 굽힘까지 넣는다. 안쪽 꺾임의 85%는 발이 바닥에서 기운 것으로, 나머지는 정강이가 기운 것으로 나눴고, 안쪽 돌아감은 30%만 발이 돌고 나머지는 정강이가 반대로 돈 것으로 나눴다. 이 비율은 보기 좋게 정한 가정이다. 화살표의 길이는 논문의 바닥 힘에 비례하지만 닿는 자리와 방향은 가정이다. 인대는 해부학에서 알려진 부착 자리에 맞춰 이 카드에서 그려 넣었다.</li>
  <li>논문의 그림과 원문은 저장소에 없다.</li>
 </ul></details>
 
@@ -158,7 +159,7 @@ body=f'''</head>
  <li>Eechaute C, Vaes P, Duquet W, et al. Sudden ankle inversion measurements in patients with chronic ankle instability. Gait Posture 2009;30:82–86. {doi('10.1016/j.gaitpost.2009.03.006')}</li>
 </ol>
 <p class="muted" style="font-size:12.5px">1~3번은 원문을 확인했고, 4~21번은 PubMed에서 초록만 읽었다.</p>
-<footer>교육용 자료다. 부상 진단이나 복귀 시점을 정하는 데 쓰지 말 것. 뼈·근육·피부 모형: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP(면을 줄이고 자세를 입힘). 다른 부상 카드: <a href="{HAM}">달리기와 햄스트링</a> · <a href="{ELB}">투구와 팔꿈치 안쪽</a></footer>
+<footer>교육용 자료다. 부상 진단이나 복귀 시점을 정하는 데 쓰지 말 것. 뼈·피부 모형: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP(면을 줄이고 자세를 입힘). 다른 부상 카드: <a href="{HAM}">달리기와 햄스트링</a> · <a href="{ELB}">투구와 팔꿈치 안쪽</a></footer>
 </div>
 <div class="tip" id="tip"></div>
 '''
@@ -166,14 +167,14 @@ js='<script src="three.min.js"></script>\n<script>const MESH='+(HOME/'card3d/ank
 const D=__D__,tip=document.getElementById('tip'),$=i=>document.getElementById(i),T=D.t;
 const at=(a,t)=>{const u=Math.max(0,Math.min(T.length-1.0001,(t-T[0])/5)),i=Math.floor(u),f=u-i;return a[i]+(a[i+1]-a[i])*f},mn=(v,d=0)=>{const q=(+v).toFixed(d);return (+q===0?(0).toFixed(d):q).replace('-','−')};
 const no3d=ids=>ids.forEach(i=>{const p=document.createElement('p');p.className='muted';p.textContent='이 기기에서는 3D 그림을 그릴 수 없습니다. 아래 숫자와 곡선은 그대로 볼 수 있습니다.';$(i).replaceWith(p)});
-let t0=0;const sl=$('sl');let marks=[],G3=null;try{G3=Ankle3D(MESH,D,{normal:$('cA'),sprain:$('cB'),close:$('cC')})}catch(e){no3d(['cA','cB','cC'])}
-function show(){t0=+sl.value;const i=at(D.inv.sprain,t0),j=at(D.inv.control,t0),r=at(D.rot.sprain,t0),s=at(D.rot.control,t0),q=at(D.mom.sprain,t0),k=at(D.mom.control,t0);if(G3)G3.show(t0);
+let t0=0;const sl=$('sl');let marks=[],all3=false,G3=null;try{G3=Ankle3D(MESH,D,{normal:$('cA'),sprain:$('cB'),close:$('cC')})}catch(e){no3d(['cA','cB','cC'])}
+function show(){t0=+sl.value;const i=at(D.inv.sprain,t0),j=at(D.inv.control,t0),r=at(D.rot.sprain,t0),s=at(D.rot.control,t0),q=at(D.mom.sprain,t0),k=at(D.mom.control,t0);if(G3)G3.show(t0,all3);
  const row=(n,v,mx,t,c)=>`<span>${n}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,v/mx*100))}%;background:${c}"></i></span><b>${t}</b>`;
  $('rd').innerHTML=row('안쪽 꺾임, 삐끗한 시행',i,60,mn(i)+'°','var(--s2)')+row('안쪽 꺾임, 문제없던 시행',j,60,mn(j)+'°','var(--s1)')+row('안쪽 돌아감, 삐끗한 시행',r,60,mn(r)+'°','var(--s2)')+row('안쪽 돌아감, 문제없던 시행',s,60,mn(s)+'°','var(--s1)')+row('꺾는 힘, 삐끗한 시행',q,90,mn(q)+' N·m','var(--s2)')+row('꺾는 힘, 문제없던 시행',k,90,mn(k)+' N·m','var(--s1)');
  $('pv').textContent=(t0>0?'+':t0<0?'−':'')+Math.abs(t0)+' ms · '+(t0<-3?'발이 닿기 전':t0<=5?'발 닿기':t0<=55?'첫 번째 꺾임':t0<=82?'잠깐 돌아옴':t0<128?'다시 꺾이는 중':t0<=148?'꺾는 힘이 가장 큰 때':t0<178?'계속 꺾이는 중':t0<=202?'꺾임이 가장 큰 때':'발이 떨어지는 중');marks.forEach(f=>f(t0))}
-let A=0,pt=0,acc=0;const stop=()=>{cancelAnimationFrame(A);A=0;$('pl').textContent='재생'};
-$('pl').onclick=()=>{if(A)return stop();$('pl').textContent='정지';pt=0;acc=+sl.value;const f=t=>{if(pt){acc+=(t-pt)*.05;if(acc>240)acc=-50}pt=t;sl.value=acc;show();A=requestAnimationFrame(f)};A=requestAnimationFrame(f)};
-sl.oninput=()=>{stop();show()};document.querySelectorAll('.moments .chip').forEach(b=>b.onclick=()=>{stop();sl.value=b.dataset.p;show()});
+let A=0,pt=0,acc=0,hold=0;const PK=190;const stop=()=>{cancelAnimationFrame(A);A=0;$('pl').textContent='재생'};
+$('pl').onclick=()=>{if(A)return stop();$('pl').textContent='정지';pt=0;acc=+sl.value;const f=t=>{if(pt){if(hold>0)hold-=t-pt;else{const o=acc;acc+=(t-pt)*.05;if(o<PK&&acc>=PK){acc=PK;hold=1500}if(acc>240)acc=-50}}pt=t;sl.value=acc;show();A=requestAnimationFrame(f)};A=requestAnimationFrame(f)};
+sl.oninput=()=>{stop();show()};$('md').onclick=e=>{all3=!all3;e.target.setAttribute('aria-pressed',all3);e.target.textContent=all3?'꺾임만 보기':'돌아감과 발목 굽힘까지 함께 보기';$('mdn').textContent=all3?'세 방향의 움직임을 모두 넣은 모습이다. 발이 안쪽으로 돌면서 꺾임이 가려져 보인다.':'꺾임이 잘 보이도록 안쪽 꺾임만 넣은 모습이다.';show()};document.querySelectorAll('.moments .chip[data-p]').forEach(b=>b.onclick=()=>{stop();sl.value=b.dataset.p;show()});
 function chart(host,{title,desc,s,unit,ymin,ymax,step,wide,ev,lab}){const el=document.createElement('div');el.className='chart';if(wide)el.style.gridColumn='1/-1';host.appendChild(el);
  const W=innerWidth<640||!wide?360:640,H=wide?230:210,m={l:36,r:14,t:22,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b,x=v=>m.l+(v+50)/290*iw,y=v=>m.t+(ymax-v)/(ymax-ymin)*ih,S=[[s.sprain,'삐끗한 시행','var(--s2)'],[s.control,'문제없던 시행','var(--s1)']];let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">`;
  for(let v=ymin;v<=ymax+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--text-2)':'var(--grid)'}" ${v===0?'opacity=".6"':''}/><text x="${m.l-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="var(--text-2)">${mn(v)}</text>`;
@@ -190,7 +191,7 @@ function chart(host,{title,desc,s,unit,ymin,ymax,step,wide,ev,lab}){const el=doc
  hit.addEventListener('pointerleave',()=>{cx.style.display='none';tip.style.display='none'});
  marks.push(t=>{now.setAttribute('x1',x(t));now.setAttribute('x2',x(t));nd.forEach((c,i)=>{c.setAttribute('cx',x(t));c.setAttribute('cy',y(at(S[i][0],t)))})})}
 const H0=$('ch0');
-chart(H0,{title:'안쪽 꺾임',desc:'도(°) · 가로는 발이 닿은 뒤의 시간(ms) · 양수가 발바닥이 안쪽을 향하는 방향',s:D.inv,unit:'°',ymin:-10,ymax:40,step:10,wide:1,ev:[[0,'발 닿기'],[138,'꺾는 힘 최대']],lab:[[205,0,-14],[88,1,20]]});
+chart(H0,{title:'안쪽 꺾임',desc:'도(°) · 가로는 발이 닿은 뒤의 시간(ms) · 양수가 발바닥이 안쪽을 향하는 방향',s:D.inv,unit:'°',ymin:-10,ymax:40,step:10,wide:1,ev:[[0,'발 닿기'],[138,'꺾는 힘 최대']],lab:[[62,0,-46],[88,1,20]]});
 chart(H0,{title:'안쪽 돌아감',desc:'도(°) · 양수가 발끝이 안쪽을 향하는 방향',s:D.rot,unit:'°',ymin:-30,ymax:60,step:30,ev:[[0,'발 닿기']],lab:[[90,0,-48],[212,1,-14]]});
 chart(H0,{title:'발목을 안쪽으로 꺾는 힘',desc:'N·m · 음수는 바깥쪽으로 꺾는 방향',s:D.mom,unit:' N·m',ymin:-50,ymax:100,step:50,ev:[[0,'발 닿기']],lab:[[75,0,-52],[148,1,36]]});
 show();
