@@ -50,7 +50,7 @@ he,hei=mn(M['hip_flexion_l']); ke,kei=mx(M['knee_extension_l']); pf,pfi=mn(M['an
 D['neg']={'hip_ext_r':[None if x is None else round(-x,3) for x in M['hip_flexion_r']],'hip_ext_l':[None if x is None else round(-x,3) for x in M['hip_flexion_l']],'pf_r':[None if x is None else round(-x,3) for x in M['ankle_dorsiflexion_r']],'pf_l':[None if x is None else round(-x,3) for x in M['ankle_dorsiflexion_l']]}
 D['trunk_curves']={f'{g}_{s}':TR['groups'][g][s]['cycle'] for g in ('erector_lt','int_obl','rect_abd') for s in 'rl'}
 D['license']='CC BY-NC-SA 4.0: derived from the OpenBiomechanics Project (Driveline Baseball), changed (own OpenSim simulation, resampled). Not data of '+{'pitch':'Shohei Ohtani','pitch2':'Yoshinobu Yamamoto'}[K]+'.'
-CARDS=[('pitch2','야마모토형 투구 카드') if K=='pitch' else ('pitch','오타니형 투구 카드'),('sit','앉기 카드'),('sts','일어서기 카드'),('stairsup2','계단 오르기 II 카드')]
+CARDS=[('pitch2','야마모토형 투구 카드') if K=='pitch' else ('pitch','오타니형 투구 카드'),('elbow','팔꿈치 부담 카드'),('sit','앉기 카드'),('sts','일어서기 카드'),('stairsup2','계단 오르기 II 카드')]
 JS='''<script>
 const D=JSON.parse(document.getElementById('data').textContent),SO=D.events_pct.foot_contact,ONE=true,st=SO;
 const S=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'],tip=document.getElementById('tip'),f2=x=>x==null?'–':Math.abs(x)>=100?x.toFixed(0):x.toFixed(2);

@@ -10,7 +10,7 @@ BASE_URL='https://kkh4325.github.io/motion-anatomy-archive/'; REPO_URL='https://
 sys.path.insert(0,str((ROOT/'mesh').resolve())); import site_emg
 TODAY=datetime.date.today().isoformat()
 if OUT.exists(): shutil.rmtree(OUT)
-for d in ['gait/viewer','run/viewer','stairs/viewer','stairs2/viewer','stairsup/viewer','stairsup2/viewer','sts/viewer','sit/viewer','pitch/viewer','pitch2/viewer','lift/viewer','hamstring','src/lift','src/hamstring','src/sts','src/sit','src/pitch','src/sit/ref','src/stairs','src/stairs_lencioni','src/stairs_up','docs','src/mesh','src/emg','src/trunk','src/rajagopal_sim','offline','emg','methods','data','changelog']:
+for d in ['gait/viewer','run/viewer','stairs/viewer','stairs2/viewer','stairsup/viewer','stairsup2/viewer','sts/viewer','sit/viewer','pitch/viewer','pitch2/viewer','lift/viewer','hamstring','elbow','src/elbow','src/lift','src/hamstring','src/sts','src/sit','src/pitch','src/sit/ref','src/stairs','src/stairs_lencioni','src/stairs_up','docs','src/mesh','src/emg','src/trunk','src/rajagopal_sim','offline','emg','methods','data','changelog']:
     (OUT/d).mkdir(parents=True,exist_ok=True)
 VIEWER_ART='https://claude.ai/artifact/7dYTJuGimxFX9G12V25d79'; CARD_ART='https://claude.ai/artifact/Wivv31sHkRrzmZKoKXwM7v'
 RUN_VIEWER_ART='https://claude.ai/artifact/M6C5z5aELKrnYLwPdwiXxK'; RUN_CARD_ART='https://claude.ai/artifact/8U1ypF7WFp1K2dwNe6sdyD'
@@ -23,6 +23,7 @@ STS_VIEWER_URL=BASE_URL+'sts/viewer/index.html'; STS_CARD_URL=BASE_URL+'sts/inde
 SIT_VIEWER_URL=BASE_URL+'sit/viewer/index.html'; SIT_CARD_URL=BASE_URL+'sit/index.html'   # Card 06 (stand-to-sit)
 PITCH_VIEWER_URL=BASE_URL+'pitch/viewer/index.html'; PITCH_CARD_URL=BASE_URL+'pitch/index.html'; PITCH2_VIEWER_URL=BASE_URL+'pitch2/viewer/index.html'; PITCH2_CARD_URL=BASE_URL+'pitch2/index.html'   # Cards 07, 08 (baseball pitch; OpenBiomechanics data, CC BY-NC-SA 4.0: no offline bundle, not in the EMG archive because it has no EMG)
 LIFT_VIEWER_URL=BASE_URL+'lift/viewer/index.html'; LIFT_CARD_URL=BASE_URL+'lift/index.html'   # Card 09 (lifting: stoop and squat in one viewer; not in the EMG archive because its EMG has no maximal-contraction reference)
+ELBOW_CARD_URL=BASE_URL+'elbow/index.html'   # Card 11 (injury card: pitching, inner elbow; 100 pitchers of OpenBiomechanics, CC BY-NC-SA 4.0)
 HAM_CARD_URL=BASE_URL+'hamstring/index.html'   # Card 10 (injury card: running, hamstring; group data and literature, no viewer of its own)
 # ---------------------------------------------------------------- cards + viewers (artifact links -> relative links)
 def relink(text,pairs):
@@ -39,8 +40,8 @@ for key,src_card,src_viewer,card_pairs,viewer_pairs in [
     ('stairsup2',ROOT/'card_stairsup2/index.html',ROOT/'viewer_stairsup2',[(STAIRSUP2_VIEWER_URL,'viewer/index.html'),(STAIRS2_VIEWER_ART,'../stairs2/viewer/index.html'),(STAIRSUP_VIEWER_URL,'../stairsup/viewer/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html'),(STAIRSUP_CARD_URL,'../stairsup/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(STAIRSUP2_CARD_URL,'../index.html'),(STAIRSUP2_VIEWER_URL,''),(STAIRS2_CARD_ART,'../../stairs2/index.html'),(STAIRS_CARD_ART,'../../stairs/index.html'),(CARD_ART,'../../gait/index.html'),(RUN_CARD_ART,'../../run/index.html'),(VIEWER_ART,''),(RUN_VIEWER_ART,''),(STAIRS_VIEWER_ART,''),(STAIRS2_VIEWER_ART,'')]),
     ('sts',ROOT/'card_sts/index.html',ROOT/'viewer_sts',[(STS_VIEWER_URL,'viewer/index.html'),(SIT_CARD_URL,'../sit/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html'),(STAIRSUP_CARD_URL,'../stairsup/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(STS_CARD_URL,'../index.html'),(STS_VIEWER_URL,''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]),
     ('sit',ROOT/'card_sit/index.html',ROOT/'viewer_sit',[(SIT_VIEWER_URL,'viewer/index.html'),(STS_VIEWER_URL,'../sts/viewer/index.html'),(STS_CARD_URL,'../sts/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html'),(STAIRS2_CARD_ART,'../stairs2/index.html'),(STAIRS_CARD_ART,'../stairs/index.html'),(CARD_ART,'../gait/index.html'),(RUN_CARD_ART,'../run/index.html')],[(SIT_CARD_URL,'../index.html'),(SIT_VIEWER_URL,''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]),
-    ('pitch',ROOT/'card_pitch/index.html',ROOT/'viewer_pitch',[(PITCH_VIEWER_URL,'viewer/index.html'),(PITCH2_CARD_URL,'../pitch2/index.html'),(SIT_CARD_URL,'../sit/index.html'),(STS_CARD_URL,'../sts/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html')],[(PITCH_CARD_URL,'../index.html'),(PITCH_VIEWER_URL,''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]),
-    ('pitch2',ROOT/'card_pitch2/index.html',ROOT/'viewer_pitch2',[(PITCH2_VIEWER_URL,'viewer/index.html'),(PITCH_CARD_URL,'../pitch/index.html'),(SIT_CARD_URL,'../sit/index.html'),(STS_CARD_URL,'../sts/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html')],[(PITCH2_CARD_URL,'../index.html'),(PITCH2_VIEWER_URL,''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]),
+    ('pitch',ROOT/'card_pitch/index.html',ROOT/'viewer_pitch',[(PITCH_VIEWER_URL,'viewer/index.html'),(PITCH2_CARD_URL,'../pitch2/index.html'),(ELBOW_CARD_URL,'../elbow/index.html'),(SIT_CARD_URL,'../sit/index.html'),(STS_CARD_URL,'../sts/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html')],[(PITCH_CARD_URL,'../index.html'),(PITCH_VIEWER_URL,''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]),
+    ('pitch2',ROOT/'card_pitch2/index.html',ROOT/'viewer_pitch2',[(PITCH2_VIEWER_URL,'viewer/index.html'),(PITCH_CARD_URL,'../pitch/index.html'),(ELBOW_CARD_URL,'../elbow/index.html'),(SIT_CARD_URL,'../sit/index.html'),(STS_CARD_URL,'../sts/index.html'),(STAIRSUP2_CARD_URL,'../stairsup2/index.html')],[(PITCH2_CARD_URL,'../index.html'),(PITCH2_VIEWER_URL,''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]),
     ('lift',ROOT/'card_lift/index.html',ROOT/'viewer_lift',[(LIFT_VIEWER_URL,'viewer/index.html'),(STS_CARD_URL,'../sts/index.html'),(SIT_CARD_URL,'../sit/index.html')],[(LIFT_CARD_URL,'../index.html'),(LIFT_VIEWER_URL,''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')])]:
     card,n=relink(src_card.read_text(encoding='utf-8'),card_pairs); (OUT/key/'index.html').write_text(card,encoding='utf-8')
     for f in ['index.html','scene.json','motion.json','three.min.js','muscles_mesh.json','muscles_skin.json','collision.json','literature_foot.json']:
@@ -53,6 +54,7 @@ for key,src_card,src_viewer,card_pairs,viewer_pairs in [
     left=sum(x.count('claude.ai/artifact') for x in (card,v,mo))
     print(f'{key}: card links replaced {n}, viewer html {m}, motion meta {k}; artifact links left {left}')
 _ham,_n=relink((ROOT/'card_hamstring/index.html').read_text(encoding='utf-8'),[(BASE_URL+'run/viewer/index.html','../run/viewer/index.html'),(BASE_URL+'run/index.html','../run/index.html')]); (OUT/'hamstring/index.html').write_text(_ham,encoding='utf-8'); print('hamstring: card links replaced',_n)
+_elb,_n=relink((ROOT/'card_elbow/index.html').read_text(encoding='utf-8'),[(PITCH_VIEWER_URL,'../pitch/viewer/index.html'),(PITCH_CARD_URL,'../pitch/index.html'),(PITCH2_CARD_URL,'../pitch2/index.html'),(HAM_CARD_URL,'../hamstring/index.html')]); (OUT/'elbow/index.html').write_text(_elb,encoding='utf-8'); print('elbow: card links replaced',_n)
 # ---------------------------------------------------------------- offline single-file viewers (built when missing)
 for src,name in [('viewer','gait_viewer_offline.html'),('viewer_run','run_viewer_offline.html'),('viewer_stairs','stairs_viewer_offline.html'),('viewer_stairs2','stairs2_viewer_offline.html'),('viewer_stairsup','stairsup_viewer_offline.html'),('viewer_stairsup2','stairsup2_viewer_offline.html'),('viewer_sts','sts_viewer_offline.html'),('viewer_sit','sit_viewer_offline.html'),('viewer_lift','lift_viewer_offline.html')]:
     p=ROOT/'dist'/name
@@ -72,6 +74,7 @@ for f in list(ROOT.glob('sit/*.py'))+list(ROOT.glob('sit/*.sh'))+list(ROOT.glob(
 for f in list(ROOT.glob('pitch/*.py'))+list(ROOT.glob('pitch/*.json'))+list(ROOT.glob('pitch/*.md')): shutil.copy(f, OUT/'src/pitch'/f.name)
 for f in list(ROOT.glob('lift/*.py'))+list(ROOT.glob('lift/*.json'))+list(ROOT.glob('lift/*.md')): shutil.copy(f, OUT/'src/lift'/f.name)
 for f in list(ROOT.glob('hamstring/*.py'))+list(ROOT.glob('hamstring/*.json'))+list(ROOT.glob('hamstring/*.md')): shutil.copy(f, OUT/'src/hamstring'/f.name)
+for f in list(ROOT.glob('elbow/*.py'))+list(ROOT.glob('elbow/*.json'))+list(ROOT.glob('elbow/*.md')): shutil.copy(f, OUT/'src/elbow'/f.name)
 for f in list(ROOT.glob('sit/ref/*.py'))+list(ROOT.glob('sit/ref/*.json')): shutil.copy(f, OUT/'src/sit/ref'/f.name)
 for f in list(ROOT.glob('stairs_up/*.py'))+list(ROOT.glob('stairs_up/*.json')): shutil.copy(f, OUT/'src/stairs_up'/f.name)
 for f in list(ROOT.glob('stairs/*.py'))+list(ROOT.glob('stairs/*.json')): shutil.copy(f, OUT/'src/stairs'/f.name)
@@ -187,6 +190,7 @@ ATTR='''# 출처와 라이선스 (Attribution)
 | **Fukuchi 2017 달리기 데이터셋** (PeerJ; Fukuchi RK, Fukuchi CA, Duarte M. PeerJ 2017;5:e3298, DOI 10.7717/peerj.3298; figshare 10.6084/m9.figshare.4543435) — 논문에 실린 28명이 세 속도로 달린 관절각·모멘트·일률 곡선과 발판의 힘 | 햄스트링 부상 카드 (`hamstring/`). 그룹 평균과 표준편차만 사용 | **CC BY 4.0**. 데이터셋과 논문을 인용하고 출처를 표시하세요. 원본 데이터 파일은 포함하지 않았습니다(`src/hamstring/speed_28.json`은 그룹 값). |
 | **발 안쪽 근육·족저근막 문헌 곡선** (뷰어 v11; Kelly LA et al. J R Soc Interface 2015;12:20141076, DOI 10.1098/rsif.2014.1076 · Zelik KE et al. Eur J Appl Physiol 2015;115:691, DOI 10.1007/s00421-014-3056-x · Riddick R et al. J R Soc Interface 2019;16:20180680, DOI 10.1098/rsif.2018.0680 · McDonald KA et al. PLoS One 2016;11:e0152602, DOI 10.1371/journal.pone.0152602 · Caravaggi P et al. J Exp Biol 2009;212:2491, DOI 10.1242/jeb.025767) | 여섯 뷰어의 발 안쪽 근육(무지외전근·단지굴근·단무지신근·단지신근)과 족저근막 띠의 색 — 논문 그림에서 읽어 낸 **다른 사람들의 평균 곡선**을 이 피험자의 입각기·유각기에 맞춰 펼친 것(측정 아님). 읽어 낸 수치·방법은 저장소 `mesh/literature_src/` | 수치 데이터(집단 평균)만 사용, 논문 본문·그림은 포함하지 않음 · 재배포 시 DOI 출처 표기 |
 | **OpenBiomechanics Project** (Driveline Baseball; Boddy K 등, openbiomechanics.org, github.com/drivelineresearch/openbiomechanics) — 익명 대학 투수 두 명의 직구 1개씩(2859_2, 2965_2)과 정적 시행의 마커·반력, 제공자가 계산한 팔 각도·속도·모멘트 | 투구 카드·뷰어 (`pitch/`, `pitch2/`). OpenSim으로 다시 계산하고 시간 축을 바꾼 가공물. 오타니 쇼헤이, 야마모토 요시노부 선수의 측정값이 아님 | **CC BY-NC-SA 4.0 (비영리·동일조건)**. `pitch/`와 `pitch2/`의 `index.html`, `viewer/motion.json`, `src/card_data_pitch.json`, `src/card_data_pitch2.json`, `src/pitch/`와 `src/trunk/so_pitch.json`, `so_pitch2.json`의 수치에 적용. 제공자의 안내: 이윤을 목적으로 하는 개인사업자도 비영리 조건의 대상이고, 프로 스포츠 구단·금융 분석 회사의 관계자는 별도 허가 없이 쓸 수 없음 |
+| **OpenBiomechanics Project** (같은 자료의 투수 100명 전체) — 제공자가 계산한 팔꿈치 내반 모멘트, 관절각, 구속·체격 | 팔꿈치 부상 카드 (`elbow/`). 그룹 평균·표준편차·상관만 사용. 움직이는 그림은 투구 2859_2의 관절 위치를 5 ms 간격으로 다시 뽑은 것 | **CC BY-NC-SA 4.0 (비영리·동일조건)**. `elbow/index.html`과 `src/elbow/`의 JSON도 같은 라이선스 |
 | **들어올리기의 몸통 근전도 문헌** (Vakos JP et al. Spine 1994;19:687, DOI 10.1097/00007632-199403001-00008 · Frost DM et al. J Electromyogr Kinesiol 2009;19:e403, DOI 10.1016/j.jelekin.2008.12.002 · Reimeir B et al. Wearable Technol 2023;4:e12, DOI 10.1017/wtc.2023.5 · Schwartz M et al. Int J Environ Res Public Health 2023;20:6468, DOI 10.3390/ijerph20156468) | 들어올리기 카드의 광배근·허리·배 근육 표, 뷰어의 광배근 색(**다른 사람들의 평균**, 굽혀 들기는 환산값) | 논문 인용. 집단 평균 수치만 옮겼고(일부는 그래프에서 읽음) 논문 파일과 그림은 포함하지 않음 |
 | **DiGiovine 1992** (J Shoulder Elbow Surg 1992;1(1):15-25, DOI 10.1016/S1058-2746(09)80011-6) 표 1의 수치 | 투구 뷰어와 카드의 던지는 팔·어깨 근육(다른 투수들의 구간 평균) | 논문 인용. 표의 수치만 옮겼고 논문 파일은 포함하지 않음 |
 | **three.js** r128 (각 뷰어 폴더의 `three.min.js`) | 웹 3D 렌더링 | MIT |
@@ -214,7 +218,8 @@ DS=[('걷기','Rajagopal 2016 예제 피험자 (subject11), 자유 속도 1.26 m
     ('야구 투구 (오타니형)','OpenBiomechanics 2859_2, 익명 대학 투수(오른손, 185 cm, 94 kg), 직구 147 km/h. 오타니 선수의 측정값 아님','마커 45개(머리·몸통·팔 포함) 360 Hz · 반력판 3개 · 근전도 없음(팔은 DiGiovine 1992 문헌 평균)','openbiomechanics.org, CC BY-NC-SA 4.0 (비영리)','pitch/index.html'),
     ('야구 투구 (야마모토형)','OpenBiomechanics 2965_2, 익명 대학 투수(오른손, 185 cm, 87 kg), 직구 139 km/h. 야마모토 선수의 측정값 아님','마커 45개(머리·몸통·팔 포함) 360 Hz · 반력판 3개 · 근전도 없음(팔은 DiGiovine 1992 문헌 평균)','openbiomechanics.org, CC BY-NC-SA 4.0 (비영리)','pitch2/index.html'),
     ('바닥의 물건 들어올리기','MMH(Mohseni 등 2026), S04 (남, 25세, 173 cm, 65 kg), 바닥의 2 kg 물건을 가슴 높이까지. 허리 굽혀 들기와 쪼그려 앉아 들기, 각 1회','마커 39개(머리·몸통·팔 포함) 120 Hz · 반력판 2개 · 표면 EMG 12채널(양쪽 다리 6근육, 최대 수축 측정 없음)','doi 10.64898/2026.04.22.718747, CC BY 4.0','lift/index.html'),
-    ('달리기, 햄스트링 부담 (부상 카드)','Fukuchi 2017, 달리기에 익숙한 28명(남 27, 22~51세), 트레드밀 2.5 · 3.5 · 4.5 m/s. 그룹 평균만 사용','저자들이 공개한 관절각 · 모멘트 · 일률 곡선과 발판의 힘 · 근전도 없음','figshare 10.6084/m9.figshare.4543435, CC BY 4.0','hamstring/index.html')]
+    ('달리기, 햄스트링 부담 (부상 카드)','Fukuchi 2017, 달리기에 익숙한 28명(남 27, 22~51세), 트레드밀 2.5 · 3.5 · 4.5 m/s. 그룹 평균만 사용','저자들이 공개한 관절각 · 모멘트 · 일률 곡선과 발판의 힘 · 근전도 없음','figshare 10.6084/m9.figshare.4543435, CC BY 4.0','hamstring/index.html'),
+    ('투구, 팔꿈치 안쪽 부담 (부상 카드)','OpenBiomechanics Project, 투수 100명의 직구 397개(대학 75, 독립 리그 12, 고교 7, 마이너 6). 그룹 값만 사용, 그림의 움직임은 투구 2859_2','자료 제공자가 계산한 팔꿈치 내반 모멘트 · 관절각 · 구속 · 근전도 없음','openbiomechanics.org, CC BY-NC-SA 4.0','elbow/index.html')]
 dsrows=''.join(f'<tr><td><a href="../{u}">{html.escape(a)}</a></td><td>{html.escape(b)}</td><td>{html.escape(c)}</td><td>{inline(d)}</td></tr>' for a,b,c,d,u in DS)
 DATA_BODY=f'''<h1>자료·출처</h1>
 <p class="lead">아카이브에 들어 있는 동작 자료, 각 자료의 출처와 라이선스, 그리고 아직 구하지 못한 자료의 목록입니다. 원본 측정 파일은 여기 포함하지 않았고(가공 결과만), 모두 공개 예제 피험자의 자료입니다.</p>
@@ -260,6 +265,7 @@ sikml=''.join(f'<a class="chip" href="sit/viewer/index.html#simple-km{k["id"]}{"
 SI6=json.loads(ROOT.joinpath('card_data_sit.json').read_text(encoding='utf-8')); _sc=round(SI6['sit']['seat_contact_pct']); _sik=max(x for x in SI6['moments_Nm_per_kg']['knee_extension_moment'][:_sc+1] if x is not None); _sih=-min(x for x in SI6['moments_Nm_per_kg']['hip_flexion_moment'][:_sc+1] if x is not None); _sif=max(x for x in SI6['grf_BW']['feet_vertical'] if x is not None); _siK=SI6['sit']['kinematics']; _sim=SI6['emg']['mvc']
 PI7=json.loads(ROOT.joinpath('card_data_pitch.json').read_text(encoding='utf-8')); _pip=PI7['poi']; pikml=''.join(f'<a class="chip" href="pitch/viewer/index.html#simple-km{k["id"]}">{k["ko"]} <span>{k["pct"]:.0f}%</span></a>' for k in json.loads(ROOT.joinpath('viewer_pitch/motion.json').read_text(encoding='utf-8'))['meta']['km'])
 PI8=json.loads(ROOT.joinpath('card_data_pitch2.json').read_text(encoding='utf-8')); _piq=PI8['poi']; pi2kml=''.join(f'<a class="chip" href="pitch2/viewer/index.html#simple-km{k["id"]}">{k["ko"]} <span>{k["pct"]:.0f}%</span></a>' for k in json.loads(ROOT.joinpath('viewer_pitch2/motion.json').read_text(encoding='utf-8'))['meta']['km'])
+EB=json.loads(ROOT.joinpath('elbow/elbow_100.json').read_text(encoding='utf-8'))['summary']
 HM=json.loads(ROOT.joinpath('hamstring/speed_28.json').read_text(encoding='utf-8'))['late_swing']
 LS,LQ=[json.loads(ROOT.joinpath(f'card_data_{k}.json').read_text(encoding='utf-8')) for k in ('stoop','squat')]; LV=json.loads(ROOT.joinpath('lift/survey_ten.json').read_text(encoding='utf-8'))['summary']['lumbar_Nm_per_kg']
 lkm=lambda f,h: ''.join(f'<a class="chip" href="lift/viewer/index.html#{h}simple-km{k["id"]}">{k["ko"]} <span>{k["pct"]:.0f}%</span></a>' for k in json.loads(ROOT.joinpath('viewer_lift/'+f).read_text(encoding='utf-8'))['meta']['km'])
@@ -436,6 +442,16 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
   <a class="btn" href="run/viewer/index.html#simple-kmbrake">3D로 보기 (달리기, 착지 준비)</a>
  </div>
  <div class="note">발이 닿기 직전 무릎에서 받아내는 에너지는 시속 9 km에서 {HM['knee_absorbed_work_J_kg']['mean'][0]:.2f}, 16 km에서 {HM['knee_absorbed_work_J_kg']['mean'][2]:.2f} J/kg로 {HM['knee_absorbed_work_J_kg']['mean'][2]/HM['knee_absorbed_work_J_kg']['mean'][0]:.1f}배입니다. 28명 모두 커졌습니다. 근육의 최대 길이는 선 자세보다 {(HM['bf_length_max']['mean'][0]-1)*100:.1f}%에서 {(HM['bf_length_max']['mean'][2]-1)*100:.1f}%로 조금만 늘었습니다. 부상을 예측하는 숫자는 아닙니다.</div>
+</div>
+
+<div class="card">
+ <h3>투구, 팔꿈치 안쪽 부담이 커지는 순간 <span style="font-weight:400;color:var(--text2);font-size:15px">· 투수 100명의 직구</span></h3>
+ <div class="meta">팔꿈치 안쪽이 벌어지려는 힘이 <b>언제, 얼마나</b> 커지는지 봅니다 · OpenBiomechanics Project 투수 100명 평균(CC BY-NC-SA 4.0) · 인대의 한계와 근육의 몫, 구속과 폼의 관계, 프로 투수 305명 추적 연구와 반대 의견을 함께 정리</div>
+ <div class="btns">
+  <a class="btn primary" href="elbow/index.html">팔꿈치 카드 열기</a>
+  <a class="btn" href="pitch/viewer/index.html#simple-kmmer">3D로 보기 (팔 최대로 젖히기)</a>
+ </div>
+ <div class="note">부담은 공을 놓을 때가 아니라 팔이 가장 뒤로 젖혀지기 {-EB['t_peak_mer']['mean']:.0f} ms 전에 최대가 됩니다. 평균 {EB['peak']['mean']:.0f} N·m이고 100명 모두 같은 때였습니다. 공을 놓는 순간에는 {EB['at_br']['mean']:.0f} N·m로 거의 사라집니다. 부상을 예측하는 숫자는 아닙니다.</div>
 </div>
 
 <h2>EMG 아카이브</h2>
