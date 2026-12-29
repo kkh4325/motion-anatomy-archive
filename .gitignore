@@ -35,3 +35,6 @@ rajagopal_sim/CMC/s[tq]*/base2016.osim
 rajagopal_sim/CMC/s[tq]*/com.osim
 rajagopal_sim/CMC/s[tq]*/refined.osim
 rajagopal_sim/CMC/s[tq]*/final.osim
+# copied from viewer/ by the card and site builders
+card_elbow/three.min.js
+card_ankle/three.min.js

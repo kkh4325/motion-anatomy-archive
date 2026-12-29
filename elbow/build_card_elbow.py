@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Card 11: baseball pitching, the moment the inner-elbow load peaks (100 pitchers, group values). Writes card_elbow/index.html from elbow/elbow_100.json and elbow/figure_pitch.json.
+"""Card 11: baseball pitching, the moment the inner-elbow load peaks (100 pitchers, group values). Writes card_elbow/index.html from elbow/elbow_100.json, elbow/figure_pitch.json and the 3D figure in card3d/ (elbow_mesh.json, scene.js, elbow.js).
 Style comes from card_sit/index.html.   usage: python3 elbow/build_card_elbow.py"""
-import json,re,pathlib
+import json,re,pathlib,shutil
 HOME=pathlib.Path(__file__).resolve().parent.parent; SITE='https://kkh4325.github.io/motion-anatomy-archive/'
 D=json.load(open(HOME/'elbow/elbow_100.json')); FG=json.load(open(HOME/'elbow/figure_pitch.json')); EMG=json.load(open(HOME/'pitch/digiovine1992.json'))['muscles']
 S=D['summary']; N=D['pitchers']; V=lambda k,d=0,w='mean':f'{S[k][w]:.{d}f}'
 base=(HOME/'card_sit/index.html').read_text(encoding='utf-8'); css=re.search(r'<style>.*?</style>',base,re.S).group(0)
-css=css.replace('</style>','''.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .chart{padding:10px;min-width:0}.duo svg{max-width:360px;margin:0 auto;display:block;width:100%}.duo h3{margin:0 0 4px;font-size:15px}
+css=css.replace('</style>','''.stage canvas{display:block;width:100%;height:auto;aspect-ratio:1/1}.stage .chart{padding:10px;min-width:0}.stage h3{margin:0 0 4px;font-size:15px}.stage p{margin:4px 0 0;font-size:12px;line-height:1.45}.stage{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:640px){.stage{grid-template-columns:1fr}.stage canvas{aspect-ratio:4/3}}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .chart{padding:10px;min-width:0}.duo svg{max-width:360px;margin:0 auto;display:block;width:100%}.duo h3{margin:0 0 4px;font-size:15px}
 .rd{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:13px;margin:10px 0 0}.rd .bar{height:9px;border-radius:0 4px 4px 0;background:var(--surface-2);overflow:hidden}.rd .bar i{display:block;height:100%;border-radius:0 4px 4px 0}.rd b{font-variant-numeric:tabular-nums;text-align:right;min-width:72px;white-space:nowrap}
 .play{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}.play input[type=range]{flex:1 1 200px;min-width:0}.moments{display:flex;gap:6px;flex-wrap:wrap}
 .chart svg text{font-variant-numeric:tabular-nums}td.num{white-space:nowrap}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.g2 .chart{min-width:0}
@@ -29,7 +29,6 @@ hang=S['peak']['mean']/.30/9.81; W=D['within']; B=D['between']; fifth=D['speed_f
 top=round(-S['t_peak_mer']['mean'])
 hb=[('투구 중 팔꿈치 전체에 걸린 값<br><span class="muted">'+f'{N}명 평균</span>',S['peak']['mean'],f"{V('peak')} N·m",'var(--s2)'),('시신의 원래 인대가 끊어진 값<br><span class="muted">Bernholt 2019</span>',36.9,'37 ± 10','var(--s1)'),('시신의 원래 인대가 끊어진 값<br><span class="muted">Lynch 2013</span>',25.42,'25 ± 7','var(--s1)'),('새로 이어 붙인 인대, 수술 직후 상태<br><span class="muted">Bernholt 2019, 도킹 방식</span>',18.3,'18 ± 4','var(--s1)')]
 hbar=''.join(f'<div class="hr"><span>{n}</span><b>{t}</b><span class="bar"><i style="width:{v/1.2:.1f}%;background:{c}"></i></span></div>' for n,v,t,c in hb)
-xy=[p for f in FG['frames'] for p in f]; fit=lambda k,pad:(min(p[k] for p in xy)-pad,max(p[k] for p in xy)+pad); sx,fy=fit(0,.12),fit(1,.12); SC=min(284/(sx[1]-sx[0]),284/(fy[1]-fy[0]),228/1.72); X0=150-SC*(sx[0]+sx[1])/2; Y0=150-SC*(fy[0]+fy[1])/2
 body=f'''</head>
 <body>
 <div class="wrap">
@@ -37,33 +36,31 @@ body=f'''</head>
  <div>
   <div class="kicker">Motion EMG Archive · Card 11 · 위험이 커지는 순간</div>
   <h1>투구, 팔꿈치 안쪽 부담이 커지는 순간</h1>
-  <p class="sub">투수 {N}명의 직구를 겹쳐 보고, <b>팔꿈치 안쪽이 벌어지려는 힘</b>이 언제 얼마나 커지는지 봅니다. 다치는 장면을 재현한 카드가 아닙니다.</p>
+  <p class="sub">투수 {N}명의 직구를 겹쳐 보고, <b>팔꿈치 안쪽이 벌어지려는 힘</b>이 언제 얼마나 커지는지 봅니다. 다치는 순간의 기록이 아니라, 공을 던질 때마다 되풀이되는 부담입니다.</p>
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{PV}#simple-kmmer" style="text-decoration:none">3D로 보기 (팔 최대로 젖히기)</a><a class="btn" href="{P1}" style="text-decoration:none">오타니형 투구 카드</a><a class="btn" href="{P2}" style="text-decoration:none">야마모토형 투구 카드</a><button class="btn" id="themeBtn">다크/라이트</button></div>
 </header>
 
 <h2 style="margin-top:0">한눈에 보기</h2>
-<div class="duo">
- <div class="chart"><h3>옆에서 <span class="muted" style="font-weight:400;font-size:12px">오른쪽이 홈</span></h3><svg id="figS" viewBox="0 0 300 246" role="img" aria-label="공을 던지는 투수의 옆모습"></svg></div>
- <div class="chart"><h3>포수 쪽에서 <span class="muted" style="font-weight:400;font-size:12px">오른손 투수</span></h3><svg id="figF" viewBox="0 0 300 246" role="img" aria-label="공을 던지는 투수를 포수 쪽에서 본 모습"></svg></div>
+<div class="stage">
+ <div class="chart"><h3>던지는 몸 <span class="muted" style="font-weight:400;font-size:12px">오른쪽이 홈, 오른손 투수</span></h3><canvas id="cF" role="img" aria-label="공을 던지는 뼈 모형"></canvas><p class="muted">동그라미 친 팔꿈치를 옆에 크게 그렸다.</p></div>
+ <div class="chart"><h3>그때 팔꿈치 안에서는 <span class="muted" style="font-weight:400;font-size:12px">손 쪽에서 본 앞면</span></h3><canvas id="cN" role="img" aria-label="팔꿈치 안쪽이 벌어지고 안쪽 인대가 당겨지는 모습"></canvas><p class="muted">화살표가 아래팔을 바깥으로 꺾는 힘이다. 파란 뼈는 힘이 없을 때의 자리.</p></div>
 </div>
+<p class="muted" style="font-size:12.5px;margin:8px 0">그림을 끌면 돌려 볼 수 있고, 두 번 누르면 처음 방향으로 돌아온다.</p>
 <div class="play"><button class="btn" id="pl" aria-label="재생 또는 정지">재생</button><input type="range" id="sl" min="-150" max="60" step="1" value="-{top}" aria-label="투구의 시각"><span id="pv" class="muted" style="min-width:210px;font-size:13px"></span></div>
 <div class="moments"><button class="chip" data-p="{FG['fc_ms']}">앞발 닿기</button><button class="chip" data-p="-50">젖히기 시작</button><button class="chip" data-p="-{top}">부담이 가장 큰 순간</button><button class="chip" data-p="0">가장 뒤로 젖혀짐</button><button class="chip" data-p="{FG['br_ms']}">공 놓기</button></div>
 <div class="rd" id="rd"></div>
 <div class="g2" style="margin-top:12px" id="ch0"></div>
-<p class="muted" style="font-size:12.5px">움직이는 사람은 카드 07에 쓴 대학 투수 한 명(던지는 손은 오른손)이고, 아래 숫자와 곡선은 {N}명 평균이다. 팔꿈치의 주황 원이 클수록 안쪽 부담이 크다. 시간 0은 어깨가 가장 뒤로 젖혀진 순간이고, 재생은 실제의 약 20분의 1 속도다.</p>
+<p class="muted" style="font-size:12.5px"><b>팔꿈치가 벌어진 정도는 실제보다 훨씬 크게 그렸다.</b> 잰 값이 아니라 {N}명 평균 부담에 비례해 벌어지게 한 것이고, 인대 색도 그 부담의 크기를 뜻한다. 던지는 몸은 카드 07에 쓴 대학 투수 한 명의 실제 움직임이며 다친 투구가 아니다. 시간 0은 어깨가 가장 뒤로 젖혀진 순간이고, 재생은 실제의 약 20분의 1 속도다.</p>
 
 <div class="note"><b>핵심</b> · 안쪽 부담은 공을 놓을 때가 아니라 <b>팔이 가장 뒤로 젖혀지기 직전</b>에 가장 크다. {N}명이 모두 그랬다. 평균 {V('peak')} N·m로, 젖힘이 끝나기 {top} ms 전, 공을 놓기 {V('t_peak_br')} ms 전이다. 공을 놓는 순간에는 평균 {V('at_br')} N·m로 거의 사라진다.</div>
 
 <h2>어떤 힘인가</h2>
-<div class="split"><div>
+<div><div>
 <p style="font-size:14px;margin-top:0">몸통과 위팔이 먼저 앞으로 돌면 아래팔과 공은 뒤에 남으려 한다. 그 사이에서 팔꿈치는 <b>바깥으로 꺾이려는 힘</b>(외반)을 받는다. 안쪽은 벌어지고 바깥쪽은 눌린다.</p>
 <p style="font-size:14px">이 카드의 숫자는 그 힘에 맞서 팔꿈치가 안쪽으로 버티는 크기(내반 모멘트)다. 평균 {V('peak')} N·m는 팔꿈치에서 30 cm 떨어진 손목에 약 <b>{hang:.0f} kg</b>을 매달아 옆으로 꺾는 크기와 같다.</p>
-<p style="font-size:14px;margin-bottom:0">근육, 인대, 뼈가 나눠 맡은 <b>합계</b>이며, 인대 하나가 받는 힘이 아니다.</p></div>
-<svg viewBox="0 0 240 210" role="img" aria-label="팔꿈치 안쪽은 벌어지고 바깥쪽은 눌리는 모식도"><g fill="var(--surface-2)" stroke="var(--text-2)" stroke-width="1.6" stroke-linejoin="round"><path d="M104 12 L136 12 L138 66 Q152 74 166 86 L162 104 L84 104 Q78 90 90 78 L102 66 Z"/><path d="M124 113 L166 126 L154 200 L132 196 Z"/><path d="M86 107 L116 111 L122 194 L102 192 Z"/></g>
-<path d="M164 100 L163 128" stroke="var(--s2)" stroke-width="7" stroke-linecap="round"/><g stroke="var(--s2)" stroke-width="2.2" fill="none"><path d="M182 104 V86 M177 92 L182 86 L187 92"/><path d="M182 122 V140 M177 134 L182 140 L187 134"/></g><g stroke="var(--s1)" stroke-width="2.2" fill="none"><path d="M64 82 V98 M59 92 L64 98 L69 92"/><path d="M64 130 V114 M59 120 L64 114 L69 120"/></g>
-<g font-size="12" fill="var(--text-2)"><text x="194" y="108">안쪽</text><text x="194" y="123">벌어짐</text><text x="14" y="104">바깥쪽</text><text x="14" y="119">눌림</text><text x="146" y="30">위팔뼈</text></g></svg></div>
-<p class="muted" style="font-size:12.5px">그림은 이해를 돕는 모식도다. 주황 띠가 안쪽 곁인대(척골측부인대)이고, 벌어진 정도는 과장했다.</p>
+<p style="font-size:14px;margin-bottom:0">근육, 인대, 뼈가 나눠 맡은 <b>합계</b>이며, 인대 하나가 받는 힘이 아니다.</p></div></div>
+
 
 <h2>언제, 얼마나</h2>
 <div class="tablewrap"><table>
@@ -176,23 +173,16 @@ body=f'''</head>
  <li>Lin F, Kohli N, Perlmutter S, et al. Muscle contribution to elbow joint valgus stability. J Shoulder Elbow Surg 2007;16:795–802. {doi('10.1016/j.jse.2007.03.024')} — 시신 실험</li>
 </ol>
 <p class="muted" style="font-size:12.5px">2~7번은 원문이나 표를 확인했고, 8~19번은 PubMed에서 초록만 읽었다.</p>
-<footer>교육용 자료다. 부상 진단이나 복귀 시점을 정하는 데 쓰지 말 것. 이 카드의 계산 결과는 바탕 자료와 같은 CC BY-NC-SA 4.0이다. <a href="{HAM}">첫 부상 카드: 달리기와 햄스트링</a></footer>
+<footer>교육용 자료다. 부상 진단이나 복귀 시점을 정하는 데 쓰지 말 것. 이 카드의 계산 결과는 바탕 자료와 같은 CC BY-NC-SA 4.0이다. 뼈와 근육 모형: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP(면을 줄이고 자세를 입힘). 안쪽 인대는 이 카드에서 그려 넣었다. <a href="{HAM}">첫 부상 카드: 달리기와 햄스트링</a></footer>
 </div>
 <div class="tip" id="tip"></div>
 '''
-js='''<script>
+js='<script src="three.min.js"></script>\n<script>const MESH='+(HOME/'card3d/elbow_mesh.json').read_text()+';\n'+(HOME/'card3d/scene.js').read_text()+(HOME/'card3d/elbow.js').read_text()+'</script>\n'+'''<script>
 const D=__D__,G=__G__,R5=__R__,tip=document.getElementById('tip'),$=i=>document.getElementById(i),T=D.t;
 const at=(a,t)=>{const u=Math.max(0,Math.min(T.length-1.0001,(t-T[0])/5)),i=Math.floor(u),f=u-i;return a[i]+(a[i+1]-a[i])*f};
-const J={};G.joints.forEach((n,i)=>J[n]=i);
-function pose(t){const u=Math.max(0,Math.min(T.length-1.0001,(t-T[0])/5)),i=Math.floor(u),f=u-i;return G.frames[i].map((p,j)=>p.map((v,k)=>v+(G.frames[i+1][j][k]-v)*f))}
-function fig(P,view,load){const q=n=>{const p=P[J[n]];return view=='s'?[__X0__+p[0]*__SC__,236-p[2]*__SC__]:[__Y0__+p[1]*__SC__,236-p[2]*__SC__]},c='var(--text-2)',L=(a,b,w,o,k)=>{const A=q(a),B=q(b);return `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${k||c}" stroke-width="${w}" stroke-linecap="round" opacity="${o||1}"/>`};
- const S=q('shoulder_jc'),GS=q('glove_shoulder_jc'),RH=q('rear_hip'),LH=q('lead_hip'),N=q('thorax_prox'),E=q('elbow_jc'),H=q('hand_jc'),m=[(RH[0]+LH[0])/2,(RH[1]+LH[1])/2],l=Math.hypot(N[0]-m[0],N[1]-m[1])||1,hd=[N[0]+(N[0]-m[0])/l*21,N[1]+(N[1]-m[1])/l*21],r=Math.max(0,load)/112;
- return `<line x1="8" x2="292" y1="240" y2="240" stroke="var(--grid)" stroke-width="2"/>`+L('rear_hip','rear_knee_jc',8,.45)+L('rear_knee_jc','rear_ankle_jc',7,.45)+L('lead_hip','lead_knee_jc',8,.75)+L('lead_knee_jc','lead_ankle_jc',7,.75)+L('glove_shoulder_jc','glove_elbow_jc',6,.4)+L('glove_elbow_jc','glove_wrist_jc',5,.4)
- +`<path d="M${S} L${GS} L${LH} L${RH} Z" fill="var(--grid)" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><circle cx="${hd[0]}" cy="${hd[1]}" r="13" fill="var(--grid)" stroke="${c}" stroke-width="2"/>`
- +`<circle cx="${E[0]}" cy="${E[1]}" r="${(5+r*20).toFixed(1)}" fill="var(--s2)" opacity=".45"/>`+L('shoulder_jc','elbow_jc',9)+L('elbow_jc','wrist_jc',8)+L('wrist_jc','hand_jc',7)+(t0<=G.br_ms?`<circle cx="${H[0]}" cy="${H[1]}" r="5.5" fill="var(--surface)" stroke="${c}" stroke-width="2"/>`:'')
- +`<circle cx="${E[0]}" cy="${E[1]}" r="5.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="1.5"/>`}
-let t0=0;const sl=$('sl');let mark=()=>{};
-function show(){t0=+sl.value;const P=pose(t0),v=at(D.v,t0),e=at(D.e,t0),s=at(D.s,t0);$('figS').innerHTML=fig(P,'s',v);$('figF').innerHTML=fig(P,'f',v);
+const no3d=ids=>ids.forEach(i=>{const p=document.createElement('p');p.className='muted';p.textContent='이 기기에서는 3D 그림을 그릴 수 없습니다. 아래 숫자와 곡선은 그대로 볼 수 있습니다.';$(i).replaceWith(p)});
+let t0=0;const sl=$('sl');let mark=()=>{},G3=null;try{G3=Elbow3D(MESH,t=>at(D.v,t),t=>at(D.e,t),{full:$('cF'),near:$('cN')})}catch(e){no3d(['cF','cN'])}
+function show(){t0=+sl.value;const v=at(D.v,t0),e=at(D.e,t0),s=at(D.s,t0);if(G3)G3.show(t0);
  const row=(n,q,mx,t,c)=>`<span>${n}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,q/mx*100))}%;background:${c}"></i></span><b>${t}</b>`;
  $('rd').innerHTML=row('팔꿈치 안쪽 부담',v,120,v.toFixed(0).replace('-','−')+' N·m','var(--s2)')+row('어깨 젖힘(바깥돌림)',s,180,s.toFixed(0).replace('-','−')+'°','var(--s1)')+row('팔꿈치 굽힘',e,180,e.toFixed(0)+'°','var(--s1)');
  $('pv').textContent=(t0>0?'+':t0<0?'−':'')+Math.abs(t0)+' ms · '+(t0<G.fc_ms?'앞발이 닿기 전':t0<-55?'앞발이 닿은 뒤':t0<-22?'빠르게 젖혀지는 중':t0<-3?'부담이 가장 큰 때':t0<=6?'가장 뒤로 젖혀짐':t0<G.br_ms-3?'앞으로 뿌리는 중':t0<=G.br_ms+3?'공 놓기':'팔 멈추기');mark(t0)}
@@ -219,12 +209,12 @@ function chart(host,{title,desc,xs,series,cols,ymin,ymax,step,xt,xl,band,marks,p
 mark=chart($('ch0'),{title:'팔꿈치 안쪽 부담의 시간 흐름',desc:'N·m · 선은 평균, 띠는 ± 표준편차 · 가로는 어깨가 가장 뒤로 젖혀진 순간부터의 시간(ms)',xs:T,series:[{name:'안쪽 부담',v:D.v}],cols:['var(--s2)'],band:[D.v.map((v,j)=>v-D.sd[j]),D.v.map((v,j)=>v+D.sd[j])],ymin:-40,ymax:140,step:20,xt:[-150,-100,-50,0,50],xl:'시간(ms)',marks:[[-__FC__,'앞발 닿기'],[0,'젖힘 끝','end'],[__BR__,'공 놓기','start']],wide:1});
 chart($('ch1'),{title:'구속에 따른 안쪽 부담',desc:'N·m · 구속 순서로 20명씩 다섯 묶음 · 점은 평균, 세로선은 가장 작은 사람부터 큰 사람까지 · 가로는 시속 km',xs:R5.map(r=>r.speed),series:[{name:'평균',v:R5.map(r=>r.peak)}],cols:['var(--s2)'],rangeOf:R5.map(r=>[r.lo,r.hi]),ymin:0,ymax:200,step:50,xt:[125,130,135,140,145],pts:[120,150],xl:'시속(km)',wide:1});
 show();
-$('themeBtn').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark'};
+$('themeBtn').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';show()};
 </script>
 </body>
 </html>
 '''
-c=D['curve']; js=js.replace('__D__',json.dumps(dict(t=D['t_ms'],v=c['varus_Nm']['mean'],sd=c['varus_Nm']['sd'],e=c['elbow_flexion']['mean'],s=c['shoulder_er']['mean']),separators=(',',':'))).replace('__G__',json.dumps({k:FG[k] for k in('joints','frames','fc_ms','br_ms')},separators=(',',':'))).replace('__R__',json.dumps(fifth)).replace('__SC__',f'{SC:.1f}').replace('__X0__',f'{X0:.1f}').replace('__Y0__',f'{Y0:.1f}').replace('__FC__',V('fc_mer')).replace('__BR__',V('mer_br'))
+c=D['curve']; js=js.replace('__D__',json.dumps(dict(t=D['t_ms'],v=c['varus_Nm']['mean'],sd=c['varus_Nm']['sd'],e=c['elbow_flexion']['mean'],s=c['shoulder_er']['mean']),separators=(',',':'))).replace('__G__',json.dumps({k:FG[k] for k in('fc_ms','br_ms')},separators=(',',':'))).replace('__R__',json.dumps(fifth)).replace('__FC__',V('fc_mer')).replace('__BR__',V('mer_br'))
 head=f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -233,4 +223,4 @@ head=f'''<!DOCTYPE html>
 <title>투구, 팔꿈치 안쪽 부담이 커지는 순간 · Motion EMG Archive</title>
 <meta name="claude:search" content="야구 투구에서 팔꿈치 안쪽(척골측부인대 쪽) 부담이 커지는 순간을 다룬 부상 카드 11. 투수 100명의 직구에서 내반 모멘트의 시점과 크기, 인대의 한계, 근육의 몫, 구속과 폼의 관계, 추적 연구와 반대 의견을 정리.">
 '''
-(HOME/'card_elbow').mkdir(exist_ok=True); (HOME/'card_elbow/index.html').write_text(head+css+body+js,encoding='utf-8'); print('card_elbow/index.html',len(head+css+body+js))
+(HOME/'card_elbow').mkdir(exist_ok=True); (HOME/'card_elbow/index.html').write_text(head+css+body+js,encoding='utf-8'); shutil.copy(HOME/'viewer/three.min.js',HOME/'card_elbow/three.min.js'); print('card_elbow/index.html',len(head+css+body+js))

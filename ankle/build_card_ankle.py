@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """Card 12: lateral ankle sprain, the moment the ankle turns in (one accidental sprain in a laboratory against two uninjured trials of the same person, plus literature).
 Writes card_ankle/index.html from ankle/kristianslund_curves.json and ankle/cases.json. Style comes from card_sit/index.html.   usage: python3 ankle/build_card_ankle.py"""
-import json,re,pathlib
+import json,re,pathlib,shutil
 HOME=pathlib.Path(__file__).resolve().parent.parent; SITE='https://kkh4325.github.io/motion-anatomy-archive/'
 K=json.load(open(HOME/'ankle/kristianslund_curves.json')); CASES=json.load(open(HOME/'ankle/cases.json'))['cases']; PL=json.load(open(HOME/'card_data_stairs2.json'))['emg']['channels']['PL']['cycle_emg']
-n=K['t_ms'].index(240)+1; T=K['t_ms'][:n]; C={k:{s:K[k][s][:n] for s in('sprain','control')} for k in('inversion','internal_rotation','inversion_moment','vertical_force')}
+n=K['t_ms'].index(240)+1; T=K['t_ms'][:n]; C={k:{s:K[k][s][:n] for s in('sprain','control')} for k in('plantarflexion','inversion','internal_rotation','inversion_moment','vertical_force')}
 base=(HOME/'card_sit/index.html').read_text(encoding='utf-8'); css=re.search(r'<style>.*?</style>',base,re.S).group(0)
-css=css.replace('</style>','''.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .chart{padding:10px;min-width:0}.duo svg{max-width:340px;margin:0 auto;display:block;width:100%}.duo h3{margin:0 0 4px;font-size:15px}
+css=css.replace('</style>','''.stage canvas{display:block;width:100%;height:auto;aspect-ratio:1/1}.stage .chart{padding:10px;min-width:0}.stage h3{margin:0 0 4px;font-size:15px}.stage p{margin:4px 0 0;font-size:12px;line-height:1.45}.stage{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}@media (max-width:820px){.stage{grid-template-columns:1fr 1fr;gap:8px}.stage .wide{grid-column:1/-1}.stage .wide canvas{aspect-ratio:3/2}}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .chart{padding:10px;min-width:0}.duo svg{max-width:340px;margin:0 auto;display:block;width:100%}.duo h3{margin:0 0 4px;font-size:15px}
 .rd{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:13px;margin:10px 0 0}.rd .bar{height:9px;border-radius:0 4px 4px 0;background:var(--surface-2);overflow:hidden}.rd .bar i{display:block;height:100%;border-radius:0 4px 4px 0}.rd b{font-variant-numeric:tabular-nums;text-align:right;min-width:72px;white-space:nowrap}
 .play{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}.play input[type=range]{flex:1 1 200px;min-width:0}.moments{display:flex;gap:6px;flex-wrap:wrap}
 .chart svg text{font-variant-numeric:tabular-nums}td.num{white-space:nowrap}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.g2 .chart{min-width:0}@media (min-width:700px){.g2{grid-template-columns:1fr 1fr}}
@@ -29,22 +29,23 @@ body=f'''</head>
  <div>
   <div class="kicker">Motion EMG Archive · Card 12 · 위험이 커지는 순간</div>
   <h1>발목을 삐끗하는 0.2초</h1>
-  <p class="sub">방향을 바꾸다 발목을 접질린 한 번과, 같은 사람이 문제없이 디딘 두 번을 겹쳐 보고 <b>어디서부터 갈라지는지</b> 봅니다. 다치는 장면을 재현한 카드가 아닙니다.</p>
+  <p class="sub">방향을 바꾸다 발목을 접질린 한 번과, 같은 사람이 문제없이 디딘 두 번을 겹쳐 보고 <b>어디서부터 갈라지는지</b> 봅니다. 그림은 표준 뼈 모형에 논문의 각도를 입힌 설명용 움직임이며, 그 선수의 영상이 아닙니다.</p>
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{ST2V}#simple-kmland" style="text-decoration:none">3D로 보기 (계단에서 발 닿기)</a><a class="btn" href="{ST2}" style="text-decoration:none">계단 내려가기 카드</a><a class="btn" href="{RUN}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button></div>
 </header>
 
 <h2 style="margin-top:0">한눈에 보기</h2>
-<div class="duo">
- <div class="chart"><h3>뒤에서 <span class="muted" style="font-weight:400;font-size:12px">오른발, 안쪽 꺾임</span></h3><svg id="figB" viewBox="0 0 300 222" role="img" aria-label="뒤에서 본 오른발이 안쪽으로 꺾이는 모식도"></svg></div>
- <div class="chart"><h3>위에서 <span class="muted" style="font-weight:400;font-size:12px">오른발, 안쪽 돌아감</span></h3><svg id="figT" viewBox="0 0 300 222" role="img" aria-label="위에서 본 오른발이 안쪽으로 돌아가는 모식도"></svg></div>
+<div class="stage">
+ <div class="chart"><h3>문제없던 디딤</h3><canvas id="cA" role="img" aria-label="발바닥이 바닥에 붙은 채 디디는 오른발"></canvas></div>
+ <div class="chart"><h3>삐끗한 디딤</h3><canvas id="cB" role="img" aria-label="발의 바깥 모서리가 바닥에 걸려 안쪽으로 꺾이는 오른발"></canvas></div>
+ <div class="chart wide"><h3>삐끗할 때 바깥쪽 인대</h3><canvas id="cC" role="img" aria-label="바깥쪽에서 크게 본 발목뼈와 바깥쪽 인대"></canvas></div>
 </div>
-<div class="legend"><span><i style="background:var(--s2)"></i>삐끗한 시행</span><span><i style="background:var(--s1)"></i>문제없던 두 시행의 평균(점선 발)</span></div>
+<p class="muted" style="font-size:12.5px;margin:8px 0">같은 사람의 두 디딤을 오른발 모형으로 뒤에서 본 모습이다. 파란 화살표는 바닥이 발을 밀어 올리는 힘, 붉은 띠는 종아리 바깥 근육(비골근). 그림을 끌면 돌려 볼 수 있고, 두 번 누르면 처음 방향으로 돌아온다.</p>
 <div class="play"><button class="btn" id="pl" aria-label="재생 또는 정지">재생</button><input type="range" id="sl" min="-50" max="240" step="1" value="138" aria-label="발이 닿은 뒤의 시각"><span id="pv" class="muted" style="min-width:210px;font-size:13px"></span></div>
 <div class="moments"><button class="chip" data-p="0">발 닿기</button><button class="chip" data-p="45">첫 번째 꺾임</button><button class="chip" data-p="78">잠깐 돌아옴</button><button class="chip" data-p="138">꺾는 힘이 가장 큼</button><button class="chip" data-p="190">꺾임이 가장 큼</button></div>
 <div class="rd" id="rd"></div>
 <div class="g2" style="margin-top:12px" id="ch0"></div>
-<p class="muted" style="font-size:12.5px">그림은 정강이를 고정해 두고 발이 얼마나 돌았는지만 보여 주는 모식도이며, 실제 뼈 모양이나 부상 장면이 아니다. 곡선은 Kristianslund 2011의 그림 1을 숫자로 읽은 어림값이다. 재생은 실제의 약 20분의 1 속도다.</p>
+<p class="muted" style="font-size:12.5px"><b>발목의 각도는 논문 값, 발이 바닥에 놓인 모양은 가정이다.</b> 논문에는 정강이에 대한 발의 각도만 있어, 발의 바깥 모서리가 바닥에 걸리고 몸이 그 위로 넘어가는 모양으로 놓았다. 인대 색은 꺾는 힘의 크기를 뜻하며 인대마다 받은 힘이나 끊어짐을 계산한 것이 아니다. 곡선은 Kristianslund 2011의 그림 1과 2를 숫자로 읽은 어림값이다. 재생은 실제의 약 20분의 1 속도다.</p>
 
 <div class="note"><b>핵심</b> · 발이 닿고 0.05초 안에 이미 갈라졌다. 삐끗한 시행은 안쪽으로 16°, 문제없던 두 시행은 5°와 6°였다. 잠깐 돌아오는 듯하다가 80 ms부터 다시 꺾여 138 ms에 꺾는 힘이 79 N·m로 가장 컸다. <b>발목이 돌아가는 것을 느끼고 힘을 주기에는 너무 짧은 시간</b>이다. 그래서 발이 닿기 전의 준비가 중요하다는 설명이 나온다.</div>
 
@@ -128,7 +129,7 @@ body=f'''</head>
 <ul style="font-size:13px">
  <li>곡선: 논문 그림 1과 2의 선을 화소에서 읽어 5 ms 간격의 숫자로 옮겼다. 문제없던 두 시행은 선이 겹쳐 하나씩 가르기 어려워 가운데 값 하나로 읽었다.</li>
  <li>확인: 본문에 적힌 값과 견줬다. 138 ms의 꺾는 힘은 79로 같고, 안쪽 꺾임은 24°(본문 23°), 안쪽 돌아감은 {[v for t,v in zip(T,C['internal_rotation']['sprain']) if t==140][0]:.0f}°(140 ms, 본문 46°는 138 ms)였다. 짧게 솟은 꼭대기는 몇 % 낮게 읽힌다(첫 번째 꺾임 15°, 본문 16°).</li>
- <li>그림의 발: 읽은 각도만큼 정강이에 대해 돌린 것이다. 주황 띠는 바깥쪽 인대가 놓인 쪽을 나타낼 뿐, 늘어난 길이를 계산한 것이 아니다.</li>
+ <li>그림의 발: 표준 뼈 모형(이 선수의 뼈가 아님)에 읽은 각도 세 가지를 입혔다. 안쪽 꺾임의 85%는 발이 바닥에서 기운 것으로, 나머지는 정강이가 기운 것으로 나눴고, 안쪽 돌아감은 30%만 발이 돌고 나머지는 정강이가 반대로 돈 것으로 나눴다. 이 비율은 보기 좋게 정한 가정이다. 화살표의 길이는 논문의 바닥 힘에 비례하지만 닿는 자리와 방향은 가정이다. 두 인대는 이 카드에서 그려 넣었다.</li>
  <li>논문의 그림과 원문은 저장소에 없다.</li>
 </ul></details>
 
@@ -157,23 +158,16 @@ body=f'''</head>
  <li>Eechaute C, Vaes P, Duquet W, et al. Sudden ankle inversion measurements in patients with chronic ankle instability. Gait Posture 2009;30:82–86. {doi('10.1016/j.gaitpost.2009.03.006')}</li>
 </ol>
 <p class="muted" style="font-size:12.5px">1~3번은 원문을 확인했고, 4~21번은 PubMed에서 초록만 읽었다.</p>
-<footer>교육용 자료다. 부상 진단이나 복귀 시점을 정하는 데 쓰지 말 것. 다른 부상 카드: <a href="{HAM}">달리기와 햄스트링</a> · <a href="{ELB}">투구와 팔꿈치 안쪽</a></footer>
+<footer>교육용 자료다. 부상 진단이나 복귀 시점을 정하는 데 쓰지 말 것. 뼈·근육·피부 모형: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP(면을 줄이고 자세를 입힘). 다른 부상 카드: <a href="{HAM}">달리기와 햄스트링</a> · <a href="{ELB}">투구와 팔꿈치 안쪽</a></footer>
 </div>
 <div class="tip" id="tip"></div>
 '''
-js='''<script>
+js='<script src="three.min.js"></script>\n<script>const MESH='+(HOME/'card3d/ankle_mesh.json').read_text()+';\n'+(HOME/'card3d/scene.js').read_text()+(HOME/'card3d/ankle.js').read_text()+'</script>\n'+'''<script>
 const D=__D__,tip=document.getElementById('tip'),$=i=>document.getElementById(i),T=D.t;
 const at=(a,t)=>{const u=Math.max(0,Math.min(T.length-1.0001,(t-T[0])/5)),i=Math.floor(u),f=u-i;return a[i]+(a[i+1]-a[i])*f},mn=(v,d=0)=>{const q=(+v).toFixed(d);return (+q===0?(0).toFixed(d):q).replace('-','−')};
-const rot=(p,c,a)=>{const r=a*Math.PI/180,x=p[0]-c[0],y=p[1]-c[1];return [c[0]+x*Math.cos(r)-y*Math.sin(r),c[1]+x*Math.sin(r)+y*Math.cos(r)]};
-const HEEL='<path d="M130 126 Q150 110 170 126 L177 172 Q150 184 123 172 Z"/><rect x="106" y="175" width="88" height="15" rx="7"/>',FOOT='<path d="M127 178 Q127 202 150 202 Q173 202 172 178 C172 152 187 118 185 84 Q182 52 160 42 Q138 34 126 46 Q119 56 121 82 C123 112 129 146 127 178 Z"/>',tx=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="12" text-anchor="${a||'middle'}" fill="var(--text-2)">${t}</text>`;
-const arc=(c,r,a0,a1)=>{const p=a=>[c[0]+r*Math.sin(a*Math.PI/180),c[1]-r*Math.cos(a*Math.PI/180)],A=p(a0),B=p(a1);return `M${A[0].toFixed(1)} ${A[1].toFixed(1)}A${r} ${r} 0 0 ${a1>a0?1:0} ${B[0].toFixed(1)} ${B[1].toFixed(1)}`};
-function back(a,b){const c=[150,116],L=rot([172,152],c,a),g=(q,f)=>`<g transform="rotate(${q.toFixed(1)} 150 116)" ${f}>${HEEL}</g>`;
- return `<path d="M128 6 L128 84 Q112 96 118 124 L130 122 Q150 100 170 122 L176 142 Q190 142 188 116 Q186 92 172 84 L172 6" fill="var(--surface-2)" stroke="var(--text-2)" stroke-width="2" stroke-linejoin="round"/>`+g(a,'fill="var(--s2)" fill-opacity=".28" stroke="var(--s2)" stroke-width="2.4" stroke-linejoin="round"')+g(b,'fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="5 4"')
- +`<path d="M182 138 L${L[0].toFixed(1)} ${L[1].toFixed(1)}" stroke="var(--s2)" stroke-width="6" stroke-linecap="round"/>`+tx(46,112,'안쪽')+tx(254,112,'바깥쪽')+tx(222,144,'바깥쪽 인대')+tx(150,216,'안쪽 꺾임 '+mn(a)+'°')}
-function top_(a,b){const c=[150,166],g=(q,f)=>`<g transform="rotate(${(-q).toFixed(1)} 150 166)" ${f}>${FOOT}</g>`;
- return g(a,'fill="var(--s2)" fill-opacity=".28" stroke="var(--s2)" stroke-width="2.4" stroke-linejoin="round"')+g(b,'fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="5 4"')+`<circle cx="150" cy="166" r="17" fill="var(--surface-2)" stroke="var(--text-2)" stroke-width="2"/><path d="M150 158 V30 M144 38 L150 30 L156 38" fill="none" stroke="var(--text-2)" stroke-width="1.5" stroke-dasharray="3 3"/>`+tx(150,20,'정강이가 향한 앞')+tx(30,190,'안쪽')+tx(262,190,'바깥쪽')+tx(150,218,'안쪽 돌아감 '+mn(a)+'°')}
-let t0=0;const sl=$('sl');let marks=[];
-function show(){t0=+sl.value;const i=at(D.inv.sprain,t0),j=at(D.inv.control,t0),r=at(D.rot.sprain,t0),s=at(D.rot.control,t0),q=at(D.mom.sprain,t0),k=at(D.mom.control,t0);$('figB').innerHTML=back(i,j);$('figT').innerHTML=top_(r,s);
+const no3d=ids=>ids.forEach(i=>{const p=document.createElement('p');p.className='muted';p.textContent='이 기기에서는 3D 그림을 그릴 수 없습니다. 아래 숫자와 곡선은 그대로 볼 수 있습니다.';$(i).replaceWith(p)});
+let t0=0;const sl=$('sl');let marks=[],G3=null;try{G3=Ankle3D(MESH,D,{normal:$('cA'),sprain:$('cB'),close:$('cC')})}catch(e){no3d(['cA','cB','cC'])}
+function show(){t0=+sl.value;const i=at(D.inv.sprain,t0),j=at(D.inv.control,t0),r=at(D.rot.sprain,t0),s=at(D.rot.control,t0),q=at(D.mom.sprain,t0),k=at(D.mom.control,t0);if(G3)G3.show(t0);
  const row=(n,v,mx,t,c)=>`<span>${n}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,v/mx*100))}%;background:${c}"></i></span><b>${t}</b>`;
  $('rd').innerHTML=row('안쪽 꺾임, 삐끗한 시행',i,60,mn(i)+'°','var(--s2)')+row('안쪽 꺾임, 문제없던 시행',j,60,mn(j)+'°','var(--s1)')+row('안쪽 돌아감, 삐끗한 시행',r,60,mn(r)+'°','var(--s2)')+row('안쪽 돌아감, 문제없던 시행',s,60,mn(s)+'°','var(--s1)')+row('꺾는 힘, 삐끗한 시행',q,90,mn(q)+' N·m','var(--s2)')+row('꺾는 힘, 문제없던 시행',k,90,mn(k)+' N·m','var(--s1)');
  $('pv').textContent=(t0>0?'+':t0<0?'−':'')+Math.abs(t0)+' ms · '+(t0<-3?'발이 닿기 전':t0<=5?'발 닿기':t0<=55?'첫 번째 꺾임':t0<=82?'잠깐 돌아옴':t0<128?'다시 꺾이는 중':t0<=148?'꺾는 힘이 가장 큰 때':t0<178?'계속 꺾이는 중':t0<=202?'꺾임이 가장 큰 때':'발이 떨어지는 중');marks.forEach(f=>f(t0))}
@@ -200,12 +194,12 @@ chart(H0,{title:'안쪽 꺾임',desc:'도(°) · 가로는 발이 닿은 뒤의 
 chart(H0,{title:'안쪽 돌아감',desc:'도(°) · 양수가 발끝이 안쪽을 향하는 방향',s:D.rot,unit:'°',ymin:-30,ymax:60,step:30,ev:[[0,'발 닿기']],lab:[[90,0,-48],[212,1,-14]]});
 chart(H0,{title:'발목을 안쪽으로 꺾는 힘',desc:'N·m · 음수는 바깥쪽으로 꺾는 방향',s:D.mom,unit:' N·m',ymin:-50,ymax:100,step:50,ev:[[0,'발 닿기']],lab:[[75,0,-52],[148,1,36]]});
 show();
-$('themeBtn').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark'};
+$('themeBtn').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';show()};
 </script>
 </body>
 </html>
 '''
-js=js.replace('__D__',json.dumps(dict(t=T,inv=C['inversion'],rot=C['internal_rotation'],mom=C['inversion_moment']),separators=(',',':')))
+js=js.replace('__D__',json.dumps(dict(t=T,inv=C['inversion'],rot=C['internal_rotation'],mom=C['inversion_moment'],pf=C['plantarflexion'],grf=C['vertical_force']),separators=(',',':')))
 head=f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -214,4 +208,4 @@ head=f'''<!DOCTYPE html>
 <title>발목을 삐끗하는 0.2초 · Motion EMG Archive</title>
 <meta name="claude:search" content="발목 염좌(안쪽 꺾임, 바깥쪽 인대 손상)를 다룬 부상 카드 12. 실험실에서 우연히 접질린 한 번과 문제없던 두 번의 꺾임 각도와 힘 비교, 비골근 반응 시간, 저측굴곡에 대한 오해, 실제 부상 아홉 사례, 균형 훈련과 보조기 근거를 정리.">
 '''
-(HOME/'card_ankle').mkdir(exist_ok=True); (HOME/'card_ankle/index.html').write_text(head+css+body+js,encoding='utf-8'); print('card_ankle/index.html',len(head+css+body+js))
+(HOME/'card_ankle').mkdir(exist_ok=True); (HOME/'card_ankle/index.html').write_text(head+css+body+js,encoding='utf-8'); shutil.copy(HOME/'viewer/three.min.js',HOME/'card_ankle/three.min.js'); print('card_ankle/index.html',len(head+css+body+js))

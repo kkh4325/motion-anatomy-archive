@@ -1,0 +1,25 @@
+// Ankle figure: the same right foot stepping twice. Joint angles are the curves of the card; how the foot sits on the floor is an assumption (see the card).
+function Ankle3D(MESH,D,cv){const T=THREE,st=Stage(),{S,sun,hue}=st,P=st.unpack(MESH),C=new T.Vector3(...MESH.centre),V=a=>new T.Vector3(...a),YF=.3,rad=Math.PI/180;
+ sun.position.set(-.5,1.3,.7);sun.target.position.set(.08,.05,.08);const sc=sun.shadow.camera;sc.left=sc.bottom=-.5;sc.right=sc.top=.5;sc.near=.1;sc.far=3;sun.shadow.radius=4;
+ const floor=new T.Mesh(new T.CircleGeometry(.34,64),new T.MeshStandardMaterial({color:hue(0xd9dee2),roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.set(.1,-.0005,.09);floor.receiveShadow=true;S.add(floor);st.floor=floor;
+ const bone=new T.MeshStandardMaterial({color:hue(0xefe6d2),roughness:.62}),mus=new T.MeshStandardMaterial({color:hue(0xb5493c),roughness:.6}),M={};for(const n of ['tibia','fibula','talus','foot','toes','femur'])S.add(M[n]=st.mesh(P[n],bone));S.add(M.fibularis=st.mesh(P.fibularis,mus),M.achilles=st.mesh(P.achilles,new T.MeshStandardMaterial({color:hue(0xe4dccb),roughness:.6})));
+ const skin=st.shell(P.skin,0xe2b79b);S.add(skin.d,skin.c);
+ const L={a:st.band(18),c:st.band(18)};Object.values(L).forEach(m=>S.add(m));const AR=st.arrow(0x2b7de0);S.add(AR);
+ const lo=hue(0xe9dfc4),mi=hue(0xf47230),hi=hue(0xd42b1e),col=u=>u<.5?lo.clone().lerp(mi,u*2):mi.clone().lerp(hi,Math.min(1,u*2-1));
+ const ax=new T.Vector3(1,0,0),ay=new T.Vector3(0,1,0),az=new T.Vector3(0,0,1),Q=(v,a)=>new T.Quaternion().setFromAxisAngle(v,a*rad),pin=new T.Vector3(.100,0,.128),I=new T.Quaternion();
+ const solid=[];for(let k=0;k<P.foot.rest.length;k+=9)solid.push(k);let cur={};
+ function pose(tr,t){const inv=at(D.inv[tr],t),ir=at(D.rot[tr],t),pf=at(D.pf[tr],t),rel=Q(az,-pf).multiply(Q(ay,ir)).multiply(Q(ax,inv)),tal=Q(az,-pf).multiply(Q(ay,ir*.5)).multiply(Q(ax,inv*.35)),RF=Q(ay,ir*YF).multiply(Q(ax,.85*Math.max(0,inv))),RS=RF.clone().multiply(rel.clone().invert()),TA=RS.clone().multiply(tal);
+  const p=new T.Vector3(),e=[];let mn=9;for(const k of solid){p.set(P.foot.rest[k],P.foot.rest[k+1],P.foot.rest[k+2]).applyQuaternion(RF);if(p.y<mn)mn=p.y}p.copy(pin).applyQuaternion(RF);const off=new T.Vector3(pin.x-p.x,-mn+.005+(t<0?-t*.0007:t>215?(t-215)*.0005:0),pin.z-p.z),c=C.clone().applyQuaternion(RF).add(off);
+  const mv=(m,rest,w,qf)=>{const A=m.attributes.position.array;const mat=new T.Matrix4();const tab=[];for(let k=0,i=0;k<rest.length;k+=3,i++){const j=w?w[i]:0;let E=tab[j];if(!E){const q=qf(j/255);mat.makeRotationFromQuaternion(q);E=tab[j]=mat.elements.slice()}const x=rest[k]-C.x,y=rest[k+1]-C.y,z=rest[k+2]-C.z;A[k]=E[0]*x+E[4]*y+E[8]*z+c.x;A[k+1]=E[1]*x+E[5]*y+E[9]*z+c.y;A[k+2]=E[2]*x+E[6]*y+E[10]*z+c.z}m.attributes.position.needsUpdate=true;m.computeVertexNormals()};
+  const sl=u=>RF.clone().slerp(RS,u);for(const n of ['tibia','fibula','femur'])mv(M[n].geometry,P[n].rest,null,()=>RS);mv(M.talus.geometry,P.talus.rest,null,()=>TA);for(const n of ['foot','toes'])mv(M[n].geometry,P[n].rest,null,()=>RF);for(const n of ['fibularis','achilles'])mv(M[n].geometry,P[n].rest,P[n].w,sl);mv(skin.geo,P.skin.rest,P.skin.w,sl);
+  const a=skin.geo.attributes.position.array;for(let k=1;k<a.length;k+=3)if(a[k]<.0008)a[k]=.0008;
+  const X=(q,r)=>V(r).sub(C).applyQuaternion(q).add(c),lat=new T.Vector3(.35,0,1).applyQuaternion(RS).normalize(),A1=X(RS,MESH.lig.atfl[0]),A2=X(TA,MESH.lig.atfl[1]),C1=X(RS,MESH.lig.cfl[0]),C2=X(RF,MESH.lig.cfl[1]),l0=k=>V(MESH.lig[k][0]).distanceTo(V(MESH.lig[k][1])),ea=A1.distanceTo(A2)/l0('atfl')-1,ec=C1.distanceTo(C2)/l0('cfl')-1;
+  const load=Math.max(0,Math.min(1,at(D.mom[tr],t)/79));
+  L.a.material.color=col(load);L.c.material.color=col(load*.8);st.lay(L.a,A1,A2,lat,.004,.0046-.0014*load,.0015,0,1);st.lay(L.c,C1,C2,lat,.004,.0034-.001*load,.0015,0,1);
+  const F=Math.max(0,at(D.grf[tr],t)),sh=Math.min(1,Math.max(0,at(D.inv[tr],t))/14);AR.set(new T.Vector3(pin.x-.02*(1-sh),.002,pin.z-.038*(1-sh)+.004),new T.Vector3(0,1,0),t<0?0:F/2700*.17,.0045);cur={c,A1,A2,C1,C2,pin,ea,ec}}
+ let now=138;
+ const full=tr=>()=>{skin.c.material.opacity=.5;M.fibularis.visible=true;pose(tr,now)},ctr=new T.Vector3(.085,.108,.1);
+ st.view(cv.normal,{az:2.93,el:.14,r:.84,target:()=>ctr,before:full('control')});st.view(cv.sprain,{az:2.93,el:.14,r:.84,target:()=>ctr,before:full('sprain')});
+ const lab=(x,p,q,t,s,a)=>{x.font=`600 ${12*s}px system-ui,sans-serif`;x.textAlign=a||'left';x.lineWidth=1.4*s;x.strokeStyle=x.fillStyle=getComputedStyle(document.body).color;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();x.fillText(t,q[0]+(a=='right'?-5:5)*s,q[1]+4*s)};
+ st.view(cv.close,{az:.72,el:.14,r:.52,target:()=>cur.c.clone().add(new T.Vector3(.012,-.006,.01)),before:()=>{pose('sprain',now);skin.c.material.opacity=.13;AR.visible=false;M.fibularis.visible=false},draw:(x,pr,s)=>{const h=x.canvas.height,W=x.canvas.width,m=(a,b)=>pr(a.clone().lerp(b,.5));lab(x,m(cur.A1,cur.A2),[W/2+h*.2,h*.22],'전거비인대',s);lab(x,m(cur.C1,cur.C2),[W/2-h*.18,h*.9],'종비인대',s,'right')}});
+ return {show(t){now=t;st.all()},st,pose,cur:()=>cur}}

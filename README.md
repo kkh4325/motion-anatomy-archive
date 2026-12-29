@@ -22,6 +22,7 @@ viewer/, viewer_run/, viewer_stairs/, viewer_stairs2/, viewer_stairsup/, viewer_
 card_data_*.json            카드 데이터(관절각·모멘트·반력·CMC·EMG 비교)
 rajagopal_sim/              OpenSim 파이프라인 스크립트와 설정 파일(결과 .sto/.mot는 저장소에 없음, 재실행으로 생성)
 emg/ trunk/ stairs/ stairs_lencioni/ sts/ sit/ pitch/ lift/ hamstring/ elbow/ ankle/ mesh/   EMG 처리, 체간 근다발 이식·정적 최적화, 계단 데이터 변환, 메시 정합·뷰어 패치·사이트 빌더
+card3d/                     팔꿈치·발목 부상 카드 안의 3D 그림(뼈 메시와 움직임)
 mesh/literature_src/        발 안쪽 근육·족저근막 문헌 곡선(논문 그림에서 읽어 냄)과 디지타이저 — 뷰어의 발 색(문헌 패턴)의 원자료
 docs/                       만드는 법(methods.md), 자료 요청 목록, 참고 문헌
 .github/workflows/pages.yml push마다 사이트를 만들어 GitHub Pages에 배포
