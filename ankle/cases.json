@@ -1,0 +1,11 @@
+{"source":"Table 2 of Fong DTP, Ha SCW, Mok KM, Chan CWL, Chan KM. Am J Sports Med 2012;40:2627-2632, doi 10.1177/0363546512458259 (values of the earlier studies as listed there). Peak angles in degrees, inversion velocity in deg/s, times in ms after foot strike; plantar flexion negative = stayed dorsiflexed; approx = read from a figure by the authors of the table.",
+"cases":[
+{"n":"테니스 중계 영상 1","inv":94,"vel":1488,"t":120,"pf":30,"ir":46},
+{"n":"테니스 중계 영상 2","inv":48,"vel":509,"t":80,"pf":28,"ir":26},
+{"n":"테니스 중계 영상 3","inv":59,"vel":837,"t":120,"pf":31,"ir":99},
+{"n":"테니스 중계 영상 4","inv":67,"vel":724,"t":170,"pf":37,"ir":84},
+{"n":"테니스 중계 영상 5","inv":126,"vel":800,"t":440,"pf":-8,"ir":75},
+{"n":"실험실 (2009)","inv":48,"vel":632,"t":200,"pf":1,"ir":10},
+{"n":"올림픽 중계 영상 1","inv":142,"vel":1752,"t":80,"pf":52,"ir":50,"approx":["pf","ir"]},
+{"n":"올림픽 중계 영상 2","inv":78,"vel":1397,"t":80,"pf":16,"ir":45,"approx":["pf","ir"]},
+{"n":"실험실 (2011, 이 카드의 시행)","inv":35,"vel":559,"t":180,"pf":20,"ir":55,"approx":["inv","t","pf","ir"]}]}
