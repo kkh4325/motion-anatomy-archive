@@ -13,6 +13,7 @@ css=css.replace('</style>','''td.num{white-space:nowrap}td:last-child>a{white-sp
 .duo .rd .q{display:contents}.duo svg{max-width:360px;margin:0 auto}.duo .rd b{font-variant-numeric:tabular-nums;text-align:right;min-width:58px}
 .play{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}.play input[type=range]{flex:1 1 200px;min-width:0}
 .moments{display:flex;gap:6px;flex-wrap:wrap}
+.lb{display:grid;gap:12px;font-size:13px}.lb .q{display:grid;grid-template-columns:150px 1fr 56px;gap:2px 12px;align-items:center}.lb .bar{height:12px}.lb .bar i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}.lb b{text-align:right;font-variant-numeric:tabular-nums}.lb .nt{grid-column:2/-1;font-size:12px}@media (max-width:640px){.lb .q{grid-template-columns:112px 1fr 46px;gap:2px 8px}}
 .vs td:nth-child(2),.vs td:nth-child(3),.vs th:nth-child(2),.vs th:nth-child(3){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (max-width:640px){.duo{gap:8px}.duo .chart{padding:8px 7px}.duo .rd{display:block}.duo .rd .q{display:grid;grid-template-columns:1fr auto;margin-bottom:5px}.duo .rd .bar{grid-column:1/-1;order:3}
 .vs th:nth-child(4){display:none}.vs tr{display:grid;grid-template-columns:1.25fr 1fr 1fr;border-bottom:1px solid var(--line)}.vs th,.vs td{border-bottom:0;padding:7px 8px}.vs td:nth-child(4){grid-column:1/-1;padding-top:0;color:var(--text-2)}}
@@ -43,6 +44,11 @@ kms=''.join(f'<tr><td><b>{x["ko"] if x["ko"]==y["ko"] else x["ko"]+" · "+y["ko"
 FIG={k:{'f':D['figure'],'d':D['source']['cycle']['duration_s'],'lo':D['liftoff_pct'],'L':D['moments_Nm']['lumbar_extension'],'H':D['moments_Nm']['hip_extension_both'],'K':D['moments_Nm']['knee_extension_both']} for k,D in (('stoop',A),('squat',B))}
 CH={'mom':[('허리를 펴는 모멘트','lumbar_extension','물건을 떼고 바로 뒤에 두 방법 모두 가장 크다'),('엉덩이를 펴는 모멘트 (두 쪽 합)','hip_extension_both','굽혀 들 때 더 크다'),('무릎을 펴는 모멘트 (두 쪽 합)','knee_extension_both','0보다 아래면 무릎 뒤쪽이 버틴다는 뜻')]}
 card={'phases':[{'abbr':'내려가기','start':0,'end':49.5},{'abbr':'들어 올리기','start':49.5,'end':100}],'mom':{k:[A['moments_Nm'][k],B['moments_Nm'][k]] for k in ('lumbar_extension','hip_extension_both','knee_extension_both')},'emg':{c:[[round((x+y)/2,3) for x,y in zip(D['emg']['channels'][c]['cycle'],D['emg']['left'][c]['cycle'])] for D in (A,B)] for c in ('VL','ST')},'split':{'stoop':[A['moments_Nm'][k] for k in ('lumbar_from_upper_body_weight','lumbar_from_object','lumbar_from_movement')],'squat':[B['moments_Nm'][k] for k in ('lumbar_from_upper_body_weight','lumbar_from_object','lumbar_from_movement')]}}
+LI=json.load(open(HOME/'lift/trunk_emg_literature.json')); LMAX=20
+lbars=''.join(f'<div class="q"><span>{x["how"]} · {x["kg"]} kg<br><span class="muted">{x["who"]} · {x["n"]}</span></span><span class="bar"><i style="width:{x["pct"]/LMAX*100:.1f}%;background:var(--s1)"></i></span><b>{x["pct"]:.1f}%</b><span class="muted nt">{x["note"]}</span></div>' for x in LI['lat_dorsi_studies'])
+VQ=LI['vakos_quarters_pct_mvic']; v1=lambda x: f'{x:.0f}' if x>=9.95 else f'{x:.1f}'
+vqrows=''.join(f'<tr><td><b>{v["ko"]}</b></td>'+''.join(f'<td class="num">{v1((p+q)/2)}%</td>' for p,q in zip(v['lordosis'],v['kyphosis']))+f'<td class="num">{v1(v["quiet"])}%</td></tr>\n' for v in VQ.values())
+FR=LI['frost_iemg_no_device']; frrows=''.join(f'<tr><td><b>{n}</b></td><td class="num">{v1(x/100)}%</td><td class="num">{v1(y/100)}%</td><td>{t}</td></tr>\n' for (n,x,y),t in ((FR['lat_dorsi'],'굽혀 들 때 큰 편. 이 조건만으로는 뚜렷하지 않음'),(FR['erector_t9'],'뚜렷한 차이 없음'),(FR['erector_l4'],'뚜렷한 차이 없음'),(FR['rect_abd'],'둘 다 매우 작음'),(FR['ext_obl'],'둘 다 매우 작음'),(FR['glut_max'],'뚜렷한 차이 없음'),(FR['bifem'],'굽혀 들 때 뚜렷이 큼'),(FR['rect_fem'],'앉아 들 때 뚜렷이 큼')))
 doi=lambda d: f'<a href="https://doi.org/{d}">{d}</a>'
 html=f'''<!DOCTYPE html>
 <html lang="ko">
@@ -99,8 +105,22 @@ html=f'''<!DOCTYPE html>
 <div class="tablewrap"><table>
 <tr><th>근육</th><th class="num">이 사람<br>굽혀</th><th class="num">이 사람<br>앉아</th><th class="num">평균<br>굽혀</th><th class="num">평균<br>앉아</th><th>여러 사람에서도 같은가</th></tr>
 {erows}</table></div>
-<p class="muted" style="font-size:12.5px">평균은 같은 자료의 9명이다. 나머지 1명(S03)은 모든 채널이 잡음이라 뺐다. 엉덩이와 허리 근육의 근전도는 이 자료에 없다.</p>
+<p class="muted" style="font-size:12.5px">평균은 같은 자료의 9명이다. 나머지 1명(S03)은 모든 채널이 잡음이라 뺐다. 엉덩이와 허리 근육의 근전도는 이 자료에 없어, 아래에서 다른 연구의 값을 본다.</p>
 <div class="grid2" id="emg"></div>
+
+<h2>광배근·허리·배 근육 <span class="tag">다른 연구의 측정값</span></h2>
+<p style="font-size:14px">이 카드의 자료는 몸통 근육을 재지 않았다. 그래서 몸통 근육까지 잰 다른 연구를 모았다. 모두 13~16 kg을 든 <b>다른 사람들의 평균</b>이고, 100%는 각자의 최대 수축이다.</p>
+<div class="chart"><p class="t">들어올릴 때 광배근이 쓰는 힘</p><p class="d">최대 수축의 몇 %인가 · 동작 동안의 평균 · 막대 끝까지가 20%</p><div class="lb">{lbars}</div></div>
+<p style="font-size:14px">광배근은 두 방법 모두에서 일한다. 다만 크기는 연구에 따라 약 2%에서 19%까지 크게 다르다. 6 kg 상자에 7~11 kg을 넣어 든 또 다른 실험에서는 7% 미만이었다(Meyers 2003). 최대 수축을 재는 법, 계산법, 참가자가 서로 달라서 어느 값이 맞는지 가릴 수 없다.</p>
+<div class="tablewrap"><table>
+<tr><th>앉아 들기 · 약 16 kg (Vakos 1994)</th><th class="num">처음 ¼</th><th class="num">둘째 ¼</th><th class="num">셋째 ¼</th><th class="num">끝 ¼</th><th class="num">가만히 설 때</th></tr>
+{vqrows}</table></div>
+<p style="font-size:14px">몸통 근육은 모두 <b>물건이 바닥에서 떨어진 직후에 가장 크고</b> 올라오면서 줄어든다. 광배근과 복사근은 절반쯤 올라오면 서 있을 때와 비슷해진다.</p>
+<div class="tablewrap"><table>
+<tr><th>같은 사람이 두 방법으로 · 15 kg (Frost 2009)</th><th class="num">굽혀 들기</th><th class="num">앉아 들기</th><th>차이</th></tr>
+{frrows}</table></div>
+<div class="note"><b>이 카드와 비교하면</b> · 허벅지 앞은 앉아 들 때, 허벅지 뒤는 굽혀 들 때 크다는 결과가 이 카드의 측정과 같다. 허리 근육은 다르다. 이 카드의 모델은 굽혀 들 때 최장근이 더 일한다고 계산했지만({er(A):.2f} 대 {er(B):.2f}), 실제로 잰 연구에서는 두 방법이 비슷했다.</div>
+<p class="muted" style="font-size:12.5px">Vakos와 Frost의 값은 논문 그래프에서 읽었다. Vakos는 허리를 편 자세와 둥글린 자세의 평균이다(광배근은 두 자세가 같았고, 척추기립근은 처음에 편 자세가 더 컸다: 27% 대 21%). Frost는 빈손으로 내려가는 동안까지 합친 평균이라 드는 동안만 잰 값보다 작다.</p>
 
 <h2>다른 사람도 그런가 <span class="tag">10명 확인</span></h2>
 <p style="font-size:14px">3D로 만든 것은 한 사람이다. 우연이 아닌지 보려고 같은 자료의 10명 모두를 더 단순한 방법(두 발의 힘에서 거꾸로 계산)으로 확인했다.</p>
@@ -140,7 +160,7 @@ html=f'''<!DOCTYPE html>
  <li><b>인대와 근막은 계산에 없다</b>: 깊이 숙인 자세에서 실제 허리 근육은 계산보다 덜 일할 수 있다.</li>
  <li><b>손에 걸린 힘은 재지 않았다</b>: 물건 무게(2 kg)와 손의 움직임으로 추정했다. 물건 모양과 크기는 자료에 없어 상자는 그림이다.</li>
  <li><b>허리 근육 색(뷰어)</b>: 모델의 허리 근육은 깊이 굽히면 지렛대가 실제보다 훨씬 짧아진다(평균 {A["back_arm"]["mean_arm_upright_cm"]:.1f} → {A["back_arm"]["mean_arm_model_min_cm"]:.1f} cm). MRI로 잰 변화(45°에서 약 10% 감소, Jorgensen 2003)로 바꿔 보정했다. 보정 뒤 최장근의 최대는 굽혀 들기 {er(A):.2f}, 앉아 들기 {er(B):.2f}다. 복횡근은 깊이 굽힐 때 힘의 방향이 뒤집혀 계산에서 뺐다.</li>
- <li><b>광배근은 자료가 없다</b>: 재지도 않았고 계산에도 넣지 않아 뷰어에서 회갈색이다. <b>쉬고 있다는 뜻이 아니다.</b> 6 kg 상자에 7~11 kg을 넣어 든 다른 실험에서는 광배근이 최대의 7% 미만, 척추기립근은 41~50%였다(Meyers 2003). 약 16 kg 상자를 앉아 든 실험에서는 광배근이 드는 처음 4분의 1에서 가장 컸다(Vakos 1994). 물건과 무게가 달라 이 동작에 그대로 옮길 수는 없다.</li>
+ <li><b>광배근 색(뷰어)</b>: 이 사람의 값이 아니라 문헌 평균이다. 앉아 들기는 Vakos 1994의 네 구간 값을 그대로 썼다. 굽혀 들기를 구간별로 잰 연구는 찾지 못해, 같은 값에 Frost 2009의 자세별 비율(약 1.6배)을 곱한 환산값이다. 최대의 2~7%라서 색이 어둡다. 2 kg이면 더 작을 수 있다. 빈손으로 내려가는 동안은 자료가 없어 회갈색이다.</li>
  <li><b>계산값과 근전도가 어긋나는 근육</b>: 대퇴직근과 전경골근은 계산을 믿지 말 것. 앉아 들 때 실제로는 켜졌는데 계산은 거의 0이고, 굽혀 들 때 전경골근은 반대로 계산만 컸다. 아래 표를 참고.</li>
 </ul>
 <details><summary style="cursor:pointer;color:var(--accent)">계산값과 근전도 비교 · 계산 방법</summary>
@@ -167,12 +187,15 @@ html=f'''<!DOCTYPE html>
  <li>Jorgensen MJ, Marras WS, Gupta P, Waters TR. Spine J 2003;3:363–369. {doi('10.1016/s1529-9430(03)00140-2')}</li>
  <li>Meyers BM, Keir PJ. Trunk muscle response to lifting unbalanced loads with and without knowledge of centre of mass. Clin Biomech 2003;18:712–720. {doi('10.1016/s0268-0033(03)00121-9')}</li>
  <li>Vakos JP, Nitz AJ, Threlkeld AJ, Shapiro R, Horn T. Electromyographic activity of selected trunk and hip muscles during a squat lift. Spine 1994;19:687–695. {doi('10.1097/00007632-199403001-00008')}</li>
+ <li>Frost DM, Abdoli-E M, Stevenson JM. PLAD (personal lift assistive device) stiffness affects the lumbar flexion/extension moment and the posterior chain EMG during symmetrical lifting tasks. J Electromyogr Kinesiol 2009;19:e403–e412. {doi('10.1016/j.jelekin.2008.12.002')} — 보조 장치를 쓰지 않은 조건만 씀</li>
+ <li>Reimeir B, et al. Effects of back-support exoskeletons with different functional mechanisms on trunk muscle activity and kinematics. Wearable Technol 2023;4:e12. {doi('10.1017/wtc.2023.5')} — 장치를 쓰지 않은 조건만 씀</li>
+ <li>Schwartz M, Desbrosses K, Theurel J, Mornieux G. Int J Environ Res Public Health 2023;20:6468. {doi('10.3390/ijerph20156468')} — 장치를 쓰지 않은 조건만 씀</li>
  <li>Rajagopal A, et al. IEEE Trans Biomed Eng 2016;63:2068–2079. {doi('10.1109/TBME.2016.2586891')} — 근골격 모델</li>
  <li>Lai AKM, Arnold AS, Wakeling JM. Ann Biomed Eng 2017;45:2762–2774. {doi('10.1007/s10439-017-1923-7')} — 근육 값</li>
  {re.sub(r"— .*?(?=</li>)","— 허리·배 근육 다발.",re.search(r"<li>Bruno AG.*?</li>",base,re.S).group(0)) if re.search(r"<li>Bruno AG",base) else ""}
  <li>BodyParts3D, The Database Center for Life Science (DBCLS). <a href="https://lifesciencedb.jp/bp3d/">lifesciencedb.jp/bp3d</a> · CC BY-SA 2.1 JP — 뷰어의 근육·뼈 모양</li>
 </ol>
-<p class="muted" style="font-size:12.5px">2~9번은 초록만 확인했다.</p>
+<p class="muted" style="font-size:12.5px">2~8번은 초록만 확인했다.</p>
 <footer>교육용 자료다. 진단이나 작업 허용 무게를 정하는 데 쓰지 말 것.</footer>
 </div>
 <div class="tip" id="tip"></div>

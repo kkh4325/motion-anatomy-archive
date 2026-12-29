@@ -63,4 +63,14 @@ rep("for(const me of (MSd?MSd.meshes:[]))me._a=undefined;setTime(tcur);};\ndocum
 # "no data" colour: was a dusty pink that read as a working muscle beside the red ones; now a true grey-brown. The help line said grey = resting, but resting muscles are dark red
 rep("none=vec3(0.55,0.33,0.31);","none=vec3(0.40,0.37,0.34);")
 rep("회색은 지금 쉬고 있거나 강조에서 뺀 근육이고, ","어두운 빨강은 지금 거의 쉬는 근육, 옅은 회색은 강조에서 뺀 근육입니다. ")
+# literature layer for one trunk muscle of the lifts (latissimus; LIT.lift): phase means per movement, null = no source for that part
+rep("const LITARM=!!(LIT&&LIT.oneshot);","const LITL=!!(LIT&&LIT.lift);const LITARM=!!(LIT&&LIT.oneshot);")
+rep("function litRaw(e,t,side){","function litRaw(e,t,side){if(LITL){const p=gaitPct(t),E=LIT.edges_pct[META.lift],m=e.by[META.lift];for(let k=m.length-1;k>=0;k--)if(p>=E[k]-1e-6)return m[k];return m[0];}")
+rep(" if(v==null)return simple?`이 구간"," if(LITL){const c=(e.cond_by||{})[META.lift];return v==null?(simple?'빈손으로 내려가는 동안은 자료가 없습니다':'문헌 자료 없음(빈손으로 내려가는 구간)'):simple?`지금 최대의 약 ${v.toFixed(0)}% (${who} · 이 사람 측정 아님)`:`문헌 EMG ${v.toFixed(1)} % · ${who} · ${c} · 이 사람 측정 아님`;}\n if(v==null)return simple?`이 구간")
+rep("if(LIT&&!LITARM){GROUPS.foot.noact=false;","if(LIT&&!LITARM&&!LITL){GROUPS.foot.noact=false;")
+rep("if(LIT&&!LITARM){document.getElementById('attrib')","if(LITL){document.getElementById('attrib').textContent+=' · 광배근 색: 문헌의 구간별 평균 근전도('+(LIT.short||'')+', 다른 사람들) — 이 사람 측정 아님';document.getElementById('footTrunk').textContent='몸통(허리·배) 근육 색은 모델 계산(정적 최적화) 추정값이고, 팔 근육은 자료가 없어 회갈색입니다. '+(LIT.disclaimer||'');}\nif(LIT&&!LITARM&&!LITL){document.getElementById('attrib')")
+rep("(LITARM?' · 던지는 팔은 문헌':' · 발은 문헌')","(LITARM?' · 던지는 팔은 문헌':LITL?' · 광배근은 문헌':' · 발은 문헌')")
+rep("w.lastChild.textContent='팔 문헌 패턴';}","w.lastChild.textContent='팔 문헌 패턴';}if(LITL){const w=document.getElementById('ckLitWrap');w.title='광배근의 색을 논문에 실린 다른 사람들의 구간별 평균 근전도로 표시(이 사람 측정값 아님)';w.lastChild.textContent='광배근 문헌값';}")
+rep("function trunkNoteText(){let s=trunkNoteText0();","function trunkNoteText(){let s=trunkNoteText0();if(LITL){if(litOn&&src!=='none')s=s.replace('광배근·','')+' · 광배근 색 = 문헌 구간 평균('+(LIT.short||'')+', 이 사람 측정 아님)';return s;}")
+rep("(다른 사람들의 평균 · 이 사람 측정 아님)</span>`:'')+(nd","(${LITL?'최대의 2~7%로 작음 · 물건을 드는 동안만 · ':''}다른 사람들의 평균 · 이 사람 측정 아님)</span>`:'')+(nd")
 P.write_text(h,encoding='utf-8'); print('v15 written',len(h))
