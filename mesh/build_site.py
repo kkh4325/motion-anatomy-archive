@@ -451,7 +451,7 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
   <a class="btn primary" href="elbow/index.html">팔꿈치 카드 열기</a>
   <a class="btn" href="pitch/viewer/index.html#simple-kmmer">3D로 보기 (팔 최대로 젖히기)</a>
  </div>
- <div class="note">부담은 공을 놓을 때가 아니라 팔이 가장 뒤로 젖혀지기 {-EB['t_peak_mer']['mean']:.0f} ms 전에 최대가 됩니다. 평균 {EB['peak']['mean']:.0f} N·m이고 100명 모두 같은 때였습니다. 공을 놓는 순간에는 {EB['at_br']['mean']:.0f} N·m로 거의 사라집니다. 부상을 예측하는 숫자는 아닙니다.</div>
+ <div class="note">부담은 공을 놓을 때가 아니라 팔이 가장 뒤로 젖혀지기 {-EB['t_peak_mer']['mean']:.0f} ms 전에 최대가 됩니다. 평균 {EB['peak']['mean']:.0f} N·m이고, 100명 모두 젖힘이 끝나기 전에 최대였습니다. 공을 놓는 순간에는 {EB['at_br']['mean']:.0f} N·m로 거의 사라집니다. 부상을 예측하는 숫자는 아닙니다.</div>
 </div>
 
 <h2>EMG 아카이브</h2>
