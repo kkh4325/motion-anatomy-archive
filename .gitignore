@@ -38,3 +38,8 @@ rajagopal_sim/CMC/s[tq]*/final.osim
 # copied from viewer/ by the card and site builders
 card_elbow/three.min.js
 card_ankle/three.min.js
+# the ankle viewer uses the meshes of viewer_run (copied by ankle/viewer_meta_ankle.py and mesh/build_site.py)
+viewer_ankle/scene.json
+viewer_ankle/muscles_*.json
+viewer_ankle/collision.json
+viewer_ankle/three.min.js

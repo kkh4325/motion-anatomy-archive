@@ -10,7 +10,7 @@ BASE_URL='https://kkh4325.github.io/motion-anatomy-archive/'; REPO_URL='https://
 sys.path.insert(0,str((ROOT/'mesh').resolve())); import site_emg
 TODAY=datetime.date.today().isoformat()
 if OUT.exists(): shutil.rmtree(OUT)
-for d in ['gait/viewer','run/viewer','stairs/viewer','stairs2/viewer','stairsup/viewer','stairsup2/viewer','sts/viewer','sit/viewer','pitch/viewer','pitch2/viewer','lift/viewer','hamstring','elbow','src/elbow','ankle','src/ankle','src/card3d','src/lift','src/hamstring','src/sts','src/sit','src/pitch','src/sit/ref','src/stairs','src/stairs_lencioni','src/stairs_up','docs','src/mesh','src/emg','src/trunk','src/rajagopal_sim','offline','emg','methods','data','changelog']:
+for d in ['gait/viewer','run/viewer','stairs/viewer','stairs2/viewer','stairsup/viewer','stairsup2/viewer','sts/viewer','sit/viewer','pitch/viewer','pitch2/viewer','lift/viewer','hamstring','elbow','src/elbow','ankle','ankle/viewer','src/ankle','src/card3d','src/lift','src/hamstring','src/sts','src/sit','src/pitch','src/sit/ref','src/stairs','src/stairs_lencioni','src/stairs_up','docs','src/mesh','src/emg','src/trunk','src/rajagopal_sim','offline','emg','methods','data','changelog']:
     (OUT/d).mkdir(parents=True,exist_ok=True)
 VIEWER_ART='https://claude.ai/artifact/7dYTJuGimxFX9G12V25d79'; CARD_ART='https://claude.ai/artifact/Wivv31sHkRrzmZKoKXwM7v'
 RUN_VIEWER_ART='https://claude.ai/artifact/M6C5z5aELKrnYLwPdwiXxK'; RUN_CARD_ART='https://claude.ai/artifact/8U1ypF7WFp1K2dwNe6sdyD'
@@ -24,7 +24,7 @@ SIT_VIEWER_URL=BASE_URL+'sit/viewer/index.html'; SIT_CARD_URL=BASE_URL+'sit/inde
 PITCH_VIEWER_URL=BASE_URL+'pitch/viewer/index.html'; PITCH_CARD_URL=BASE_URL+'pitch/index.html'; PITCH2_VIEWER_URL=BASE_URL+'pitch2/viewer/index.html'; PITCH2_CARD_URL=BASE_URL+'pitch2/index.html'   # Cards 07, 08 (baseball pitch; OpenBiomechanics data, CC BY-NC-SA 4.0: no offline bundle, not in the EMG archive because it has no EMG)
 LIFT_VIEWER_URL=BASE_URL+'lift/viewer/index.html'; LIFT_CARD_URL=BASE_URL+'lift/index.html'   # Card 09 (lifting: stoop and squat in one viewer; not in the EMG archive because its EMG has no maximal-contraction reference)
 ELBOW_CARD_URL=BASE_URL+'elbow/index.html'   # Card 11 (injury card: pitching, inner elbow; 100 pitchers of OpenBiomechanics, CC BY-NC-SA 4.0)
-ANKLE_CARD_URL=BASE_URL+'ankle/index.html'   # Card 12 (injury card: ankle sprain; curves read from Kristianslund 2011 and literature, no viewer of its own)
+ANKLE_CARD_URL=BASE_URL+'ankle/index.html'   # Card 12 (injury card: ankle sprain; curves read from Kristianslund 2011 and literature; its viewer shares the meshes of the running viewer)
 HAM_CARD_URL=BASE_URL+'hamstring/index.html'   # Card 10 (injury card: running, hamstring; group data and literature, no viewer of its own)
 # ---------------------------------------------------------------- cards + viewers (artifact links -> relative links)
 def relink(text,pairs):
@@ -57,8 +57,13 @@ for key,src_card,src_viewer,card_pairs,viewer_pairs in [
 _ham,_n=relink((ROOT/'card_hamstring/index.html').read_text(encoding='utf-8'),[(BASE_URL+'run/viewer/index.html','../run/viewer/index.html'),(BASE_URL+'run/index.html','../run/index.html')]); (OUT/'hamstring/index.html').write_text(_ham,encoding='utf-8'); print('hamstring: card links replaced',_n)
 _elb,_n=relink((ROOT/'card_elbow/index.html').read_text(encoding='utf-8'),[(PITCH_VIEWER_URL,'../pitch/viewer/index.html'),(PITCH_CARD_URL,'../pitch/index.html'),(PITCH2_CARD_URL,'../pitch2/index.html'),(HAM_CARD_URL,'../hamstring/index.html')]); (OUT/'elbow/index.html').write_text(_elb,encoding='utf-8'); print('elbow: card links replaced',_n)
 for _c in ('elbow','ankle'): shutil.copy(ROOT/'viewer/three.min.js', OUT/_c/'three.min.js')   # the 3D figure inside these two cards
-_ank,_n=relink((ROOT/'card_ankle/index.html').read_text(encoding='utf-8'),[(BASE_URL+'stairs2/viewer/index.html','../stairs2/viewer/index.html'),(BASE_URL+'stairs2/index.html','../stairs2/index.html'),(BASE_URL+'run/index.html','../run/index.html'),(HAM_CARD_URL,'../hamstring/index.html'),(ELBOW_CARD_URL,'../elbow/index.html')]); (OUT/'ankle/index.html').write_text(_ank,encoding='utf-8'); print('ankle: card links replaced',_n)
+_ank,_n=relink((ROOT/'card_ankle/index.html').read_text(encoding='utf-8'),[(BASE_URL+'ankle/viewer/index.html','viewer/index.html'),(BASE_URL+'stairs2/viewer/index.html','../stairs2/viewer/index.html'),(BASE_URL+'stairs2/index.html','../stairs2/index.html'),(BASE_URL+'run/index.html','../run/index.html'),(HAM_CARD_URL,'../hamstring/index.html'),(ELBOW_CARD_URL,'../elbow/index.html')]); (OUT/'ankle/index.html').write_text(_ank,encoding='utf-8'); print('ankle: card links replaced',_n)
 # ---------------------------------------------------------------- offline single-file viewers (built when missing)
+# Card 12's viewer: motions, ligaments and page are its own, the model meshes are those of the running viewer
+for f in ('index.html','motion.json','motion_ok.json','ligaments.json'):
+    t,_n=relink((ROOT/'viewer_ankle'/f).read_text(encoding='utf-8'),[(BASE_URL+'ankle/index.html','../index.html'),(BASE_URL+'ankle/viewer/index.html',''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]); (OUT/'ankle/viewer'/f).write_text(t,encoding='utf-8')
+    if f.endswith('.json'): json.loads(t)
+for f in ('scene.json','muscles_mesh.json','muscles_skin.json','collision.json','three.min.js'): shutil.copy(ROOT/'viewer_run'/f, OUT/'ankle/viewer'/f)
 for src,name in [('viewer','gait_viewer_offline.html'),('viewer_run','run_viewer_offline.html'),('viewer_stairs','stairs_viewer_offline.html'),('viewer_stairs2','stairs2_viewer_offline.html'),('viewer_stairsup','stairsup_viewer_offline.html'),('viewer_stairsup2','stairsup2_viewer_offline.html'),('viewer_sts','sts_viewer_offline.html'),('viewer_sit','sit_viewer_offline.html'),('viewer_lift','lift_viewer_offline.html')]:
     p=ROOT/'dist'/name
     if not p.exists():
@@ -467,7 +472,7 @@ LAND=f'''<h1>{SITE} <small>{SITE_KO}</small></h1>
  <div class="meta">방향을 바꾸다 발목이 안쪽으로 꺾일 때 <b>어디서부터 갈라지는지</b> 두 발을 나란히 놓은 3D로 봅니다 · 실험실에서 우연히 접질린 한 사람의 기록(Kristianslund 2011)과 실제 부상 아홉 사례 · 근육 반응 시간, 발끝 방향에 대한 오해, 균형 훈련과 보조기의 근거를 함께 정리</div>
  <div class="btns">
   <a class="btn primary" href="ankle/index.html">발목 카드 열기</a>
-  <a class="btn" href="stairs2/viewer/index.html#simple-kmland">3D로 보기 (계단에서 발 닿기)</a>
+  <a class="btn" href="ankle/viewer/index.html">온몸 3D로 보기</a>
  </div>
  <div class="note">발이 닿고 0.05초 안에 안쪽 꺾임이 16°로, 문제없던 두 번(5°와 6°)과 이미 갈라졌습니다. 꺾는 힘은 138 ms에 79 N·m로 가장 컸습니다. 한 사람의 한 번이라 부상을 예측하는 숫자는 아닙니다.</div>
 </div>

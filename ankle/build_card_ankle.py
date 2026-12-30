@@ -31,7 +31,7 @@ body=f'''</head>
   <h1>발목을 삐끗하는 0.2초</h1>
   <p class="sub">방향을 바꾸다 발목을 접질린 한 번과, 같은 사람이 문제없이 디딘 두 번을 겹쳐 보고 <b>어디서부터 갈라지는지</b> 봅니다. 그림은 표준 뼈 모형에 논문의 각도를 입힌 설명용 움직임이며, 그 선수의 영상이 아닙니다.</p>
  </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{ST2V}#simple-kmland" style="text-decoration:none">3D로 보기 (계단에서 발 닿기)</a><a class="btn" href="{ST2}" style="text-decoration:none">계단 내려가기 카드</a><a class="btn" href="{RUN}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{SITE}ankle/viewer/index.html" style="text-decoration:none">온몸 3D로 보기</a><a class="btn" href="{ST2}" style="text-decoration:none">계단 내려가기 카드</a><a class="btn" href="{RUN}" style="text-decoration:none">달리기 카드</a><button class="btn" id="themeBtn">다크/라이트</button></div>
 </header>
 
 <h2 style="margin-top:0">한눈에 보기</h2>

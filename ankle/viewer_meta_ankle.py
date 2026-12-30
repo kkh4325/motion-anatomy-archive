@@ -1,0 +1,36 @@
+# -*- coding: utf-8 -*-
+"""Text, camera and close-up settings of the ankle-sprain viewer; written into viewer_ankle/motion.json and motion_ok.json, and viewer_ankle/index.html from the shared template.
+The meshes are those of viewer_run (same model) and are copied, not kept in git.   usage: python3 ankle/viewer_meta_ankle.py   (after make_motion.py and make_ligaments.py)"""
+import json,pathlib,re,shutil,math
+H=pathlib.Path(__file__).resolve().parent.parent; O=H/'viewer_ankle'; SITE='https://kkh4325.github.io/motion-anatomy-archive/'
+for f in ('scene.json','muscles_mesh.json','muscles_skin.json','collision.json','three.min.js'): shutil.copy(H/'viewer_run'/f,O/f)
+SRC='자료: 발목 각도와 바닥 힘은 Kristianslund 등 2011(doi 10.1016/j.jbiomech.2011.07.014)의 그림에서 읽은 값(핸드볼 선수가 실험실에서 옆으로 방향을 바꾸다 우연히 접질린 1회와 문제없던 2회의 평균) · 몸은 OpenSim 공개 예제의 달리는 사람(다른 사람, 앞으로 곧게 달림) · 근육과 뼈 모양 BodyParts3D © DBCLS (CC BY-SA 2.1 JP) · 인대는 부착 자리에 맞춰 그린 것'
+pct=lambda ms:ms/4.0
+PH=[dict(abbr='IC',ko='발 닿기',start=0,end=pct(50)),dict(abbr='BK',ko='잠깐 돌아옴',start=pct(50),end=pct(90)),dict(abbr='RL',ko='꺾여 들어감',start=pct(90),end=pct(190)),dict(abbr='RT',ko='되돌아옴',start=pct(190),end=pct(240)),dict(abbr='OFF',ko='발을 뗌 (가정)',start=pct(240),end=100)]
+G={'shock':dict(ko='무릎·엉덩이로 버티기',short='무릎·엉덩이로 버티기'),
+   'pf':dict(ko='발을 바깥으로 젖히기 (비골근)',short='비골근',leg=['perlong','perbrev'],skin=[],desc='종아리 바깥쪽의 장비골근과 단비골근입니다. 발이 안쪽으로 꺾일 때 반대로 당겨 버티는 근육입니다.')}
+C=dict(sprain=dict(ko='삐끗한 디딤',phd={
+  'IC':'발이 닿습니다. 50 ms 안에 발바닥이 안쪽을 보며 15°쯤 꺾입니다. 문제없던 디딤에서는 5° 안팎이었습니다.','BK':'꺾임이 6°까지 잠깐 줄어듭니다. 근육이 켜지기 시작하는 때(54 ms)와 겹칩니다.',
+  'RL':'발이 다시 꺾여 들어갑니다. 꺾는 힘은 138 ms에, 꺾임은 176~190 ms에 가장 큽니다. 발목은 안쪽으로도 50° 넘게 돌아갑니다.','RT':'꺾임이 줄고 바닥을 누르는 힘도 줄어듭니다.','OFF':'240 ms 뒤에는 바닥 힘이 거의 없습니다. 이 뒤의 자세는 측정이 아니라, 다친 발을 떼고 반대 발로 받친다고 가정해 그렸습니다.'},
+ km=[dict(id='touch',ms=2,ko='발 닿기',group='',view='back',desc='삐끗하기 직전입니다. 이때까지는 문제없던 디딤과 거의 같습니다.'),
+     dict(id='first',ms=45,ko='첫 번째 꺾임',group='',view='closeback',desc='발이 닿고 0.05초도 안 되어 15°까지 꺾입니다. 근육이 반응하기 전입니다.'),
+     dict(id='load',ms=138,ko='꺾는 힘 최대',group='',view='closeback',desc='발목을 안쪽으로 꺾는 힘이 가장 큰 때입니다(약 79 N·m).'),
+     dict(id='peak',ms=180,ko='가장 많이 꺾임',group='',view='closelat',desc='33°까지 꺾이고 50°쯤 안쪽으로 돌아간 때입니다. 바깥쪽 인대 가운데 앞쪽의 전거비인대가 이 그림에서 가장 많이 늘어납니다.'),
+     dict(id='catch',ms=345,ko='반대 발로 받치기',group='',view='iso',desc='다친 발을 떼고 왼발로 받치는 모습입니다. 이 부분은 측정이 아니라 가정입니다.')]),
+ ok=dict(ko='문제없는 디딤',phd={
+  'IC':'발이 닿습니다. 안쪽 꺾임은 5° 안팎에 그칩니다.','BK':'발바닥이 바닥에 붙고 꺾임이 0° 가까이로 돌아옵니다.','RL':'체중이 가장 크게 실리지만 발목은 옆으로 꺾이지 않습니다(−3° 안팎).','RT':'뒤꿈치를 들고 바닥을 밀어냅니다.','OFF':'발을 떼고 다음 걸음으로 넘어갑니다.'},
+ km=[dict(id='touch',ms=2,ko='발 닿기',group='',view='back',desc='발이 바닥에 닿습니다.'),dict(id='first',ms=45,ko='처음 50 ms',group='',view='closeback',desc='같은 시간에 문제없는 디딤은 5° 안팎만 꺾였다가 돌아옵니다.'),
+     dict(id='load',ms=138,ko='체중이 실림',group='',view='closeback',desc='체중이 실려 있어도 발바닥이 바닥에 평평하게 붙어 있습니다.'),dict(id='peak',ms=180,ko='밀어내기',group='',view='closelat',desc='뒤꿈치가 들리며 앞으로 나갑니다. 바깥쪽 인대는 거의 늘어나지 않습니다.'),
+     dict(id='catch',ms=345,ko='다음 걸음',group='',view='iso',desc='반대 발이 다음 걸음을 딛습니다.')]))
+for key,fn in (('sprain','motion.json'),('ok','motion_ok.json')):
+    M=json.load(open(O/fn)); c=C[key]; km=[{**{k:v for k,v in q.items() if k!='ms'},'pct':round(pct(q['ms']),2)} for q in c['km']]
+    M['meta']=dict(title='발목을 삐끗하는 순간 3D 뷰어',doc_title='발목을 삐끗하는 순간 3D 뷰어',subline_prefix='뛰다가 오른발을 디디는 0.45초',stride_m=1.2,cycle_title='발목을 삐끗하는 순간 (오른발)',card_url=SITE+'ankle/index.html',card_label='발목 카드로',self_url=SITE+'ankle/viewer/index.html',
+        stance_frac=.6,oneshot=True,hold=1.4,stop_at=.185,stop_s=1.6,speed0=.05,src0='none',no_cmc=True,plain=True,plain_note='근육 색은 모두 같습니다. 이 순간의 근육 활동은 잰 자료가 없습니다. 발목 확대에서 파란 인대는 평소 길이, 빨간 인대는 이 그림에서 많이 늘어난 상태입니다.',cam_y=.66,cam_r=1.22,full_range=True,pct_word='디딤',loop_label='디딤 반복',km_title='핵심 순간으로 이동합니다',phases=PH,phd=c['phd'],km=km,groups=G,group_order=['pf','df','hipabd','hipadd','hipext','kneeext','trunk','arm'],
+        bar_spans=[dict(start=pct(-200),end=0,ko='달려옴'),dict(start=0,end=pct(240),ko='발이 바닥에'),dict(start=pct(240),end=pct(450),ko='발을 뗌 (가정)')],lift=key,alt=[dict(key='sprain',file='motion.json',ko='삐끗한 디딤'),dict(key='ok',file='motion_ok.json',ko='문제없는 디딤')],
+        hud=[dict(key='inv',ko='안쪽 꺾임'),dict(key='ir',ko='안쪽 돌아감')],close=dict(body='talus_r',off=[0,.0,0],first='back',full=.3,title='발목을 크게 보고 바깥쪽 인대를 표시합니다',views=dict(back=dict(ko='발목 뒤',theta=-math.pi/2+.12,phi=1.42,r=.56),lat=dict(ko='발목 바깥',theta=.35,phi=1.30,r=.56))),
+        status_text='발목 각도와 바닥 힘: 논문 값(240 ms까지) · 몸: 다른 사람의 달리기 자료 · 나머지 자세와 240 ms 뒤: 가정',foot_data=SRC+' · 몸이 기울고 팔을 벌리고 반대 발로 받치는 모습은 가정 · 인대 색은 이 그림에서 늘어난 정도이며 계산한 힘이 아님')
+    json.dump(M,open(O/fn,'w'),separators=(',',':'),ensure_ascii=False)
+h=(H/'viewer/index.html').read_text(encoding='utf-8'); T='발목을 삐끗하는 순간 3D 뷰어'
+for a,b in (('<title>보행 3D 뷰어 · Rajagopal 2016 + EMG</title>',f'<title>{T}</title>'),('<span id="h1t">보행 3D 뷰어</span>',f'<span id="h1t">{T}</span>'),('<h2 id="tTitle">걷기 한 걸음</h2>','<h2 id="tTitle">발목을 삐끗하는 순간</h2>')): assert h.count(a)==1,a; h=h.replace(a,b)
+h=re.sub(r'(<meta name="claude:search" content=")[^"]*"',r'\1뛰다가 발목을 삐끗하는 순간을 전신 3D로 보여 주는 뷰어. 발목을 확대해 바깥쪽 인대가 늘어나는 모습과 문제없는 디딤을 견준다."',h)
+(O/'index.html').write_text(h,encoding='utf-8'); print('viewer_ankle/index.html',len(h))
