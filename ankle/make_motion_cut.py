@@ -2,7 +2,7 @@
 Measured: the whole uninjured step (Nitschke et al. 2022, one person turning left off the right foot; ankle/cut_source.json) and, for the sprained step, the ankle angles and
  the vertical force (Kristianslund 2011, another person, also a side-step cut).
 Assumed: everything that joins them. From foot contact the foot stays on its outer edge and carries about half of the inversion, the shank the rest; knee, foot and pelvis move smoothly and
- stay near the uninjured step; the body sinks, the arms open and the left foot catches it. Nothing after 240 ms was measured.
+ stay near the uninjured step; the body sinks, the arms open and the left foot catches it, set down 24 cm wider than in the uninjured step while the injured leg stays behind. Nothing after 240 ms was measured.
 usage: python3 ankle/make_motion_cut.py [out dir]      (after ankle/read_cut.py)"""
 from make_motion import *
 from scipy.interpolate import CubicSpline
@@ -11,6 +11,7 @@ setq(zero); LEG=np.linalg.norm(tf('tibia_r')[1]-tf('femur_r')[1])+np.linalg.norm
 PXYZ=('pelvis_tx','pelvis_ty','pelvis_tz'); ANG=[c for c in s0 if c in names and c not in PXYZ]; GY=0.
 rot=lambda q,f:R.from_euler('ZXY',np.stack([q['pelvis_tilt'],q['pelvis_list'],q['pelvis_rotation']],1)[f])
 PL=P*[1,1,-1]
+WIDE,KNE,HFL,HAD=[float(x) for x in os.environ.get('CUT','.24,82,12,-20').split(',')]
 def fk(q,f): setq({**{c:q[c][f] for c in q if c in names},**{f'{a}_{x}':q[f'{a}_{x}'][f] for a in ('ankle_r','subtalar_r') for x in 'xyz'}}); return tf('calcn_r'),tf('calcn_l')
 def gimb(q,ta,ca):
     for nm,r in (('ankle_r',ta),('subtalar_r',ca)):
@@ -18,7 +19,8 @@ def gimb(q,ta,ca):
         for k,a in enumerate('xyz'): q[f'{nm}_{a}']=e[:,k]
 def measured():
     """The uninjured cut on the viewer's body: angles as measured, pelvis placed so that the standing foot stays where the measured foot stood."""
-    q={c:s0[c].copy() for c in ANG}; ang=[np.degrees(s0[k]) for k in ('pf','ir','inv')]; tot,ta,ca=split(*ang); gimb(q,ta,ca)
+    q={c:s0[c].copy() for c in ANG}; q['hip_adduction_r']+=-4.5*D2*(1-sm(t,-.17,-.12)+sm(t,.36,.44))   # a few degrees so that the legs of this thicker body do not touch in swing
+    ang=[np.degrees(s0[k]) for k in ('pf','ir','inv')]; tot,ta,ca=split(*ang); gimb(q,ta,ca)
     for c in PXYZ: q[c]=s0[c]*SC
     cor=np.zeros((2,n,3)); low=np.zeros((2,n)); foot=[np.stack([s0[f'foot_{sd}_{c}']*SC for c in ('tx','ty','tz')],1) for sd in 'rl']
     for f in range(n):
@@ -63,17 +65,17 @@ def sprained(Q0,ang):
     F=np.arange(iE,n); tf_=t[F]                                                           # from 235 ms the measured force is gone: weight goes on to the left foot
     def go(v,end,te,ve=0.,damp=.7):
         v0=float(np.clip((v[iE]-v[iE-3])/.015,-12,12))*damp; y=CH([t[iE],te],[v[iE],end],[v0,ve])(np.minimum(tf_,te)); v[F]=y+ve*np.clip(tf_-te,0,None)*np.exp(-np.clip(tf_-te,0,None)/.08)
-    go(q['knee_angle_r'],90*D2,.36); go(q['hip_flexion_r'],38*D2,.36); go(q['hip_adduction_r'],-10*D2,.40); go(q['hip_rotation_r'],-6*D2,.40)
+    go(q['knee_angle_r'],KNE*D2,.38); go(q['hip_flexion_r'],HFL*D2,.38); go(q['hip_adduction_r'],HAD*D2,.42); go(q['hip_rotation_r'],-6*D2,.40)   # the injured leg stays behind and to its own side
     vx,vz=[(np.interp(.33,t,pel[:,k])-np.interp(.27,t,pel[:,k]))/.06 for k in (0,2)]; go(q['pelvis_tx'],q['pelvis_tx'][iE]+.9*vx*.125,.36,.6*vx); go(q['pelvis_tz'],q['pelvis_tz'][iE]+.9*vz*.125,.36,.6*vz); go(q['pelvis_ty'],q['pelvis_ty'][iE]-.03,.35,-.35)
-    # left leg: the measured swing, bent to a landing on the floor where the measured step landed relative to the pelvis
+    # left leg: the measured swing, bent to a landing on the floor WIDE m wider than the measured step landed relative to the pelvis, to brace
     L=['hip_flexion_l','hip_adduction_l','hip_rotation_l','knee_angle_l','ankle_angle_l','subtalar_angle_l']; tl=.35; fa=int(np.argmin(abs(t-tl))); nat=np.stack([q[c] for c in L],1); mfa=int(np.argmin(abs(t-.40))); pL=fkL[mfa]-pel[mfa]
-    land=np.array([q['pelvis_tx'][fa],0,q['pelvis_tz'][fa]])+[pL[0],0,pL[2]]; base_l=nat.copy(); out=nat.copy(); xx=nat[mfa].copy(); gimb(q,ta,ca)
+    land=np.array([q['pelvis_tx'][fa],0,q['pelvis_tz'][fa]])+[pL[0],0,pL[2]]+Rp[fa].apply([0,0,-WIDE])*[1,0,1]; base_l=nat.copy(); out=nat.copy(); xx=nat[mfa].copy(); gimb(q,ta,ca)
     for f in range(fa,n):
         ref=nat[min(mfa,n-1)].copy(); ref[3]+=.35*sm(t[f],tl,.45)
         def res(x,f=f):
             setq({**{c:q[c][f] for c in ('pelvis_tilt','pelvis_list','pelvis_rotation')+PXYZ},**dict(zip(L,x))}); Rl,p=tf('calcn_l'); Z=Rl.as_matrix(); lo=(Rl.apply(PL)+p)[:,1].min(); return np.r_[(p[[0,2]]-land[[0,2]])/.01,(lo-PAD)/.004,Z[1,0]/.05,Z[1,2]/.05,(x-ref)/np.array([.9,.35,.4,.9,.8,.4])]
         xx=least_squares(res,xx,diff_step=1e-4).x; out[f]=xx
-    a=int(np.argmin(abs(t-.12))); d0=out[fa]-nat[fa]; w=sm(t,.12,tl)[:,None]; out[:fa]=nat[:fa]+d0*w[:fa]; out=np.stack([np.r_[nat[:i0,k],gf(out[i0:,k],2,mode='nearest')] for k in range(6)],1)
+    d0=out[fa]-nat[fa]; w=sm(t,.04,tl)[:,None]; out[:fa]=nat[:fa]+d0*w[:fa]; out=np.stack([np.r_[nat[:i0,k],gf(out[i0:,k],2,mode='nearest')] for k in range(6)],1)
     for k,c in enumerate(L): q[c]=out[:,k]
     return q,(pf,ir,inv),dbg
 def pack(q,ang,F,name):
