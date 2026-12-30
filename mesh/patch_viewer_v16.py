@@ -25,7 +25,7 @@ rep("let holdT=0;function frame","let holdT=0,stopT=0;function frame")
 rep("let range=[T0,Math.min(T1,T0+period)]","let range=[T0,META.full_range?T1:Math.min(T1,T0+period)]"); rep("range=mode==='cycle'?","range=mode==='cycle'&&!META.full_range?")   # play the whole recording, also past one "cycle"
 # close-up, ligaments, read-out
 rep("const views={side:","const CLOSE=META.close||null;let closeOn=false,LG=null;\nconst views={side:")
-rep("function setView(v){if(!views[v])return;","function setClose(on){if(!CLOSE)return;on=!!on;closeOn=on;document.body.classList.toggle('close',on);if(LG){LG.show(on);}applyCloseSkin();}\nfunction setView(v){if(CLOSE){const cl=v.startsWith('close');setClose(cl);if(cl){const k=v==='close'?CLOSE.first:v.slice(5);Object.assign(sph,CLOSE.views[k]);sph.r*=(compact?1.3:1)/(META.cam_r||1);followOff.set(0,0,0);setTime(tcur);applyCam();document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view==='close'+k));return;}}if(!views[v])return;")
+rep("function setView(v){if(!views[v])return;","function setClose(on){if(!CLOSE)return;on=!!on;closeOn=on;document.body.classList.toggle('close',on);for(const [k,g] of Object.entries(bodyGroups))g.visible=!on||CLOSE.show.includes(k);if(LG){LG.show(on);}applyCloseSkin();}\nfunction setView(v){if(CLOSE){const cl=v.startsWith('close');setClose(cl);if(cl){const k=v==='close'?CLOSE.first:v.slice(5);Object.assign(sph,CLOSE.views[k]);sph.theta+=META.close_yaw||0;sph.r*=(compact?1.3:1)/(META.cam_r||1);followOff.set(0,0,0);setTime(tcur);applyCam();document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view==='close'+k));return;}}if(!views[v])return;")
 rep("document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));","""if(CLOSE){const ref=document.querySelector('[data-view=side]');for(const [k,o] of Object.entries(CLOSE.views)){const b=document.createElement('button');b.dataset.view='close'+k;b.textContent=o.ko;b.title=CLOSE.title||'';ref.parentNode.insertBefore(b,ref);}
  const l=document.createElement('label');l.className='ck';l.title='확대 화면에서 종아리와 발의 근육을 다시 입힙니다';l.innerHTML='<input type="checkbox" id="ckCloseMus">확대에서 근육 보기';document.getElementById('ckFollow').parentElement.after(l);l.firstChild.onchange=()=>{applyCloseSkin();setTime(tcur);};
  const hd=document.createElement('div');hd.id='hud';document.getElementById('stage').appendChild(hd);}
@@ -50,13 +50,18 @@ rep("updateSkinMuscles();updateSkinAct(t);\n","updateSkinMuscles();updateSkinAct
 rep("renderer.render(sc,cam);requestAnimationFrame(frame);","renderer.render(sc,cam);if(LG)LG.tags();requestAnimationFrame(frame);")
 i=h.index("function applyStyle(){"); j=h.index("\n",i); assert h[j-1]=="}"; h=h[:j-1]+"applyCloseSkin();}"+h[j:]
 rep("|v(side|front|back|iso)$/".replace("|v","^v"),"^v([a-z]+)$/")
+rep("r.style.display='';r.innerHTML=ALT.map","r.style.display='';r.classList.toggle('many',ALT.length>2);r.innerHTML=ALT.map")
 rep("const KEEP=['bodies',","const KEEP=['ankle','bodies',")
+# several movements in one viewer: the texts and the close-up follow the chosen one
+rep("function swapMotion(M){const pct=","function swapMotion(M){const y0=META.close_yaw||0,pct=")
+rep("Object.assign(META,M.meta);if(SKA)","Object.assign(META,M.meta);if(closeOn){sph.theta+=(META.close_yaw||0)-y0;applyCam();}if(CLOSE){document.getElementById('footData').textContent=META.foot_data;document.getElementById('status').textContent=META.status_text;setSubline();}if(SKA)")
+rep("await switchLift(st.lift);applyState(st);}","await switchLift(st.lift);if(META.view0&&!st.view)setView(META.view0);applyState(st);}")
 # plain colour when there is no activity data at all (META.plain)
 rep("mo.disp=src==='cmc'?mo.act:src==='emg'?mo.emg:src==='so'?mo.so:null;","mo.disp=src==='cmc'?mo.act:src==='emg'?mo.emg:src==='so'?mo.so:null;if(META.plain)mo.disp=0.05;")
 rep("'#ckUpper','#ckFollow'],'tech']];","'#ckUpper','#ckFollow',...(CLOSE?['#ckCloseMus']:[])],'tech']];")
 rep(" · 체중 ${motion.mass_kg.toFixed(0)} kg"," ${META.plain?'':`· 체중 ${motion.mass_kg.toFixed(0)} kg`}")
 rep("const CLOSE=META.close||null;","const CLOSE=META.close||null;if(META.plain){document.body.classList.add('plain');document.querySelector('#teach .foot').firstChild.nodeValue=(META.plain_note||'')+' ';document.getElementById('footTrunk').style.display='none';}")
-rep("</style>","""body.plain #side,body.plain .legendbar,body.plain #src,body.plain #loop{display:none!important}body.m #hud{top:58px;font-size:13px;padding:6px 11px}body.m.simple #hud{top:128px}
+rep("</style>","""#altRow.many{flex-wrap:wrap}body.m #altRow.many button{flex:1 1 45%}body.plain #side,body.plain .legendbar,body.plain #src,body.plain #loop{display:none!important}body.m #hud{top:58px;font-size:13px;padding:6px 11px}body.m.simple #hud{top:128px}
 #hud{position:absolute;left:50%;transform:translateX(-50%);top:14px;display:none;gap:4px 10px;grid-template-columns:auto auto;background:rgba(255,255,255,.88);color:#1b2530;border-radius:10px;padding:8px 14px;font-size:14px;pointer-events:none;box-shadow:0 1px 6px rgba(0,0,0,.12);z-index:3}body.close #hud{display:grid}#hud b{text-align:right;font-variant-numeric:tabular-nums}
 .ligtag{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);color:#1b2530;border-radius:7px;padding:3px 9px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;z-index:2}.ligtag:after{content:'';position:absolute;left:50%;top:50%;height:1.5px;width:var(--w);background:linear-gradient(90deg,transparent 30px,#1b2530 30px);opacity:.7;transform-origin:0 50%;transform:rotate(var(--a));z-index:-1}
 </style>""")

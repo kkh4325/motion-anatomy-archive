@@ -10,7 +10,9 @@
 카드의 원칙: 그림은 다치는 사람의 영상이 아니라 표준 뼈 모형에 입힌 설명용 움직임이고, 가정하거나 과장한 부분을 카드에 적는다. 사례의 선수를 알아볼 수 있는 정보는 적지 않는다. 반대 의견과 엇갈리는 근거를 함께 적는다.
 
 온몸 3D 뷰어(`viewer_ankle/`)를 다시 만드는 순서
-- `python3 ankle/make_motion.py`: 삐끗한 디딤(`motion.json`)과 문제없는 디딤(`motion_ok.json`)의 자세. OpenSim이 필요하다.
+- `python3 ankle/read_cut.py 자료_폴더`: Nitschke 2022 공개 자료(doi 10.5281/zenodo.6949012, CC BY 4.0)에서 방향 바꾸기 1회를 읽어 `cut_source.json`을 만든다. 원자료는 저장소에 없다. 마커에서 푼 관절각은 자료에 든 값과 0.5° 안에서 같다.
+- `python3 ankle/make_motion_cut.py`: 방향을 바꾸다 삐끗한 디딤(`motion.json`)과 문제없는 방향 바꾸기(`motion_cut_ok.json`). OpenSim이 필요하다.
+- `python3 ankle/make_motion.py`: 곧게 달리다 삐끗한 디딤(`motion_run.json`)과 문제없는 달리기(`motion_run_ok.json`).
 - `python3 ankle/make_ligaments.py`: 확대 화면의 뼈와 바깥쪽 인대(`ligaments.json`).
 - `python3 ankle/viewer_meta_ankle.py`: 글, 카메라, 확대 설정과 `index.html`. 몸 모양 파일은 `viewer_run/`에서 복사하며 저장소에는 넣지 않는다.
-- 측정: 발목 각도와 바닥 힘(논문), 달리는 몸(다른 사람). 가정: 몸 기울기, 팔, 반대 발로 받치기, 240 ms 뒤.
+- 측정: 삐끗한 발목 각도와 바닥 힘(논문), 방향을 바꾸는 몸과 달리는 몸(각각 다른 사람). 가정: 디딘 뒤 몸이 가라앉는 모습, 팔, 반대 발로 받치기, 240 ms 뒤.

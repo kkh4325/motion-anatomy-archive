@@ -60,7 +60,7 @@ for _c in ('elbow','ankle'): shutil.copy(ROOT/'viewer/three.min.js', OUT/_c/'thr
 _ank,_n=relink((ROOT/'card_ankle/index.html').read_text(encoding='utf-8'),[(BASE_URL+'ankle/viewer/index.html','viewer/index.html'),(BASE_URL+'stairs2/viewer/index.html','../stairs2/viewer/index.html'),(BASE_URL+'stairs2/index.html','../stairs2/index.html'),(BASE_URL+'run/index.html','../run/index.html'),(HAM_CARD_URL,'../hamstring/index.html'),(ELBOW_CARD_URL,'../elbow/index.html')]); (OUT/'ankle/index.html').write_text(_ank,encoding='utf-8'); print('ankle: card links replaced',_n)
 # ---------------------------------------------------------------- offline single-file viewers (built when missing)
 # Card 12's viewer: motions, ligaments and page are its own, the model meshes are those of the running viewer
-for f in ('index.html','motion.json','motion_ok.json','ligaments.json'):
+for f in ('index.html','motion.json','motion_cut_ok.json','motion_run.json','motion_run_ok.json','ligaments.json'):
     t,_n=relink((ROOT/'viewer_ankle'/f).read_text(encoding='utf-8'),[(BASE_URL+'ankle/index.html','../index.html'),(BASE_URL+'ankle/viewer/index.html',''),(CARD_ART,'../../gait/index.html'),(VIEWER_ART,'')]); (OUT/'ankle/viewer'/f).write_text(t,encoding='utf-8')
     if f.endswith('.json'): json.loads(t)
 for f in ('scene.json','muscles_mesh.json','muscles_skin.json','collision.json','three.min.js'): shutil.copy(ROOT/'viewer_run'/f, OUT/'ankle/viewer'/f)
@@ -204,6 +204,7 @@ ATTR='''# 출처와 라이선스 (Attribution)
 | **OpenBiomechanics Project** (같은 자료의 투수 100명 전체) — 제공자가 계산한 팔꿈치 내반 모멘트, 관절각, 구속·체격 | 팔꿈치 부상 카드 (`elbow/`). 그룹 평균·표준편차·상관만 사용. 움직이는 그림은 투구 2859_2의 움직임을 5 ms 간격으로 다시 뽑아 BodyParts3D 뼈 모형(CC BY-SA 2.1 JP)에 입힌 것 | **CC BY-NC-SA 4.0 (비영리·동일조건)**. `elbow/index.html`과 `src/elbow/`의 JSON도 같은 라이선스 |
 | **들어올리기의 몸통 근전도 문헌** (Vakos JP et al. Spine 1994;19:687, DOI 10.1097/00007632-199403001-00008 · Frost DM et al. J Electromyogr Kinesiol 2009;19:e403, DOI 10.1016/j.jelekin.2008.12.002 · Reimeir B et al. Wearable Technol 2023;4:e12, DOI 10.1017/wtc.2023.5 · Schwartz M et al. Int J Environ Res Public Health 2023;20:6468, DOI 10.3390/ijerph20156468) | 들어올리기 카드의 광배근·허리·배 근육 표, 뷰어의 광배근 색(**다른 사람들의 평균**, 굽혀 들기는 환산값) | 논문 인용. 집단 평균 수치만 옮겼고(일부는 그래프에서 읽음) 논문 파일과 그림은 포함하지 않음 |
 | **발목 염좌 문헌** (Kristianslund E, Bahr R, Krosshaug T. J Biomech 2011;44:2576, DOI 10.1016/j.jbiomech.2011.07.014의 그림 1·2 · Fong DTP et al. Am J Sports Med 2012;40:2627, DOI 10.1177/0363546512458259의 표 2) | 발목 부상 카드 (`ankle/`). 그림의 곡선을 5 ms 간격으로 읽은 어림값과 표의 수치. 움직이는 그림은 그 각도를 BodyParts3D 뼈 모형(CC BY-SA 2.1 JP)에 입힌 것 | 논문 인용. 읽은 수치만 옮겼고 논문의 그림과 파일은 포함하지 않음 |
+| **방향 바꾸기 광학 측정 데이터셋** (Nitschke M, Marzilger R, Leyendecker S, Eskofier BM, Koelewijn AD. Zenodo 2022, DOI 10.5281/zenodo.6949012) 참가자 07, vcut trial0091 | 발목 3D 뷰어의 방향 바꾸기 (`ankle/viewer/`). 마커에서 관절각을 다시 풀고, 크기와 시간을 바꿔 표준 몸 모형에 입힘. 삐끗한 디딤은 여기에 논문의 발목 각도를 합치고 나머지를 가정해 만든 것 | CC BY 4.0, 변경함 |
 | **DiGiovine 1992** (J Shoulder Elbow Surg 1992;1(1):15-25, DOI 10.1016/S1058-2746(09)80011-6) 표 1의 수치 | 투구 뷰어와 카드의 던지는 팔·어깨 근육(다른 투수들의 구간 평균) | 논문 인용. 표의 수치만 옮겼고 논문 파일은 포함하지 않음 |
 | **three.js** r128 (각 뷰어 폴더의 `three.min.js`) | 웹 3D 렌더링 | MIT |
 | Perry & Burnfield, *Gait Analysis* 2nd ed. (2010); McFadyen & Winter, J Biomech 1988 (계단 위상) | 보행 8단계 위상 체계와 계단 5위상, 위상별 주동근 설명 | 교과서·논문 내용을 요약·인용. 그림·표를 그대로 복제하지 않았습니다. |
