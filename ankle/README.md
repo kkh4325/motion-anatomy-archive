@@ -11,6 +11,7 @@
 
 온몸 3D 뷰어(`viewer_ankle/`)를 다시 만드는 순서
 - `python3 ankle/read_cut.py 자료_폴더`: Nitschke 2022 공개 자료(doi 10.5281/zenodo.6949012, CC BY 4.0)에서 방향 바꾸기 1회를 읽어 `cut_source.json`을 만든다. 원자료는 저장소에 없다. 마커에서 푼 관절각은 자료에 든 값과 0.5° 안에서 같다.
+- `python3 -I ankle/read_cut_emg.py 자료_폴더 get`: Scherpereel 2023 공개 자료(doi 10.35090/gatech/70296, CC BY 4.0)에서 빠르게 방향을 바꿀 때 바깥다리 근육 8개의 근전도를 읽어 `cut_emg.json`을 만든다. 달리기 자료가 온전한 9명의 중앙값이다. 아직 뷰어에는 쓰지 않는다.
 - `python3 ankle/make_motion_cut.py`: 방향을 바꾸다 삐끗한 디딤(`motion.json`)과 문제없는 방향 바꾸기(`motion_cut_ok.json`). OpenSim이 필요하다.
 - `python3 ankle/make_motion.py`: 곧게 달리다 삐끗한 디딤(`motion_run.json`)과 문제없는 달리기(`motion_run_ok.json`).
 - `python3 ankle/make_ligaments.py`: 확대 화면의 뼈와 바깥쪽 인대(`ligaments.json`).
