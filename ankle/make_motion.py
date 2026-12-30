@@ -1,5 +1,5 @@
 """Whole-body motion for the ankle-sprain viewer: viewer_ankle/motion_run.json (sprained step) and motion_run_ok.json (uninjured step), both while running straight ahead.
-The side-step cut, which the viewer opens with, is make_motion_cut.py.
+The viewer opens with make_motion_sprain.py; make_motion_cut.py is the uninjured cut.
 Measured: ankle angles of the sprained and the uninjured steps and the forces (Kristianslund 2011, read from the figures); the runner's body (viewer_run, another person).
 Assumed: everything that joins them. The foot is pinned to the floor at its outer edge, it takes about 4/5 of the inversion and half of the rotation (the shank takes the rest),
  the pelvis carries on over the foot, slows down and sinks, the trunk and arms react, and the left foot comes down early. How the turn is shared between the ankle joint and

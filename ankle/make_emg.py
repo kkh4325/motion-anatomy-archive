@@ -3,7 +3,7 @@ sprained steps : Gehring 2013, one real sprain of one player during a 180 degree
 uninjured cut  : each muscle as a share of its own peak, by percent of stance. Scherpereel 2023 (8 muscles, median of 8-9 persons, -60 to 160 %), Maniar 2019 (5 muscles, 8 men, contact to toe-off)
                  with Oliveira 2013 before contact (22 men; cross-faded over the first tenth of stance), and Oliveira 2013 alone for the tensor fasciae latae and the trunk (up to toe-off).
 uninjured run  : the runner's own surface EMG that already is in viewer_run.
-usage: python3 ankle/make_emg.py   (after make_motion.py and make_motion_cut.py, before viewer_meta_ankle.py)"""
+usage: python3 ankle/make_emg.py   (after make_motion.py, make_motion_cut.py and make_motion_sprain.py, before viewer_meta_ankle.py)"""
 import json,os
 import numpy as np
 H=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); J=lambda p:json.load(open(f'{H}/{p}')); FIG=J('ankle/emg_figures.json'); CUT=J('ankle/cut_emg.json'); RUN=J('viewer_run/motion.json')
