@@ -1,5 +1,5 @@
-"""Whole-body motion for the ankle-sprain viewer: viewer_ankle/motion_run.json (sprained step) and motion_run_ok.json (uninjured step), both while running straight ahead.
-The viewer opens with make_motion_sprain.py; make_motion_cut.py is the uninjured cut.
+"""Whole-body motion for the ankle-sprain viewer: viewer_ankle/motion.json (sprained step) and motion_ok.json (uninjured step), both while running straight ahead.
+
 Measured: ankle angles of the sprained and the uninjured steps and the forces (Kristianslund 2011, read from the figures); the runner's body (viewer_run, another person).
 Assumed: everything that joins them. The foot is pinned to the floor at its outer edge, it takes about 4/5 of the inversion and half of the rotation (the shank takes the rest),
  the pelvis carries on over the foot, slows down and sinks, the trunk and arms react, and the left foot comes down early. How the turn is shared between the ankle joint and
@@ -147,7 +147,7 @@ def pack(cond):
     return dict(name='ankle_'+cond,rate_hz=200.,time=t.tolist(),mass_kg=mass,events={'RFS1':0.,'RFS2':.4},bodies=B,muscles=MU,model_markers=MK,exp_markers={},grf={'r':{'F':np.c_[0*F,F,0*F].round(1).tolist(),'P':Pc.round(4).tolist()},'l':{'F':Z.tolist(),'P':Z.tolist()}},
                 activation={},emg=None,ankle={k:np.round(v,1).tolist() for k,v in (('inv',inv),('ir',ir),('pf',pf))})
 if __name__=='__main__':
-    for cond,fn in (('sprain','motion_run.json'),('control','motion_run_ok.json')):
+    for cond,fn in (('sprain','motion.json'),('control','motion_ok.json')):
         M=pack(cond); toe_bend(M,contact={'r':sm(t,-.01,.02)*(1-sm(t,.225,.27)),'l':0*t}); json.dump(M,open(f'{OUT}/{fn}','w'),separators=(',',':'))
         low=[min((R.from_quat(np.array(M['bodies']['calcn_r'][f])[:4]).apply(P)+np.array(M['bodies']['calcn_r'][f])[4:7])[:,1]) for f in range(n)]; lowl=[min((R.from_quat(np.array(M['bodies']['calcn_l'][f])[:4]).apply(P*[1,1,-1])+np.array(M['bodies']['calcn_l'][f])[4:7])[:,1]) for f in range(n)]; print(cond,'lowest foot point cm',np.round(100*np.array(low)[::10],1),'left',np.round(100*np.array(lowl)[::10],1),os.path.getsize(f'{OUT}/{fn}'))
         if cond=='sprain': print('  gy',build.gy,'ms knee yaw roll pitch | pelvis x y z | hip fl ad ro\n',np.round(build.dbg[i0::6],2))
